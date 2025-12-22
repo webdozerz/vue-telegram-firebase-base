@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
   // Верифицируем токен и проверяем сессию в БД
-  const sessionData = await verifySessionToken(client, token)
+  const sessionData = await verifySessionToken(client, token as string)
 
   if (!sessionData) {
     throw createError({
