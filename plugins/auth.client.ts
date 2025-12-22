@@ -19,7 +19,7 @@ export default defineNuxtPlugin(async () => {
 
   try {
     const { autoAuth, isAuthenticated } = useAuth()
-    const { isTMA } = useTelegram()
+    const { isTMA, initialize, hasCompleteInitData } = useTelegram()
 
     console.log('[auth plugin] Состояние при инициализации', {
       isAuthenticated: isAuthenticated.value,
@@ -29,7 +29,7 @@ export default defineNuxtPlugin(async () => {
     })
 
     // Пытаемся авторизоваться при загрузке приложения
-    const attemptAuth = async (retries = 5, delay = 500): Promise<void> => {
+    const attemptAuth = async (retries = 10, delay = 500): Promise<void> => {
       console.log('[auth plugin] attemptAuth: попытка авторизации', {
         retriesLeft: retries,
         isAuthenticated: isAuthenticated.value,
@@ -48,8 +48,37 @@ export default defineNuxtPlugin(async () => {
         return
       }
 
+      // Инициализируем Telegram WebApp и ждем получения полного initData
+      console.log('[auth plugin] attemptAuth: инициализация Telegram WebApp')
+      const telegramInitialized = await initialize()
+
+      if (!telegramInitialized) {
+        console.warn('[auth plugin] attemptAuth: не удалось инициализировать Telegram WebApp')
+      }
+
+      // Проверяем, что initData полный перед попыткой авторизации
+      if (!hasCompleteInitData.value) {
+        console.warn('[auth plugin] attemptAuth: initData неполный', {
+          hasCompleteInitData: hasCompleteInitData.value,
+          retriesLeft: retries
+        })
+
+        // Если есть попытки, ждем и повторяем
+        if (retries > 0) {
+          console.log('[auth plugin] attemptAuth: ожидание полного initData перед повторной попыткой', {
+            delay,
+            retriesLeft: retries - 1
+          })
+          await new Promise(resolve => setTimeout(resolve, delay))
+          return attemptAuth(retries - 1, delay)
+        }
+
+        console.error('[auth plugin] attemptAuth: не удалось получить полный initData после всех попыток')
+        return
+      }
+
+      console.log('[auth plugin] attemptAuth: initData полный, вызов autoAuth()')
       // Пытаемся авторизоваться
-      console.log('[auth plugin] attemptAuth: вызов autoAuth()')
       const success = await autoAuth()
 
       if (success) {

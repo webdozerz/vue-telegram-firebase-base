@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 declare global {
   interface Window {
@@ -8,6 +8,7 @@ declare global {
         enableClosingConfirmation: () => void
         disableVerticalSwipes: () => void
         requestFullscreen: () => void
+        ready: () => void
         initData: string
         initDataUnsafe: {
           user: {
@@ -24,7 +25,106 @@ declare global {
   }
 }
 
+/**
+ * Проверяет, что initData содержит полные данные пользователя, а не только query_id
+ */
+function isInitDataComplete(initData: string): boolean {
+  if (!initData || initData.length === 0) {
+    return false
+  }
+
+  try {
+    const params = new URLSearchParams(initData)
+    const hasUser = params.has('user')
+    const hasHash = params.has('hash')
+    const hasAuthDate = params.has('auth_date')
+
+    // initData должен содержать как минимум user, hash и auth_date для валидной авторизации
+    const isComplete = hasUser && hasHash && hasAuthDate
+
+    console.log('[useTelegram] Проверка полноты initData', {
+      hasUser,
+      hasHash,
+      hasAuthDate,
+      isComplete,
+      initDataLength: initData.length,
+      params: Array.from(params.keys())
+    })
+
+    return isComplete
+  } catch (error) {
+    console.error('[useTelegram] Ошибка при проверке полноты initData', error)
+    return false
+  }
+}
+
+/**
+ * Ожидает загрузки и готовности Telegram WebApp SDK
+ */
+async function waitForTelegramSDK(maxRetries = 10, delay = 200): Promise<boolean> {
+  for (let i = 0; i < maxRetries; i++) {
+    if (typeof window !== 'undefined' && typeof window.Telegram !== 'undefined' && window.Telegram?.WebApp) {
+      console.log('[useTelegram] Telegram SDK найден', { attempt: i + 1 })
+      return true
+    }
+    console.log('[useTelegram] Ожидание загрузки Telegram SDK', { attempt: i + 1, maxRetries })
+    await new Promise(resolve => setTimeout(resolve, delay))
+  }
+  console.warn('[useTelegram] Telegram SDK не загружен после всех попыток')
+  return false
+}
+
+/**
+ * Инициализирует Telegram WebApp и ждет готовности initData
+ */
+async function initializeTelegramWebApp(maxRetries = 10, delay = 200): Promise<string | null> {
+  // 1. Ждем загрузки SDK
+  const sdkReady = await waitForTelegramSDK(maxRetries, delay)
+  if (!sdkReady) {
+    console.error('[useTelegram] Не удалось дождаться загрузки Telegram SDK')
+    return null
+  }
+
+  // 2. Вызываем ready() для инициализации WebApp
+  try {
+    if (window.Telegram?.WebApp) {
+      console.log('[useTelegram] Вызов Telegram.WebApp.ready()')
+      window.Telegram.WebApp.ready()
+    }
+  } catch (error) {
+    console.error('[useTelegram] Ошибка при вызове Telegram.WebApp.ready()', error)
+  }
+
+  // 3. Ждем получения полного initData с retry логикой
+  for (let i = 0; i < maxRetries; i++) {
+    const initData = window.Telegram?.WebApp?.initData || ''
+
+    if (initData && isInitDataComplete(initData)) {
+      console.log('[useTelegram] Полный initData получен', {
+        attempt: i + 1,
+        initDataLength: initData.length
+      })
+      return initData
+    }
+
+    console.log('[useTelegram] Ожидание полного initData', {
+      attempt: i + 1,
+      maxRetries,
+      currentInitDataLength: initData.length,
+      isComplete: isInitDataComplete(initData)
+    })
+
+    await new Promise(resolve => setTimeout(resolve, delay))
+  }
+
+  console.warn('[useTelegram] Не удалось получить полный initData после всех попыток')
+  return null
+}
+
 export const useTelegram = () => {
+  const isInitialized = ref(false)
+  const initDataRef = ref<string>('')
+
   // Безопасный доступ к Telegram WebApp только на клиенте
   // Используем computed для реактивности и защиты от SSR
   const tg = computed(() => {
@@ -35,9 +135,56 @@ export const useTelegram = () => {
     return undefined
   })
 
-  const initData = computed(() => tg.value?.initData || '')
+  const initData = computed(() => {
+    // Если есть сохраненный полный initData, используем его
+    if (initDataRef.value && isInitDataComplete(initDataRef.value)) {
+      return initDataRef.value
+    }
+
+    // Иначе пытаемся получить из Telegram WebApp
+    const currentInitData = tg.value?.initData || ''
+
+    // Сохраняем полный initData для последующего использования
+    if (currentInitData && isInitDataComplete(currentInitData)) {
+      initDataRef.value = currentInitData
+      return currentInitData
+    }
+
+    return currentInitData
+  })
+
   const user = computed(() => tg.value?.initDataUnsafe?.user)
   const isTMA = computed(() => !!tg.value)
+
+  /**
+   * Инициализирует Telegram WebApp и получает полный initData
+   */
+  const initialize = async (): Promise<boolean> => {
+    if (isInitialized.value) {
+      console.log('[useTelegram] Уже инициализирован')
+      return true
+    }
+
+    console.log('[useTelegram] Начало инициализации Telegram WebApp')
+    const fullInitData = await initializeTelegramWebApp()
+
+    if (fullInitData) {
+      initDataRef.value = fullInitData
+      isInitialized.value = true
+      console.log('[useTelegram] Инициализация завершена успешно')
+      return true
+    }
+
+    console.warn('[useTelegram] Инициализация не удалась, но продолжаем работу')
+    return false
+  }
+
+  /**
+   * Проверяет, содержит ли текущий initData полные данные
+   */
+  const hasCompleteInitData = computed(() => {
+    return isInitDataComplete(initData.value)
+  })
 
   const launchApp = () => {
     const tgInstance = tg.value
@@ -55,6 +202,9 @@ export const useTelegram = () => {
     initData,
     user,
     isTMA,
+    isInitialized: computed(() => isInitialized.value),
+    hasCompleteInitData,
+    initialize,
     launchApp
   }
 }

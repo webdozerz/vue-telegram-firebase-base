@@ -22,6 +22,87 @@ interface FetchError {
 
 const TOKEN_STORAGE_KEY = 'auth_token'
 
+/**
+ * Валидирует initData перед отправкой на сервер
+ * Проверяет, что initData содержит полные данные (user, hash, auth_date), а не только query_id
+ */
+function validateInitData(initData: string): { isValid: boolean, reason?: string } {
+  if (!initData || initData.length === 0) {
+    return { isValid: false, reason: 'initData пустой' }
+  }
+
+  try {
+    const params = new URLSearchParams(initData)
+    const hasUser = params.has('user')
+    const hasHash = params.has('hash')
+    const hasAuthDate = params.has('auth_date')
+    const hasQueryId = params.has('query_id')
+
+    // Проверяем наличие обязательных параметров
+    if (!hasUser) {
+      return {
+        isValid: false,
+        reason: 'initData не содержит параметр user (возможно, содержит только query_id)'
+      }
+    }
+
+    if (!hasHash) {
+      return {
+        isValid: false,
+        reason: 'initData не содержит параметр hash'
+      }
+    }
+
+    if (!hasAuthDate) {
+      return {
+        isValid: false,
+        reason: 'initData не содержит параметр auth_date'
+      }
+    }
+
+    // Дополнительная проверка: если есть только query_id без user, это невалидно
+    if (hasQueryId && !hasUser) {
+      return {
+        isValid: false,
+        reason: 'initData содержит только query_id без данных пользователя'
+      }
+    }
+
+    // Проверяем, что user не пустой
+    const userStr = params.get('user')
+    if (!userStr || userStr.length === 0) {
+      return {
+        isValid: false,
+        reason: 'initData содержит пустой параметр user'
+      }
+    }
+
+    // Пытаемся распарсить user для проверки валидности JSON
+    try {
+      const userData = JSON.parse(userStr)
+      if (!userData || !userData.id) {
+        return {
+          isValid: false,
+          reason: 'initData содержит невалидные данные пользователя'
+        }
+      }
+    } catch (error) {
+      console.log(error)
+      return {
+        isValid: false,
+        reason: 'initData содержит невалидный JSON в параметре user'
+      }
+    }
+
+    return { isValid: true }
+  } catch (error) {
+    return {
+      isValid: false,
+      reason: `Ошибка при валидации initData: ${error instanceof Error ? error.message : String(error)}`
+    }
+  }
+}
+
 // Функция для чтения токена из localStorage
 const getTokenFromStorage = (): string | null => {
   if (typeof window === 'undefined') {
@@ -106,11 +187,30 @@ export const useAuth = () => {
       return false
     }
 
+    // Валидация initData перед отправкой на сервер
+    const validation = validateInitData(initData.value)
+    if (!validation.isValid) {
+      console.error('[useAuth] login: initData невалиден', {
+        reason: validation.reason,
+        initDataLength: initData.value.length,
+        initDataPreview: `${initData.value.substring(0, 100)}...`
+      })
+      return false
+    }
+
+    console.log('[useAuth] login: initData валиден, продолжение авторизации', {
+      initDataLength: initData.value.length,
+      initDataPreview: `${initData.value.substring(0, 50)}...`
+    })
+
     try {
       isLoading.value = true
       console.log('[useAuth] login: отправка запроса на /api/auth/login', {
         initDataLength: initData.value.length,
-        initDataPreview: `${initData.value.substring(0, 50)}...`
+        initDataPreview: `${initData.value.substring(0, 50)}...`,
+        hasUser: initData.value.includes('user='),
+        hasHash: initData.value.includes('hash='),
+        hasAuthDate: initData.value.includes('auth_date=')
       })
 
       const response = await $fetch<LoginResponse>('/api/auth/login', {
