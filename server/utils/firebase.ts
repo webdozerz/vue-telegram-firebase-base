@@ -1,7 +1,7 @@
 import { initializeApp, getApps, cert, type App } from 'firebase-admin/app'
 import { getFirestore, type Firestore } from 'firebase-admin/firestore'
-import { readFileSync } from 'fs'
-import { join } from 'path'
+import type { ServiceAccount } from 'firebase-admin'
+import certData from '../../cert.json'
 
 let adminApp: App | null = null
 let firestore: Firestore | null = null
@@ -25,31 +25,12 @@ export function getFirebaseAdmin(): App {
     return adminApp
   }
 
-  // Способ 1: Пытаемся загрузить JSON файл с service account
-  const serviceAccountPath = join(process.cwd(), 'cert.json')
+  // Способ 1: Пытаемся использовать импортированный JSON файл
+  adminApp = initializeApp({
+    credential: cert(certData as ServiceAccount)
+  })
 
-  try {
-    const serviceAccount = JSON.parse(readFileSync(serviceAccountPath, 'utf8'))
-
-    adminApp = initializeApp({
-      credential: cert(serviceAccount)
-    })
-
-    console.log('[firebase utils] Firebase Admin SDK initialized from JSON file', {
-      projectId: serviceAccount.project_id,
-      clientEmail: serviceAccount.client_email
-    })
-
-    return adminApp
-  } catch (error) {
-    // Если не удалось загрузить JSON файл, используем переменные окружения
-    console.log('[firebase utils] JSON file not found, trying environment variables', {
-      path: serviceAccountPath,
-      error: error instanceof Error ? error.message : String(error)
-    })
-
-    throw error
-  }
+  return adminApp
 }
 
 /**
