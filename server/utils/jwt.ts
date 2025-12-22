@@ -2,18 +2,18 @@ import jwt from 'jsonwebtoken'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 interface User {
-  id: string
+  id: number
   telegram_id: string
-  username: string
+  username: string | null
 }
 
 const JWT_SECRET = process.env.JWT_SECRET!
 
 export interface JWTPayload {
   jti: string // JWT ID (session id из БД)
-  uid: string // user.id (UUID из нашей БД)
+  uid: number // user.id (number из нашей БД)
   tid: string // telegram_id (для быстрого поиска)
-  un?: string // username (опционально)
+  un?: string | null // username (опционально)
   iat: number
   exp: number
 }
@@ -22,7 +22,7 @@ export interface JWTPayload {
 export async function generateSessionToken(client: SupabaseClient, user: User) {
   // Создаем запись сессии в БД
   const { data: session, error } = await client
-    .from('sessions')
+    .from('user_sessions')
     .insert({
       user_id: user.id,
       telegram_init_data_hash: null, // сохраняем позже если нужно
@@ -36,9 +36,9 @@ export async function generateSessionToken(client: SupabaseClient, user: User) {
   // Генерируем JWT с привязкой к сессии
   const payload: JWTPayload = {
     jti: session.id, // ID сессии из БД
-    uid: user.id, // user.id из нашей таблицы users
+    uid: user.id, // user.id из нашей таблицы users (number)
     tid: user.telegram_id, // telegram_id для быстрого поиска
-    un: user.username,
+    un: user.username || null,
     iat: Math.floor(Date.now() / 1000),
     exp: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60 // 30 дней
   }
@@ -58,7 +58,7 @@ export async function verifySessionToken(client: SupabaseClient, token: string) 
 
     // 2. Проверяем существование сессии в БД
     const { data: session, error } = await client
-      .from('sessions')
+      .from('user_sessions')
       .select('*, users!inner(*)')
       .eq('id', decoded.jti)
       .gt('expires_at', new Date().toISOString())
@@ -71,7 +71,7 @@ export async function verifySessionToken(client: SupabaseClient, token: string) 
 
     // 3. Обновляем last_active
     await client
-      .from('sessions')
+      .from('user_sessions')
       .update({ last_active: new Date().toISOString() })
       .eq('id', decoded.jti)
 
@@ -89,7 +89,7 @@ export async function verifySessionToken(client: SupabaseClient, token: string) 
 // Отзыв токена (удаление сессии)
 export async function revokeSessionToken(client: SupabaseClient, sessionId: string) {
   const { error } = await client
-    .from('sessions')
+    .from('user_sessions')
     .delete()
     .eq('id', sessionId)
 

@@ -200,8 +200,7 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
       .update({
         username: telegramUser.username,
         display_name: buildDisplayName(telegramUser),
-        avatar_url: telegramUser.photo_url,
-        last_login: new Date().toISOString()
+        avatar_url: telegramUser.photo_url
       })
       .eq('id', existingUser.id)
       .select()
@@ -237,8 +236,7 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
         display_name: buildDisplayName(telegramUser),
         avatar_url: telegramUser.photo_url,
         bio: null,
-        tech_stack: [],
-        last_login: new Date().toISOString()
+        tech_stack: []
       })
       .select()
       .single()
@@ -302,8 +300,7 @@ async function findOrCreateTestUser(client: SupabaseClient, params: URLSearchPar
       display_name: params.get('first_name') || 'Test User',
       avatar_url: null,
       bio: 'Тестовый пользователь',
-      tech_stack: ['vue', 'nuxt', 'javascript'],
-      last_login: new Date().toISOString()
+      tech_stack: ['vue', 'nuxt', 'javascript']
     })
     .select()
     .single()
