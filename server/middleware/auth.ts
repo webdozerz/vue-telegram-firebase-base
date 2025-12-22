@@ -1,4 +1,4 @@
-import { defineEventHandler, getRequestHeaders, createError } from 'h3'
+import { defineEventHandler, getRequestHeaders, getCookie, createError } from 'h3'
 import { serverSupabaseClient } from '#supabase/server'
 import { verifySessionToken } from '../utils/jwt'
 
@@ -17,9 +17,15 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  // Получаем токен
+  // Получаем токен из Authorization header или из cookie
   const authHeader = getRequestHeaders(event).authorization
-  const token = authHeader?.replace('Bearer ', '')
+  let token = authHeader?.replace('Bearer ', '')
+
+  // Если токена нет в header, пытаемся получить из cookie
+  if (!token) {
+    const cookies = getCookie(event, 'token')
+    token = cookies || undefined
+  }
 
   if (!token) {
     throw createError({
