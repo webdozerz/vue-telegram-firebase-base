@@ -6,6 +6,17 @@ export default defineNuxtConfig({
     enabled: false
   },
 
+  app: {
+    head: {
+      viewport: 'width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no, user-scalable=no',
+      script: [
+        {
+          src: 'https://telegram.org/js/telegram-web-app.js?59'
+        }
+      ]
+    }
+  },
+
   css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
