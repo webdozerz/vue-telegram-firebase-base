@@ -27,7 +27,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-01-15',
 
   nitro: {
-    preset: 'node-server', // или 'vercel', 'netlify' в зависимости от хостинга
+    preset: 'vercel', // для деплоя на Vercel (можно изменить на 'netlify' или 'node-server')
     rollupConfig: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onwarn(warning: any, warn: any) {
