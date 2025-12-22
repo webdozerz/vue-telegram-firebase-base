@@ -37,10 +37,8 @@ export default defineNuxtConfig({
     },
     '/**': {
       headers: {
-        // Разрешаем встраивание в iframe с того же домена
-        'X-Frame-Options': 'SAMEORIGIN'
-        // Для встраивания из любого домена используйте вместо этого:
-        // 'Content-Security-Policy': "frame-ancestors *"
+        // Разрешаем встраивание в iframe с собственного домена и доменов Telegram
+        'Content-Security-Policy': 'frame-ancestors \'self\' https://*.telegram.org'
       }
     }
   },
