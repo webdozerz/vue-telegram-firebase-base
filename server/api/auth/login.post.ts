@@ -28,6 +28,15 @@ export default defineEventHandler(async (event) => {
     // 1. Валидируем Telegram данные и получаем пользователя ИЗ НАШЕЙ БД
     console.log('[auth/login] Шаг 1: Валидация Telegram данных и получение пользователя из БД')
     const user = await validateAndGetUser(client, initData)
+    
+    if (!user) {
+      console.error('[auth/login] Пользователь равен null после validateAndGetUser')
+      throw createError({
+        statusCode: 500,
+        message: 'Failed to get or create user'
+      })
+    }
+
     console.log('[auth/login] Пользователь получен из БД', {
       userId: user.id,
       telegramId: user.telegram_id,
