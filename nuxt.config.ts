@@ -26,9 +26,87 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2025-01-15',
 
-  // Для работы с server в production
   nitro: {
-    preset: 'node-server' // или 'vercel', 'netlify' в зависимости от хостинга
+    preset: 'node-server', // или 'vercel', 'netlify' в зависимости от хостинга
+    rollupConfig: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onwarn(warning: any, warn: any) {
+        const message = warning.message || warning.toString() || ''
+        const id = warning.id || warning.ids?.[0] || ''
+
+        // Подавляем предупреждения о неиспользуемых импортах из node_modules Supabase для серверной сборки
+        if (
+          warning.code === 'UNUSED_EXTERNAL_IMPORT'
+          && (message.includes('@supabase')
+            || message.includes('PostgrestError')
+            || message.includes('FunctionsError')
+            || message.includes('FunctionsFetchError')
+            || message.includes('FunctionsHttpError')
+            || message.includes('FunctionsRelayError')
+            || message.includes('FunctionRegion')
+            || id.includes('@supabase'))
+        ) {
+          return
+        }
+
+        // Подавляем предупреждения о циклических зависимостях в Nitro/Nuxt (внутренние модули)
+        if (
+          warning.code === 'CIRCULAR_DEPENDENCY'
+          && (id.includes('nitropack')
+            || id.includes('@nuxt/nitro-server')
+            || id.includes('#nitro-internal-virtual')
+            || id.includes('#internal/nuxt')
+            || message.includes('nitropack')
+            || message.includes('@nuxt/nitro-server'))
+        ) {
+          return
+        }
+
+        warn(warning)
+      }
+    }
+  },
+
+  vite: {
+    build: {
+      rollupOptions: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onwarn(warning: any, warn: any) {
+          const message = warning.message || warning.toString() || ''
+          const id = warning.id || warning.ids?.[0] || ''
+
+          // Подавляем предупреждения о неиспользуемых импортах из node_modules Supabase
+          if (
+            warning.code === 'UNUSED_EXTERNAL_IMPORT'
+            && (message.includes('@supabase')
+              || message.includes('PostgrestError')
+              || message.includes('FunctionsError')
+              || message.includes('FunctionsFetchError')
+              || message.includes('FunctionsHttpError')
+              || message.includes('FunctionsRelayError')
+              || message.includes('FunctionRegion')
+              || id.includes('@supabase'))
+          ) {
+            return
+          }
+
+          // Подавляем предупреждения о циклических зависимостях в Nitro/Nuxt (внутренние модули)
+          if (
+            warning.code === 'CIRCULAR_DEPENDENCY'
+            && (id.includes('nitropack')
+              || id.includes('@nuxt/nitro-server')
+              || id.includes('#nitro-internal-virtual')
+              || id.includes('#internal/nuxt')
+              || message.includes('nitropack')
+              || message.includes('@nuxt/nitro-server'))
+          ) {
+            return
+          }
+
+          warn(warning)
+        }
+      }
+    }
   },
 
   eslint: {
