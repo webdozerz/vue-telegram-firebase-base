@@ -6,6 +6,8 @@ declare global {
       WebApp?: {
         expand: () => void
         enableClosingConfirmation: () => void
+        disableVerticalSwipes: () => void
+        requestFullscreen: () => void
         initData: string
         initDataUnsafe: {
           user: {
@@ -30,9 +32,12 @@ export const useTelegram = () => {
   const isTMA = computed(() => !!tg)
 
   const launchApp = () => {
+    console.log('TG WebApp', tg)
     if (tg) {
       tg.expand()
       tg.enableClosingConfirmation()
+      tg.disableVerticalSwipes()
+      tg.requestFullscreen()
     }
   }
 

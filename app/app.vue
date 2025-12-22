@@ -1,10 +1,14 @@
 <script setup>
+import { useTelegram } from '../composables/useTelegram'
+
 const { data: projects } = await useFetch('/api/projects', { default: () => ({ projects: [] }) })
 const { data: users } = await useFetch('/api/users', { default: () => ({ users: [] }) })
 const { data: comments } = await useFetch('/api/comments', { default: () => ({ comments: [] }) })
 const { data: likes } = await useFetch('/api/likes', { default: () => ({ likes: [] }) })
 const { data: ratings } = await useFetch('/api/ratings', { default: () => ({ ratings: [] }) })
 const { data: views } = await useFetch('/api/views', { default: () => ({ views: [] }) })
+
+const { tg } = useTelegram()
 </script>
 
 <template>
@@ -14,6 +18,15 @@ const { data: views } = await useFetch('/api/views', { default: () => ({ views: 
         <h1 class="text-3xl font-bold mb-6">
           Данные из базы данных
         </h1>
+
+        <section class="mb-8">
+          <h2 class="text-2xl font-semibold mb-4">
+            TG Mini App
+          </h2>
+          <p class="text-gray-500">
+            {{ tg.initData }}
+          </p>
+        </section>
 
         <!-- Проекты -->
         <section class="mb-8">
