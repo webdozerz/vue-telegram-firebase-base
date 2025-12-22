@@ -1,17 +1,14 @@
 import { initializeApp, getApps, cert, type App } from 'firebase-admin/app'
 import { getFirestore, type Firestore } from 'firebase-admin/firestore'
-import type { ServiceAccount } from 'firebase-admin'
-import certData from '../../cert.json'
+import { useRuntimeConfig } from '#imports'
 
 let adminApp: App | null = null
 let firestore: Firestore | null = null
 
+const config = useRuntimeConfig()
+
 /**
  * Инициализирует Firebase Admin SDK
- * Используется только на сервере для API endpoints и middleware
- * Поддерживает два способа аутентификации:
- * 1. JSON файл с service account key (приоритет)
- * 2. Переменные окружения (fallback)
  */
 export function getFirebaseAdmin(): App {
   if (adminApp) {
@@ -27,7 +24,11 @@ export function getFirebaseAdmin(): App {
 
   // Способ 1: Пытаемся использовать импортированный JSON файл
   adminApp = initializeApp({
-    credential: cert(certData as ServiceAccount)
+    credential: cert({
+      projectId: config.firebaseProjectId,
+      clientEmail: config.firebaseClientEmail,
+      privateKey: config.firebasePrivateKey
+    })
   })
 
   return adminApp
