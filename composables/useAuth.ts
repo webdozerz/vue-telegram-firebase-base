@@ -1,5 +1,8 @@
+import { computed } from 'vue'
+import { $fetch } from 'ofetch'
+import { useFetch } from 'nuxt/app'
+import { useAuthStore } from '../stores/auth'
 import { useTelegram } from './useTelegram'
-import { ref, computed, watch } from 'vue'
 import type { FirestoreUser } from '../app/types/firestore.types'
 
 interface LoginResponse {
@@ -19,8 +22,6 @@ interface FetchError {
   message?: string
   response?: unknown
 }
-
-const TOKEN_STORAGE_KEY = 'auth_token'
 
 /**
  * Валидирует initData перед отправкой на сервер
@@ -103,119 +104,57 @@ function validateInitData(initData: string): { isValid: boolean, reason?: string
   }
 }
 
-// Функция для чтения токена из localStorage
-const getTokenFromStorage = (): string | null => {
-  if (typeof window === 'undefined') {
-    console.log('[useAuth] getTokenFromStorage: window is undefined (SSR)')
-    return null
-  }
-  try {
-    const token = localStorage.getItem(TOKEN_STORAGE_KEY)
-    if (token) {
-      console.log('[useAuth] getTokenFromStorage: токен найден в localStorage', {
-        tokenLength: token.length,
-        tokenPreview: `${token.substring(0, 20)}...${token.substring(token.length - 20)}`
-      })
-    } else {
-      console.log('[useAuth] getTokenFromStorage: токен не найден в localStorage')
-    }
-    return token
-  } catch (error) {
-    console.error('[useAuth] getTokenFromStorage: ошибка чтения из localStorage', error)
-    return null
-  }
-}
-
-// Функция для сохранения токена в localStorage
-const saveTokenToStorage = (token: string | null): void => {
-  if (typeof window === 'undefined') {
-    console.log('[useAuth] saveTokenToStorage: window is undefined (SSR), пропускаем сохранение')
-    return
-  }
-  try {
-    if (token) {
-      localStorage.setItem(TOKEN_STORAGE_KEY, token)
-      console.log('[useAuth] saveTokenToStorage: токен сохранен в localStorage', {
-        tokenLength: token.length,
-        tokenPreview: `${token.substring(0, 20)}...${token.substring(token.length - 20)}`
-      })
-    } else {
-      localStorage.removeItem(TOKEN_STORAGE_KEY)
-      console.log('[useAuth] saveTokenToStorage: токен удален из localStorage')
-    }
-  } catch (error) {
-    console.error('[useAuth] saveTokenToStorage: ошибка сохранения в localStorage', error)
-    // Игнорируем ошибки localStorage (например, в приватном режиме)
-  }
-}
-
 export const useAuth = () => {
+  const authStore = useAuthStore()
   const { initData, isTMA } = useTelegram()
-  const user = ref<FirestoreUser | null>(null)
-  const token = ref<string | null>(getTokenFromStorage())
-  const isLoading = ref(false)
 
-  console.log('[useAuth] Инициализация useAuth', {
-    hasToken: !!token.value,
-    isTMA: isTMA.value,
-    hasInitData: !!initData.value,
-    initDataLength: initData.value?.length || 0
-  })
+  /**
+   * Авторизация через initData
+   */
+  const login = async (initDataValue?: string): Promise<boolean> => {
+    const dataToUse = initDataValue || initData.value
 
-  // Синхронизируем токен с localStorage при изменении
-  watch(token, (newToken, oldToken) => {
-    console.log('[useAuth] watch token: токен изменен', {
-      hadToken: !!oldToken,
-      hasToken: !!newToken,
-      tokenChanged: oldToken !== newToken
-    })
-    saveTokenToStorage(newToken)
-  }, { immediate: false })
-
-  const login = async () => {
-    console.log('[useAuth] login: начало попытки авторизации', {
-      isTMA: isTMA.value,
-      hasInitData: !!initData.value,
-      initDataLength: initData.value?.length || 0
-    })
-
-    if (!isTMA.value || !initData.value) {
-      console.error('[useAuth] login: ошибка - не в Telegram Mini App или нет initData', {
+    if (!dataToUse) {
+      console.error('[useAuth] login: ошибка - нет initData', {
         isTMA: isTMA.value,
-        hasInitData: !!initData.value
+        hasInitData: !!dataToUse
       })
       return false
     }
 
+    console.log('[useAuth] login: начало попытки авторизации', {
+      initDataLength: dataToUse?.length || 0
+    })
+
     // Валидация initData перед отправкой на сервер
-    const validation = validateInitData(initData.value)
+    const validation = validateInitData(dataToUse)
     if (!validation.isValid) {
       console.error('[useAuth] login: initData невалиден', {
         reason: validation.reason,
-        initDataLength: initData.value.length,
-        initDataPreview: `${initData.value.substring(0, 100)}...`
+        initDataLength: dataToUse.length,
+        initDataPreview: `${dataToUse.substring(0, 100)}...`
       })
       return false
     }
 
     console.log('[useAuth] login: initData валиден, продолжение авторизации', {
-      initDataLength: initData.value.length,
-      initDataPreview: `${initData.value.substring(0, 50)}...`
+      initDataLength: dataToUse.length,
+      initDataPreview: `${dataToUse.substring(0, 50)}...`
     })
 
     try {
-      isLoading.value = true
+      authStore.setLoading(true)
       console.log('[useAuth] login: отправка запроса на /api/auth/login', {
-        initDataLength: initData.value.length,
-        initDataPreview: `${initData.value.substring(0, 50)}...`,
-        hasUser: initData.value.includes('user='),
-        hasHash: initData.value.includes('hash='),
-        hasAuthDate: initData.value.includes('auth_date=')
+        initDataLength: dataToUse.length,
+        initDataPreview: `${dataToUse.substring(0, 50)}...`,
+        hasUser: dataToUse.includes('user='),
+        hasHash: dataToUse.includes('hash='),
+        hasAuthDate: dataToUse.includes('auth_date=')
       })
 
       const response = await $fetch<LoginResponse>('/api/auth/login', {
         method: 'POST',
-        body: { initData: initData.value }
+        body: { initData: dataToUse }
       })
 
       console.log('[useAuth] login: получен ответ от сервера', {
@@ -248,25 +187,24 @@ export const useAuth = () => {
         return false
       }
 
-      token.value = response.token
-      user.value = response.user
+      authStore.setAuth(response.token, response.user)
 
       // Логирование успешной авторизации
-      if (token.value && user.value) {
+      if (authStore.token && authStore.user) {
         console.log('✅ Успешная авторизация!')
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
         console.log('👤 Пользователь из БД:')
-        console.log('  • ID (UUID):', user.value.id)
-        console.log('  • Telegram ID:', user.value.telegram_id)
-        console.log('  • Username:', user.value.username || 'Не указан')
-        console.log('  • Display Name:', user.value.display_name || 'Не указан')
-        console.log('  • Avatar URL:', user.value.avatar_url || 'Не указан')
-        console.log('  • Bio:', user.value.bio || 'Не указан')
-        console.log('  • Created At:', new Date(user.value.created_at).toLocaleString('ru-RU'))
+        console.log('  • ID (UUID):', authStore.user.id)
+        console.log('  • Telegram ID:', authStore.user.telegram_id)
+        console.log('  • Username:', authStore.user.username || 'Не указан')
+        console.log('  • Display Name:', authStore.user.display_name || 'Не указан')
+        console.log('  • Avatar URL:', authStore.user.avatar_url || 'Не указан')
+        console.log('  • Bio:', authStore.user.bio || 'Не указан')
+        console.log('  • Created At:', new Date(authStore.user.created_at).toLocaleString('ru-RU'))
 
         // Декодируем токен для получения информации о сессии
         try {
-          const tokenParts = token.value.split('.')
+          const tokenParts = authStore.token.split('.')
           if (tokenParts.length === 3 && tokenParts[1]) {
             const payload = JSON.parse(atob(tokenParts[1]))
             console.log('🔑 JWT Токен:')
@@ -276,7 +214,7 @@ export const useAuth = () => {
             console.log('  • Username (un):', payload.un || 'Не указан')
             console.log('  • Issued At:', new Date(payload.iat * 1000).toLocaleString('ru-RU'))
             console.log('  • Expires At:', new Date(payload.exp * 1000).toLocaleString('ru-RU'))
-            console.log('  • Токен (первые/последние 20 символов):', `${token.value.substring(0, 20)}...${token.value.substring(token.value.length - 20)}`)
+            console.log('  • Токен (первые/последние 20 символов):', `${authStore.token.substring(0, 20)}...${authStore.token.substring(authStore.token.length - 20)}`)
           }
         } catch (error) {
           console.error('Ошибка декодирования токена:', error)
@@ -311,29 +249,36 @@ export const useAuth = () => {
 
       return false
     } finally {
-      isLoading.value = false
+      authStore.setLoading(false)
       console.log('[useAuth] login: завершено, isLoading = false')
     }
   }
 
+  const logout = () => {
+    authStore.clearAuth()
+  }
+
+  /**
+   * Проверяет валидность токена через API
+   */
   const checkAuth = async (): Promise<boolean> => {
     console.log('[useAuth] checkAuth: начало проверки авторизации', {
-      hasToken: !!token.value,
-      tokenLength: token.value?.length || 0
+      hasToken: !!authStore.token,
+      tokenLength: authStore.token?.length || 0
     })
 
-    if (!token.value) {
+    if (!authStore.token) {
       console.log('[useAuth] checkAuth: токен отсутствует, пропускаем проверку')
       return false
     }
 
     try {
-      isLoading.value = true
+      authStore.setLoading(true)
       console.log('[useAuth] checkAuth: отправка запроса на /api/auth/me с токеном')
 
       const { data, error } = await useFetch<MeResponse>('/api/auth/me', {
         headers: {
-          Authorization: `Bearer ${token.value}`
+          Authorization: `Bearer ${authStore.token}`
         }
       })
 
@@ -347,28 +292,27 @@ export const useAuth = () => {
         // Токен невалиден, удаляем его
         if (error.value.statusCode === 401) {
           console.log('[useAuth] checkAuth: токен невалиден (401), удаляем токен и пользователя')
-          token.value = null
-          user.value = null
+          authStore.clearAuth()
         }
         return false
       }
 
       if (data.value?.user) {
-        user.value = data.value.user
+        authStore.setUser(data.value.user)
 
         // Логирование успешной проверки авторизации
-        if (token.value && user.value) {
+        if (authStore.token && authStore.user) {
           console.log('✅ Авторизация подтверждена!')
           console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
           console.log('👤 Пользователь из БД:')
-          console.log('  • ID (UUID):', user.value.id)
-          console.log('  • Telegram ID:', user.value.telegram_id)
-          console.log('  • Username:', user.value.username || 'Не указан')
-          console.log('  • Display Name:', user.value.display_name || 'Не указан')
+          console.log('  • ID (UUID):', authStore.user.id)
+          console.log('  • Telegram ID:', authStore.user.telegram_id)
+          console.log('  • Username:', authStore.user.username || 'Не указан')
+          console.log('  • Display Name:', authStore.user.display_name || 'Не указан')
 
           // Декодируем токен для получения информации о сессии
           try {
-            const tokenParts = token.value.split('.')
+            const tokenParts = authStore.token.split('.')
             if (tokenParts.length === 3 && tokenParts[1]) {
               const payload = JSON.parse(atob(tokenParts[1]))
               console.log('🔑 JWT Токен (валидный):')
@@ -389,24 +333,26 @@ export const useAuth = () => {
       return false
     } catch (error) {
       console.error('[useAuth] checkAuth: исключение при проверке авторизации', error)
-      token.value = null
-      user.value = null
+      authStore.clearAuth()
       return false
     } finally {
-      isLoading.value = false
+      authStore.setLoading(false)
       console.log('[useAuth] checkAuth: завершено, isLoading = false')
     }
   }
 
+  /**
+   * Автоматическая авторизация: проверяет токен, если невалиден - авторизуется через initData
+   */
   const autoAuth = async (): Promise<boolean> => {
     console.log('[useAuth] autoAuth: начало автоматической авторизации', {
-      hasToken: !!token.value,
+      hasToken: !!authStore.token,
       isTMA: isTMA.value,
       hasInitData: !!initData.value
     })
 
     // 1. Проверяем сохраненный токен
-    if (token.value) {
+    if (authStore.token) {
       console.log('[useAuth] autoAuth: шаг 1 - проверка сохраненного токена')
       const isValid = await checkAuth()
       if (isValid) {
@@ -432,24 +378,14 @@ export const useAuth = () => {
     return false
   }
 
-  const logout = () => {
-    console.log('[useAuth] logout: выход из системы', {
-      hadToken: !!token.value,
-      hadUser: !!user.value
-    })
-    token.value = null
-    user.value = null
-    console.log('[useAuth] logout: токен и пользователь очищены')
-  }
-
   return {
-    user,
-    token,
-    isLoading: computed(() => isLoading.value),
+    user: computed(() => authStore.user),
+    token: computed(() => authStore.token),
+    isLoading: computed(() => authStore.isLoading),
     login,
     logout,
     checkAuth,
     autoAuth,
-    isAuthenticated: computed(() => !!token.value && !!user.value)
+    isAuthenticated: computed(() => authStore.isAuthenticated)
   }
 }

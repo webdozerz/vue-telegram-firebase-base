@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxt/ui', 'nuxt-vuefire'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', 'nuxt-vuefire', '@pinia/nuxt'],
 
   devtools: {
     enabled: false
@@ -38,6 +38,9 @@ export default defineNuxtConfig({
   routeRules: {
     '/': {
       prerender: false
+    },
+    '/profile': {
+      ssr: false
     },
     '/**': {
       headers: {
