@@ -22,12 +22,11 @@ export function getFirebaseAdmin(): App {
     return adminApp
   }
 
-  // Способ 1: Пытаемся использовать импортированный JSON файл
   adminApp = initializeApp({
     credential: cert({
       projectId: config.firebaseProjectId,
       clientEmail: config.firebaseClientEmail,
-      privateKey: config.firebasePrivateKey
+      privateKey: config.firebasePrivateKey.replace(/\\n/gm, '\n')
     })
   })
 
