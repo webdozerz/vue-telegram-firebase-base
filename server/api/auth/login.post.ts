@@ -41,8 +41,8 @@ export default defineEventHandler(async (event) => {
       displayName: user.display_name
     })
 
-    // 2. Генерируем JWT токен с привязкой к сессии в Firestore
-    console.log('[auth/login] Шаг 2: Генерация JWT токена с привязкой к сессии')
+    // 2. Генерируем JWT токен
+    console.log('[auth/login] Шаг 2: Генерация JWT токена')
     const { token } = await generateSessionToken({
       id: user.id,
       telegram_id: user.telegram_id,

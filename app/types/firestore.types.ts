@@ -60,15 +60,6 @@ export interface FirestoreView {
   viewed_at: string | null
 }
 
-export interface FirestoreUserSession extends Record<string, unknown> {
-  id: string
-  user_id: string | null // DocumentReference to users
-  telegram_init_data_hash: string | null
-  expires_at: string
-  last_active: string | null
-  created_at: string | null
-}
-
 /**
  * Типы для документов с загруженными связанными данными
  */
@@ -106,7 +97,6 @@ export type CreateCommentInput = Omit<FirestoreComment, 'id' | 'created_at' | 'u
 export type CreateLikeInput = Omit<FirestoreLike, 'id' | 'created_at'>
 export type CreateRatingInput = Omit<FirestoreRating, 'id' | 'created_at'>
 export type CreateViewInput = Omit<FirestoreView, 'id'>
-export type CreateUserSessionInput = Omit<FirestoreUserSession, 'id' | 'created_at'>
 
 /**
  * Типы для обновления документов (все поля опциональны кроме id)

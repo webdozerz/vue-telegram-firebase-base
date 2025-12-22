@@ -76,8 +76,8 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Верифицируем токен и проверяем сессию в Firestore
-  console.log('[auth middleware] Верификация токена и проверка сессии в Firestore')
+  // Верифицируем токен
+  console.log('[auth middleware] Верификация токена')
   const sessionData = await verifySessionToken(token as string)
 
   if (!sessionData) {
@@ -95,8 +95,7 @@ export default defineEventHandler(async (event) => {
   console.log('[auth middleware] Токен валиден, пользователь авторизован', {
     userId: sessionData.user.id,
     telegramId: sessionData.user.telegram_id,
-    username: sessionData.user.username,
-    sessionId: sessionData.session.id
+    username: sessionData.user.username
   })
 
   // Добавляем пользователя в контекст (структура как в Firestore)
@@ -105,8 +104,7 @@ export default defineEventHandler(async (event) => {
     telegram_id: sessionData.user.telegram_id,
     username: sessionData.user.username,
     display_name: sessionData.user.display_name,
-    avatar_url: sessionData.user.avatar_url,
-    sessionId: sessionData.session.id
+    avatar_url: sessionData.user.avatar_url
   }
 
   console.log('[auth middleware] Пользователь добавлен в контекст запроса')
