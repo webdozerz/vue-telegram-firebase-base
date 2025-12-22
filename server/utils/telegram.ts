@@ -64,16 +64,37 @@ export async function validateAndGetUser(client: SupabaseClient, initDataRaw: st
  */
 function validateInitData(initDataRaw: string, botToken: string): boolean {
   try {
+    console.log('[telegram utils] validateInitData: начало валидации', {
+      initDataLength: initDataRaw.length,
+      hasBotToken: !!botToken,
+      botTokenLength: botToken.length
+    })
+
     const urlParams = new URLSearchParams(initDataRaw)
     const hash = urlParams.get('hash')
-    if (!hash) return false
+
+    console.log('[telegram utils] validateInitData: проверка hash', {
+      hasHash: !!hash,
+      hashLength: hash?.length || 0
+    })
+
+    if (!hash) {
+      console.error('[telegram utils] validateInitData: hash отсутствует в initData')
+      return false
+    }
 
     // Создаем data-check-string
     urlParams.delete('hash')
-    const dataCheckString = Array.from(urlParams.entries())
+    const entries = Array.from(urlParams.entries())
+    const dataCheckString = entries
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([key, value]) => `${key}=${value}`)
       .join('\n')
+
+    console.log('[telegram utils] validateInitData: data-check-string создан', {
+      dataCheckStringLength: dataCheckString.length,
+      paramsCount: entries.length
+    })
 
     // Вычисляем secret_key
     const secretKey = crypto
@@ -87,8 +108,28 @@ function validateInitData(initDataRaw: string, botToken: string): boolean {
       .update(dataCheckString)
       .digest('hex')
 
-    return calculatedHash === hash
-  } catch {
+    const isValid = calculatedHash === hash
+
+    console.log('[telegram utils] validateInitData: результат валидации', {
+      isValid,
+      receivedHash: hash.substring(0, 10) + '...',
+      calculatedHash: calculatedHash.substring(0, 10) + '...',
+      hashesMatch: calculatedHash === hash
+    })
+
+    if (!isValid) {
+      console.error('[telegram utils] validateInitData: хеши не совпадают', {
+        receivedHashLength: hash.length,
+        calculatedHashLength: calculatedHash.length
+      })
+    }
+
+    return isValid
+  } catch (error) {
+    console.error('[telegram utils] validateInitData: исключение при валидации', {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined
+    })
     return false
   }
 }
@@ -160,7 +201,6 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
         username: telegramUser.username,
         display_name: buildDisplayName(telegramUser),
         avatar_url: telegramUser.photo_url,
-        auth_date: authDate ? new Date(parseInt(authDate) * 1000).toISOString() : null,
         last_login: new Date().toISOString()
       })
       .eq('id', existingUser.id)
@@ -198,7 +238,6 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
         avatar_url: telegramUser.photo_url,
         bio: null,
         tech_stack: [],
-        auth_date: authDate ? new Date(parseInt(authDate) * 1000).toISOString() : null,
         last_login: new Date().toISOString()
       })
       .select()
@@ -264,7 +303,6 @@ async function findOrCreateTestUser(client: SupabaseClient, params: URLSearchPar
       avatar_url: null,
       bio: 'Тестовый пользователь',
       tech_stack: ['vue', 'nuxt', 'javascript'],
-      auth_date: new Date().toISOString(),
       last_login: new Date().toISOString()
     })
     .select()

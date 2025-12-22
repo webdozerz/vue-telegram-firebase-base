@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
     // 1. Валидируем Telegram данные и получаем пользователя ИЗ НАШЕЙ БД
     console.log('[auth/login] Шаг 1: Валидация Telegram данных и получение пользователя из БД')
     const user = await validateAndGetUser(client, initData)
-    
+
     if (!user) {
       console.error('[auth/login] Пользователь равен null после validateAndGetUser')
       throw createError({
@@ -74,9 +74,15 @@ export default defineEventHandler(async (event) => {
     })
     return response
   } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error)
+    const errorStack = error instanceof Error ? error.stack : undefined
+    const errorName = error instanceof Error ? error.name : 'UnknownError'
+
     console.error('[auth/login] Ошибка при обработке логина', {
-      error: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : undefined
+      name: errorName,
+      message: errorMessage,
+      stack: errorStack,
+      error: error
     })
 
     // Для разработки: создаем тестового пользователя если ошибка валидации
@@ -99,9 +105,29 @@ export default defineEventHandler(async (event) => {
       }
     }
 
+    // Если это уже ошибка от createError (h3), возвращаем её как есть
+    if (error && typeof error === 'object' && 'statusCode' in error) {
+      console.error('[auth/login] Перебрасываем ошибку createError', {
+        statusCode: (error as { statusCode?: number }).statusCode,
+        message: errorMessage
+      })
+      throw error
+    }
+
+    // Возвращаем детальную ошибку
+    const statusCode = errorMessage.includes('not configured') ? 500 : 401
+    console.error('[auth/login] Создаем новую ошибку', {
+      statusCode,
+      message: errorMessage
+    })
+
     throw createError({
-      statusCode: 401,
-      message: error instanceof Error ? error.message : 'Authentication failed'
+      statusCode,
+      message: errorMessage || 'Authentication failed',
+      data: {
+        originalError: errorMessage,
+        errorName
+      }
     })
   }
 })
