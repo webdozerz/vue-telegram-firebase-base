@@ -9,6 +9,9 @@
     "jsx": "preserve",
     "allowJs": true
   },
+  "exclude": [
+    ".nuxt"
+  ],
   "references": [
     {
       "path": "./.nuxt/tsconfig.app.json"

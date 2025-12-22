@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.10.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "eslint": "^9.39.1",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.1.5"
