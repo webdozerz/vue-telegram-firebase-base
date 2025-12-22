@@ -21,5 +21,6 @@ onMounted(async () => {
     <UMain>
       <NuxtPage />
     </UMain>
+    <BottomNavigation />
   </UApp>
 </template>
