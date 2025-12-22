@@ -25,19 +25,28 @@ declare global {
 }
 
 export const useTelegram = () => {
-  const tg = window?.Telegram?.WebApp
+  // Безопасный доступ к Telegram WebApp только на клиенте
+  // Используем computed для реактивности и защиты от SSR
+  const tg = computed(() => {
+    // Проверяем, что мы на клиенте (не на сервере)
+    if (typeof window !== 'undefined' && typeof window.Telegram !== 'undefined') {
+      return window.Telegram?.WebApp
+    }
+    return undefined
+  })
 
-  const initData = computed(() => tg?.initData || '')
-  const user = computed(() => tg?.initDataUnsafe?.user)
-  const isTMA = computed(() => !!tg)
+  const initData = computed(() => tg.value?.initData || '')
+  const user = computed(() => tg.value?.initDataUnsafe?.user)
+  const isTMA = computed(() => !!tg.value)
 
   const launchApp = () => {
-    console.log('TG WebApp', tg)
-    if (tg) {
-      tg.expand()
-      tg.enableClosingConfirmation()
-      tg.disableVerticalSwipes()
-      tg.requestFullscreen()
+    const tgInstance = tg.value
+    console.log('TG WebApp', tgInstance)
+    if (tgInstance) {
+      tgInstance.expand()
+      tgInstance.enableClosingConfirmation()
+      tgInstance.disableVerticalSwipes()
+      tgInstance.requestFullscreen()
     }
   }
 

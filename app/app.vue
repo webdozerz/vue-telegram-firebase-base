@@ -19,12 +19,15 @@ const { tg } = useTelegram()
           Данные из базы данных
         </h1>
 
-        <section class="mb-8">
+        <section
+          v-if="tg"
+          class="mb-8"
+        >
           <h2 class="text-2xl font-semibold mb-4">
             TG Mini App
           </h2>
           <p class="text-gray-500">
-            {{ tg.initData }}
+            {{ tg?.initData || 'Не доступно' }}
           </p>
         </section>
 
