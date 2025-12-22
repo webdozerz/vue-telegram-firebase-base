@@ -1,26 +1,16 @@
 import { useTelegram } from './useTelegram'
 import { ref, computed, watch } from 'vue'
 import { useFetch } from 'nuxt/app'
-
-interface User {
-  id: string
-  telegram_id: string
-  username: string | null
-  display_name: string | null
-  avatar_url: string | null
-  bio: string | null
-  tech_stack: string[] | null
-  created_at: string
-}
+import type { FirestoreUser } from '../app/types/firestore.types'
 
 interface LoginResponse {
   success: boolean
   token: string
-  user: User
+  user: FirestoreUser
 }
 
 interface MeResponse {
-  user: User
+  user: FirestoreUser
 }
 
 const TOKEN_STORAGE_KEY = 'auth_token'
@@ -73,7 +63,7 @@ const saveTokenToStorage = (token: string | null): void => {
 
 export const useAuth = () => {
   const { initData, isTMA } = useTelegram()
-  const user = ref<User | null>(null)
+  const user = ref<FirestoreUser | null>(null)
   const token = ref<string | null>(getTokenFromStorage())
   const isLoading = ref(false)
 

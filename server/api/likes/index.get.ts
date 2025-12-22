@@ -1,55 +1,74 @@
 import { defineEventHandler, getQuery, createError } from 'h3'
-import { serverSupabaseClient } from '#supabase/server'
+import { getCollection } from '../../utils/firestore'
+import type { FirestoreLike } from '../../../app/types/firestore.types'
+import type { Query, CollectionReference } from 'firebase-admin/firestore'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const client = await serverSupabaseClient(event)
+  const likesCollection = getCollection('likes')
 
-  let request = client.from('likes').select('*')
+  // Строим запрос
+  let firestoreQuery: Query | CollectionReference = likesCollection
 
   // Фильтры
   if (query.project_id) {
-    const projectId = typeof query.project_id === 'string' ? parseInt(query.project_id, 10) : query.project_id
-    if (!isNaN(projectId as number)) {
-      request = request.eq('project_id', projectId as number)
-    }
+    const projectId = query.project_id as string
+    firestoreQuery = firestoreQuery.where('project_id', '==', projectId)
   }
 
   if (query.user_id) {
-    const userId = typeof query.user_id === 'string' ? parseInt(query.user_id, 10) : query.user_id
-    if (!isNaN(userId as number)) {
-      request = request.eq('user_id', userId as number)
-    }
+    const userId = query.user_id as string
+    firestoreQuery = firestoreQuery.where('user_id', '==', userId)
   }
+
+  // Сортировка
+  firestoreQuery = firestoreQuery.orderBy('created_at', 'desc')
 
   // Пагинация
   const page = parseInt(query.page as string) || 1
   const limit = parseInt(query.limit as string) || 100
-  const start = (page - 1) * limit
-  const end = start + limit - 1
 
-  request = request.range(start, end)
+  if (page > 1 && query.startAfter) {
+    const startAfterDoc = await likesCollection.doc(query.startAfter as string).get()
+    if (startAfterDoc.exists) {
+      firestoreQuery = firestoreQuery.startAfter(startAfterDoc)
+    }
+  }
 
-  // Сортировка
-  request = request.order('created_at', { ascending: false })
+  firestoreQuery = firestoreQuery.limit(limit)
 
-  const { data: likes, error, count } = await request
+  try {
+    const snapshot = await firestoreQuery.get()
+    const likes = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as FirestoreLike[]
 
-  if (error) {
-    console.error('Database error:', error)
+    // Для Firestore точный подсчет требует отдельного запроса
+    // Возвращаем приблизительное значение на основе наличия следующей страницы
+    const hasNextPage = snapshot.docs.length === limit
+    const total = hasNextPage ? (page * limit) + 1 : (page - 1) * limit + likes.length
+
+    const lastDoc = snapshot.docs[snapshot.docs.length - 1]
+    const nextCursor = snapshot.docs.length === limit && lastDoc
+      ? lastDoc.id
+      : null
+
+    return {
+      likes,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+        nextCursor
+      }
+    }
+  } catch (error) {
+    console.error('[likes/index.get] Database error:', error)
     throw createError({
       statusCode: 500,
       message: 'Failed to fetch likes'
     })
-  }
-
-  return {
-    likes,
-    pagination: {
-      page,
-      limit,
-      total: count || 0,
-      pages: Math.ceil((count || 0) / limit)
-    }
   }
 })

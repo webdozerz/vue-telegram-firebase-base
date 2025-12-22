@@ -1,24 +1,24 @@
 import { defineEventHandler, readBody, createError } from 'h3'
-import { serverSupabaseClient } from '#supabase/server'
-import type { Database } from '../../../database.types'
+import { createDocument, loadReference, createReference } from '../../utils/firestore'
+import type { FirestoreProject, FirestoreUser, ProjectWithAuthor } from '../../../app/types/firestore.types'
+import type { ContextUser } from '../../types/h3'
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user
-
-  if (!user) {
+  if (!event.context.user) {
     throw createError({
       statusCode: 401,
       message: 'Not authenticated'
     })
   }
 
-  const client = await serverSupabaseClient<Database>(event)
+  const user = event.context.user as unknown as ContextUser
 
   const body = await readBody(event)
   const {
     title,
     short_description,
     full_description,
+    description,
     tags,
     demo_url,
     repo_url
@@ -32,39 +32,39 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  if (!short_description || short_description.length < 10) {
+  const projectDescription = description || short_description || full_description
+  if (!projectDescription || projectDescription.length < 10) {
     throw createError({
       statusCode: 400,
-      message: 'Short description must be at least 10 characters'
+      message: 'Description must be at least 10 characters'
     })
   }
 
   // Создаем проект
-  const { data, error } = await client
-    .from('projects')
-    .insert({
+  const project = await createDocument<FirestoreProject>(
+    'projects',
+    {
       owner_id: user.id,
       title,
-      short_description,
-      full_description: full_description || null,
+      description: projectDescription,
       tags: tags || [],
       demo_url: demo_url || null,
-      repo_url: repo_url || null
-    } as never)
-    .select(`
-      *,
-      users!owner_id (
-        id,
-        username,
-        display_name,
-        avatar_url
-      )
-    `)
-    .single()
+      repo_url: repo_url || null,
+      score_avg: null,
+      score_count: null
+    }
+  )
 
-  if (error) throw error
+  // Загружаем данные владельца
+  const ownerRef = createReference('users', project.owner_id)
+  const owner = await loadReference<FirestoreUser>(ownerRef)
+
+  const projectWithAuthor: ProjectWithAuthor = {
+    ...project,
+    owner: owner || undefined
+  }
 
   return {
-    project: data
+    project: projectWithAuthor
   }
 })

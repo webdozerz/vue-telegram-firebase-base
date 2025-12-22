@@ -1,5 +1,4 @@
 import { defineEventHandler, readBody, createError } from 'h3'
-import { serverSupabaseClient } from '#supabase/server'
 import { validateAndGetUser } from '../../utils/telegram'
 import { generateSessionToken } from '../../utils/jwt'
 
@@ -23,11 +22,9 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const client = await serverSupabaseClient(event)
-
-    // 1. Валидируем Telegram данные и получаем пользователя ИЗ НАШЕЙ БД
-    console.log('[auth/login] Шаг 1: Валидация Telegram данных и получение пользователя из БД')
-    const user = await validateAndGetUser(client, initData)
+    // 1. Валидируем Telegram данные и получаем пользователя из Firestore
+    console.log('[auth/login] Шаг 1: Валидация Telegram данных и получение пользователя из Firestore')
+    const user = await validateAndGetUser(initData)
 
     if (!user) {
       console.error('[auth/login] Пользователь равен null после validateAndGetUser')
@@ -37,16 +34,20 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    console.log('[auth/login] Пользователь получен из БД', {
+    console.log('[auth/login] Пользователь получен из Firestore', {
       userId: user.id,
       telegramId: user.telegram_id,
       username: user.username,
       displayName: user.display_name
     })
 
-    // 2. Генерируем JWT токен с привязкой к сессии в БД
+    // 2. Генерируем JWT токен с привязкой к сессии в Firestore
     console.log('[auth/login] Шаг 2: Генерация JWT токена с привязкой к сессии')
-    const { token } = await generateSessionToken(client, user)
+    const { token } = await generateSessionToken({
+      id: user.id,
+      telegram_id: user.telegram_id,
+      username: user.username
+    })
     console.log('[auth/login] Токен сгенерирован', {
       tokenLength: token.length,
       tokenPreview: `${token.substring(0, 20)}...${token.substring(token.length - 20)}`

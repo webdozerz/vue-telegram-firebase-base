@@ -1,72 +1,97 @@
 import { defineEventHandler, getQuery, createError } from 'h3'
-import { serverSupabaseClient } from '#supabase/server'
+import { getCollection, loadReference, createReference } from '../../utils/firestore'
+import type { FirestoreProject, FirestoreUser, ProjectWithAuthor } from '../../../app/types/firestore.types'
+import type { Query, CollectionReference } from 'firebase-admin/firestore'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const client = await serverSupabaseClient(event)
+  const projectsCollection = getCollection('projects')
 
-  // Базовый запрос с JOIN на users (наша структура БД)
-  let request = client
-    .from('projects')
-    .select(`
-      *,
-      users!owner_id (
-        id,
-        telegram_id,
-        username,
-        display_name,
-        avatar_url,
-        tech_stack
-      )
-    `)
+  // Строим запрос
+  let firestoreQuery: Query | CollectionReference = projectsCollection
 
   // Фильтры
-  if (query.tags) {
-    const tags = Array.isArray(query.tags) ? query.tags : [query.tags]
-    request = request.contains('tags', tags)
+  if (query.user_id) {
+    const userId = query.user_id as string
+    firestoreQuery = firestoreQuery.where('owner_id', '==', userId)
   }
 
-  if (query.user_id) {
-    const userId = typeof query.user_id === 'string' ? parseInt(query.user_id, 10) : query.user_id
-    if (!isNaN(userId as number)) {
-      request = request.eq('owner_id', userId as number)
+  if (query.tags) {
+    const tags = Array.isArray(query.tags) ? query.tags : [query.tags]
+    // Firestore не поддерживает array-contains для нескольких элементов напрямую
+    // Используем первый тег для фильтрации (можно улучшить через composite queries)
+    if (tags.length > 0) {
+      firestoreQuery = firestoreQuery.where('tags', 'array-contains', tags[0])
     }
   }
 
-  // Сортировка (по нашей БД структуре)
+  // Сортировка
   if (query.sort === 'popular') {
-    request = request.order('score_count', { ascending: false })
+    firestoreQuery = firestoreQuery.orderBy('score_count', 'desc')
   } else if (query.sort === 'best') {
-    request = request.order('score_avg', { ascending: false })
+    firestoreQuery = firestoreQuery.orderBy('score_avg', 'desc')
   } else {
-    request = request.order('created_at', { ascending: false })
+    firestoreQuery = firestoreQuery.orderBy('created_at', 'desc')
   }
 
   // Пагинация
   const page = parseInt(query.page as string) || 1
   const limit = parseInt(query.limit as string) || 20
-  const start = (page - 1) * limit
-  const end = start + limit - 1
 
-  request = request.range(start, end)
+  if (page > 1 && query.startAfter) {
+    const startAfterDoc = await projectsCollection.doc(query.startAfter as string).get()
+    if (startAfterDoc.exists) {
+      firestoreQuery = firestoreQuery.startAfter(startAfterDoc)
+    }
+  }
 
-  const { data: projects, error, count } = await request
+  firestoreQuery = firestoreQuery.limit(limit)
 
-  if (error) {
-    console.error('Database error:', error)
+  try {
+    const snapshot = await firestoreQuery.get()
+    const projects = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    })) as FirestoreProject[]
+
+    // Загружаем связанные данные пользователей (owners)
+    const projectsWithAuthors: ProjectWithAuthor[] = await Promise.all(
+      projects.map(async (project) => {
+        const ownerRef = createReference('users', project.owner_id)
+        const owner = await loadReference<FirestoreUser>(ownerRef)
+
+        return {
+          ...project,
+          owner: owner || undefined
+        }
+      })
+    )
+
+    // Для Firestore точный подсчет требует отдельного запроса
+    // Возвращаем приблизительное значение на основе наличия следующей страницы
+    const hasNextPage = snapshot.docs.length === limit
+    const total = hasNextPage ? (page * limit) + 1 : (page - 1) * limit + projects.length
+
+    const lastDoc = snapshot.docs[snapshot.docs.length - 1]
+    const nextCursor = snapshot.docs.length === limit && lastDoc
+      ? lastDoc.id
+      : null
+
+    return {
+      projects: projectsWithAuthors,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+        nextCursor
+      }
+    }
+  } catch (error) {
+    console.error('[projects/index.get] Database error:', error)
     throw createError({
       statusCode: 500,
       message: 'Failed to fetch projects'
     })
-  }
-
-  return {
-    projects,
-    pagination: {
-      page,
-      limit,
-      total: count || 0,
-      pages: Math.ceil((count || 0) / limit)
-    }
   }
 })

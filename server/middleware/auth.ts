@@ -1,5 +1,4 @@
 import { defineEventHandler, getRequestHeaders, createError } from 'h3'
-import { serverSupabaseClient } from '#supabase/server'
 import { verifySessionToken } from '../utils/jwt'
 
 export default defineEventHandler(async (event) => {
@@ -77,11 +76,9 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const client = await serverSupabaseClient(event)
-
-  // Верифицируем токен и проверяем сессию в БД
-  console.log('[auth middleware] Верификация токена и проверка сессии в БД')
-  const sessionData = await verifySessionToken(client, token as string)
+  // Верифицируем токен и проверяем сессию в Firestore
+  console.log('[auth middleware] Верификация токена и проверка сессии в Firestore')
+  const sessionData = await verifySessionToken(token as string)
 
   if (!sessionData) {
     console.error('[auth middleware] Токен невалиден или истек', {
@@ -102,7 +99,7 @@ export default defineEventHandler(async (event) => {
     sessionId: sessionData.session.id
   })
 
-  // Добавляем пользователя в контекст (структура как в нашей БД)
+  // Добавляем пользователя в контекст (структура как в Firestore)
   event.context.user = {
     id: sessionData.user.id,
     telegram_id: sessionData.user.telegram_id,

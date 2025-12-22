@@ -1,21 +1,26 @@
 import { defineEventHandler } from 'h3'
-import { serverSupabaseClient } from '#supabase/server'
+import { getCollection } from '../utils/firestore'
 
-export default defineEventHandler(async (event) => {
-  const client = await serverSupabaseClient(event)
+export default defineEventHandler(async () => {
+  try {
+    // Проверяем подключение к Firestore
+    const usersCollection = getCollection('users')
+    await usersCollection.limit(1).get()
 
-  // Проверяем подключение к БД
-  const { error } = await client
-    .from('users')
-    .select('count')
-    .limit(1)
-
-  const dbStatus = !error ? 'connected' : 'disconnected'
-
-  return {
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    database: dbStatus,
-    environment: process.env.NODE_ENV || 'development'
+    return {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      database: 'connected',
+      environment: process.env.NODE_ENV || 'development'
+    }
+  } catch (error) {
+    console.error('[health.get] Database connection error:', error)
+    return {
+      status: 'error',
+      timestamp: new Date().toISOString(),
+      database: 'disconnected',
+      environment: process.env.NODE_ENV || 'development',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    }
   }
 })

@@ -1,6 +1,6 @@
 import crypto from 'crypto'
-import type { SupabaseClient } from '@supabase/supabase-js'
-import { createServiceClient } from './supabase'
+import { getCollection, createDocument, updateDocument } from './firestore'
+import type { FirestoreUser } from '../../app/types/firestore.types'
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 
@@ -13,9 +13,9 @@ interface TelegramUser {
 }
 
 /**
- * Валидирует данные от Telegram и находит/создает пользователя в НАШЕЙ БД
+ * Валидирует данные от Telegram и находит/создает пользователя в Firestore
  */
-export async function validateAndGetUser(client: SupabaseClient, initDataRaw: string) {
+export async function validateAndGetUser(initDataRaw: string): Promise<FirestoreUser> {
   console.log('[telegram utils] validateAndGetUser: начало', {
     hasBotToken: !!BOT_TOKEN,
     nodeEnv: process.env.NODE_ENV,
@@ -26,7 +26,7 @@ export async function validateAndGetUser(client: SupabaseClient, initDataRaw: st
   if (process.env.NODE_ENV === 'development' && initDataRaw.startsWith('test:')) {
     console.log('[telegram utils] validateAndGetUser: режим разработки, используем тестового пользователя')
     const testParams = new URLSearchParams(initDataRaw.replace('test:', ''))
-    return await findOrCreateTestUser(client, testParams)
+    return await findOrCreateTestUser(testParams)
   }
 
   // Реальная валидация для продакшена
@@ -45,7 +45,7 @@ export async function validateAndGetUser(client: SupabaseClient, initDataRaw: st
   }
 
   console.log('[telegram utils] validateAndGetUser: валидация пройдена, получение/создание пользователя')
-  const user = await findOrCreateUserFromInitData(client, initDataRaw)
+  const user = await findOrCreateUserFromInitData(initDataRaw)
 
   if (!user) {
     console.error('[telegram utils] validateAndGetUser: пользователь равен null')
@@ -136,9 +136,9 @@ function validateInitData(initDataRaw: string, botToken: string): boolean {
 }
 
 /**
- * Находит или создает пользователя в НАШЕЙ БД на основе initData
+ * Находит или создает пользователя в Firestore на основе initData
  */
-async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw: string) {
+async function findOrCreateUserFromInitData(initDataRaw: string): Promise<FirestoreUser> {
   console.log('[telegram utils] findOrCreateUserFromInitData: начало')
 
   const urlParams = new URLSearchParams(initDataRaw)
@@ -168,96 +168,65 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
     throw new Error('Invalid user data in initData')
   }
 
-  // Ищем пользователя по telegram_id (как в нашей БД)
+  const telegramId = telegramUser.id.toString()
+
+  // Ищем пользователя по telegram_id в Firestore
   console.log('[telegram utils] findOrCreateUserFromInitData: поиск пользователя в БД', {
-    telegramId: telegramUser.id.toString()
+    telegramId
   })
 
-  const { data: existingUser, error: findError } = await client
-    .from('users')
-    .select('*')
-    .eq('telegram_id', telegramUser.id.toString())
-    .single()
+  const usersCollection = getCollection('users')
+  const querySnapshot = await usersCollection
+    .where('telegram_id', '==', telegramId)
+    .limit(1)
+    .get()
 
-  if (findError && findError.code !== 'PGRST116') {
-    // PGRST116 - это "not found", это нормально
-    console.error('[telegram utils] findOrCreateUserFromInitData: ошибка при поиске пользователя', {
-      error: findError.message,
-      code: findError.code
-    })
-    throw findError
-  }
+  let user: FirestoreUser | null = null
 
-  // Используем service client для операций создания/обновления (обходит RLS)
-  const serviceClient = createServiceClient()
+  if (!querySnapshot.empty) {
+    const doc = querySnapshot.docs[0]
+    if (doc) {
+      user = {
+        id: doc.id,
+        ...doc.data()
+      } as FirestoreUser
 
-  let user
-  if (existingUser) {
-    console.log('[telegram utils] findOrCreateUserFromInitData: пользователь найден, обновляем', {
-      userId: existingUser.id,
-      telegramId: existingUser.telegram_id
-    })
-
-    // Обновляем существующего пользователя через service client
-    const { data: updatedUser, error: updateError } = await serviceClient
-      .from('users')
-      .update({
-        username: telegramUser.username,
-        display_name: buildDisplayName(telegramUser),
-        avatar_url: telegramUser.photo_url
+      console.log('[telegram utils] findOrCreateUserFromInitData: пользователь найден, обновляем', {
+        userId: user.id,
+        telegramId: user.telegram_id
       })
-      .eq('id', existingUser.id)
-      .select()
-      .single()
 
-    if (updateError) {
-      console.error('[telegram utils] findOrCreateUserFromInitData: ошибка при обновлении пользователя', {
-        error: updateError.message,
-        code: updateError.code,
-        details: updateError.details
+      // Обновляем существующего пользователя
+      const updatedUser = await updateDocument<FirestoreUser>(
+        'users',
+        user.id,
+        {
+          username: telegramUser.username,
+          display_name: buildDisplayName(telegramUser),
+          avatar_url: telegramUser.photo_url
+        }
+      )
+
+      user = updatedUser
+      console.log('[telegram utils] findOrCreateUserFromInitData: пользователь обновлен', {
+        userId: user.id
       })
-      throw updateError
     }
-
-    if (!updatedUser) {
-      console.error('[telegram utils] findOrCreateUserFromInitData: updatedUser равен null после обновления')
-      throw new Error('Failed to update user: updatedUser is null')
-    }
-
-    user = updatedUser
-    console.log('[telegram utils] findOrCreateUserFromInitData: пользователь обновлен', {
-      userId: user.id
-    })
   } else {
     console.log('[telegram utils] findOrCreateUserFromInitData: пользователь не найден, создаем нового')
 
-    // Создаем нового пользователя через service client (обходит RLS)
-    const { data: newUser, error: insertError } = await serviceClient
-      .from('users')
-      .insert({
-        telegram_id: telegramUser.id.toString(),
+    // Создаем нового пользователя
+    const newUser = await createDocument<FirestoreUser>(
+      'users',
+      {
+        telegram_id: telegramId,
         username: telegramUser.username,
         display_name: buildDisplayName(telegramUser),
         avatar_url: telegramUser.photo_url,
         bio: null,
         tech_stack: []
-      })
-      .select()
-      .single()
-
-    if (insertError) {
-      console.error('[telegram utils] findOrCreateUserFromInitData: ошибка при создании пользователя', {
-        error: insertError.message,
-        code: insertError.code,
-        details: insertError.details
-      })
-      throw insertError
-    }
-
-    if (!newUser) {
-      console.error('[telegram utils] findOrCreateUserFromInitData: newUser равен null после создания')
-      throw new Error('Failed to create user: newUser is null')
-    }
+      }
+    )
 
     user = newUser
     console.log('[telegram utils] findOrCreateUserFromInitData: пользователь создан', {
@@ -282,35 +251,37 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
 /**
  * Тестовый пользователь для разработки
  */
-async function findOrCreateTestUser(client: SupabaseClient, params: URLSearchParams) {
+async function findOrCreateTestUser(params: URLSearchParams): Promise<FirestoreUser> {
   const telegramId = params.get('user_id') || '123456789'
 
-  const { data: existingUser } = await client
-    .from('users')
-    .select('*')
-    .eq('telegram_id', telegramId)
-    .single()
+  const usersCollection = getCollection('users')
+  const querySnapshot = await usersCollection
+    .where('telegram_id', '==', telegramId)
+    .limit(1)
+    .get()
 
-  if (existingUser) {
-    return existingUser
+  if (!querySnapshot.empty) {
+    const doc = querySnapshot.docs[0]
+    if (doc) {
+      return {
+        id: doc.id,
+        ...doc.data()
+      } as FirestoreUser
+    }
   }
 
-  // Используем service client для создания тестового пользователя (обходит RLS)
-  const serviceClient = createServiceClient()
-
   // Создаем тестового пользователя
-  const { data: newUser } = await serviceClient
-    .from('users')
-    .insert({
+  const newUser = await createDocument<FirestoreUser>(
+    'users',
+    {
       telegram_id: telegramId,
       username: params.get('username') || 'testuser',
       display_name: params.get('first_name') || 'Test User',
       avatar_url: null,
       bio: 'Тестовый пользователь',
       tech_stack: ['vue', 'nuxt', 'javascript']
-    })
-    .select()
-    .single()
+    }
+  )
 
   return newUser
 }

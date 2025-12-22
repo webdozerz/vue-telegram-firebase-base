@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/supabase'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', 'nuxt-vuefire'],
 
   devtools: {
     enabled: false
@@ -21,15 +21,19 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      supabaseUrl: process.env.SUPABASE_URL,
-      supabaseAnonKey: process.env.SUPABASE_ANON_KEY
+      firebaseApiKey: process.env.FIREBASE_API_KEY,
+      firebaseAuthDomain: process.env.FIREBASE_AUTH_DOMAIN,
+      firebaseProjectId: process.env.FIREBASE_PROJECT_ID,
+      firebaseStorageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+      firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+      firebaseAppId: process.env.FIREBASE_APP_ID
     },
-    supabaseServiceKey: process.env.SUPABASE_KEY,
+    firebaseProjectId: process.env.FIREBASE_PROJECT_ID,
+    firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    firebasePrivateKey: process.env.FIREBASE_PRIVATE_KEY,
     jwtSecret: process.env.JWT_SECRET,
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN
   },
-
-  // srcDir: './',
 
   routeRules: {
     '/': {
@@ -52,21 +56,6 @@ export default defineNuxtConfig({
       onwarn(warning: any, warn: any) {
         const message = warning.message || warning.toString() || ''
         const id = warning.id || warning.ids?.[0] || ''
-
-        // Подавляем предупреждения о неиспользуемых импортах из node_modules Supabase для серверной сборки
-        if (
-          warning.code === 'UNUSED_EXTERNAL_IMPORT'
-          && (message.includes('@supabase')
-            || message.includes('PostgrestError')
-            || message.includes('FunctionsError')
-            || message.includes('FunctionsFetchError')
-            || message.includes('FunctionsHttpError')
-            || message.includes('FunctionsRelayError')
-            || message.includes('FunctionRegion')
-            || id.includes('@supabase'))
-        ) {
-          return
-        }
 
         // Подавляем предупреждения о циклических зависимостях в Nitro/Nuxt (внутренние модули)
         if (
@@ -93,21 +82,6 @@ export default defineNuxtConfig({
         onwarn(warning: any, warn: any) {
           const message = warning.message || warning.toString() || ''
           const id = warning.id || warning.ids?.[0] || ''
-
-          // Подавляем предупреждения о неиспользуемых импортах из node_modules Supabase
-          if (
-            warning.code === 'UNUSED_EXTERNAL_IMPORT'
-            && (message.includes('@supabase')
-              || message.includes('PostgrestError')
-              || message.includes('FunctionsError')
-              || message.includes('FunctionsFetchError')
-              || message.includes('FunctionsHttpError')
-              || message.includes('FunctionsRelayError')
-              || message.includes('FunctionRegion')
-              || id.includes('@supabase'))
-          ) {
-            return
-          }
 
           // Подавляем предупреждения о циклических зависимостях в Nitro/Nuxt (внутренние модули)
           if (
@@ -137,12 +111,14 @@ export default defineNuxtConfig({
     }
   },
 
-  supabase: {
-    redirect: false, // Отключаем автоматические редиректы
-    redirectOptions: {
-      login: '/', // Если редирект все же произойдет, отправлять на главную
-      callback: '/',
-      exclude: ['/'] // Исключаем главную страницу из защиты
+  vuefire: {
+    config: {
+      apiKey: process.env.FIREBASE_API_KEY,
+      authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+      messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+      appId: process.env.FIREBASE_APP_ID
     }
   }
 })
