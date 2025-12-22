@@ -15,6 +15,19 @@ export function createServiceClient() {
     throw new Error('SUPABASE_URL and SUPABASE_KEY must be set in environment variables')
   }
 
+  // Проверяем, что используется service role key (начинается с eyJ или sb_)
+  const isServiceKey = supabaseServiceKey.startsWith('eyJ') || supabaseServiceKey.startsWith('sb_')
+  if (!isServiceKey) {
+    console.warn('[supabase utils] createServiceClient: Предупреждение - ключ может быть не service role key')
+  }
+
+  console.log('[supabase utils] createServiceClient: создание service client', {
+    hasUrl: !!supabaseUrl,
+    hasServiceKey: !!supabaseServiceKey,
+    serviceKeyPrefix: supabaseServiceKey?.substring(0, 10) + '...',
+    isServiceKey
+  })
+
   return createClient<Database>(supabaseUrl, supabaseServiceKey, {
     auth: {
       autoRefreshToken: false,
