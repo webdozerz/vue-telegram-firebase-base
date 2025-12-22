@@ -1,19 +1,28 @@
-import { defineNuxtPlugin } from 'nuxt/app'
+import { defineNuxtPlugin, useHead } from 'nuxt/app'
+
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: unknown
+    }
+  }
+}
 
 export default defineNuxtPlugin(() => {
-  // Инициализация @twa-dev/sdk только на клиенте
+  // Подключение официального скрипта Telegram Web App
   // Плагин с суффиксом .client.ts выполняется только на клиенте
-  if (typeof window !== 'undefined') {
-    // Динамический импорт для избежания проблем с SSR
-    import('@twa-dev/sdk').then((SDK) => {
-      // @twa-dev/sdk автоматически инициализируется при импорте
-      // Просто убеждаемся, что SDK загружен
-      if (SDK.default) {
-        // SDK по умолчанию экспортирует WebApp объект
-        console.log('Telegram WebApp SDK initialized')
+  useHead({
+    script: [
+      {
+        src: 'https://telegram.org/js/telegram-web-app.js',
+        defer: true,
+        onload: () => {
+          // Скрипт автоматически создает window.Telegram.WebApp при загрузке
+          if (typeof window !== 'undefined' && window.Telegram?.WebApp) {
+            console.log('Telegram WebApp SDK initialized')
+          }
+        }
       }
-    }).catch((error) => {
-      console.warn('Failed to initialize @twa-dev/sdk:', error)
-    })
-  }
+    ]
+  })
 })

@@ -10,7 +10,8 @@
     "allowJs": true
   },
   "exclude": [
-    ".nuxt"
+    ".nuxt",
+    "@types/telegram"
   ],
   "references": [
     {
