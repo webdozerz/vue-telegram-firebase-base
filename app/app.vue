@@ -11,18 +11,34 @@ const { data: ratings } = await useFetch('/api/ratings', { default: () => ({ rat
 const { data: views } = await useFetch('/api/views', { default: () => ({ views: [] }) })
 
 const { tg } = useTelegram()
-const { user, token, isAuthenticated, isLoading } = useAuth()
+const { user, token, isAuthenticated, isLoading, autoAuth } = useAuth()
 
 const showToken = ref(false)
 const sessionInfo = ref<{ id: string, expiresAt: string, createdAt: string } | null>(null)
 
-// Получаем информацию о сессии из токена
+// Получаем информацию о сессии из токена и пытаемся авторизоваться
 onMounted(async () => {
+  console.log('[app.vue] onMounted: компонент смонтирован', {
+    hasToken: !!token.value,
+    isAuthenticated: isAuthenticated.value,
+    isTMA: !!tg.value
+  })
+
+  // Если не авторизован, пытаемся авторизоваться
+  if (!isAuthenticated.value) {
+    console.log('[app.vue] onMounted: пользователь не авторизован, запускаем autoAuth')
+    try {
+      await autoAuth()
+    } catch (error) {
+      console.error('[app.vue] onMounted: ошибка при autoAuth', error)
+    }
+  }
+
   if (token.value && user.value) {
     try {
       // Декодируем токен для получения информации о сессии
       const tokenParts = token.value.split('.')
-      if (tokenParts.length === 3) {
+      if (tokenParts.length === 3 && tokenParts[1]) {
         const payload = JSON.parse(atob(tokenParts[1]))
         sessionInfo.value = {
           id: payload.jti,
@@ -31,7 +47,7 @@ onMounted(async () => {
         }
       }
     } catch (error) {
-      console.error('Ошибка декодирования токена:', error)
+      console.error('[app.vue] Ошибка декодирования токена:', error)
     }
   }
 })
