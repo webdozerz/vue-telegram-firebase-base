@@ -90,7 +90,26 @@ export default defineEventHandler(async (event) => {
         nextCursor
       }
     }
-  } catch (error) {
+  } catch (error: unknown) {
+    // Проверка на ошибку индексации Firestore (код 9 = FAILED_PRECONDITION)
+    const firestoreError = error as { code?: number, details?: string }
+    if (firestoreError?.code === 9 && firestoreError?.details?.includes('index')) {
+      // Извлечение URL индекса из details
+      const indexUrlMatch = firestoreError.details?.match(/https:\/\/[^\s]+/)
+      const indexUrl = indexUrlMatch ? indexUrlMatch[0] : null
+
+      console.error('[projects/user/[userId].get] Index building error:', error)
+      throw createError({
+        statusCode: 503,
+        message: 'Database index is being built. Please try again in a few minutes.',
+        data: {
+          indexUrl,
+          errorCode: 'INDEX_BUILDING'
+        }
+      })
+    }
+
+    // Остальные ошибки обрабатываются как обычно
     console.error('[projects/user/[userId].get] Database error:', error)
     throw createError({
       statusCode: 500,
