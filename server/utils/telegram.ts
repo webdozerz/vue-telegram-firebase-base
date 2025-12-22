@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { createServiceClient } from './supabase'
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 
@@ -187,6 +188,9 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
     throw findError
   }
 
+  // Используем service client для операций создания/обновления (обходит RLS)
+  const serviceClient = createServiceClient()
+
   let user
   if (existingUser) {
     console.log('[telegram utils] findOrCreateUserFromInitData: пользователь найден, обновляем', {
@@ -194,8 +198,8 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
       telegramId: existingUser.telegram_id
     })
 
-    // Обновляем существующего пользователя
-    const { data: updatedUser, error: updateError } = await client
+    // Обновляем существующего пользователя через service client
+    const { data: updatedUser, error: updateError } = await serviceClient
       .from('users')
       .update({
         username: telegramUser.username,
@@ -227,8 +231,8 @@ async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw:
   } else {
     console.log('[telegram utils] findOrCreateUserFromInitData: пользователь не найден, создаем нового')
 
-    // Создаем нового пользователя (структура как в нашей БД)
-    const { data: newUser, error: insertError } = await client
+    // Создаем нового пользователя через service client (обходит RLS)
+    const { data: newUser, error: insertError } = await serviceClient
       .from('users')
       .insert({
         telegram_id: telegramUser.id.toString(),
@@ -291,8 +295,11 @@ async function findOrCreateTestUser(client: SupabaseClient, params: URLSearchPar
     return existingUser
   }
 
+  // Используем service client для создания тестового пользователя (обходит RLS)
+  const serviceClient = createServiceClient()
+
   // Создаем тестового пользователя
-  const { data: newUser } = await client
+  const { data: newUser } = await serviceClient
     .from('users')
     .insert({
       telegram_id: telegramId,

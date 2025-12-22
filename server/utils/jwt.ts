@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { createServiceClient } from './supabase'
 
 interface User {
   id: number
@@ -20,8 +21,11 @@ export interface JWTPayload {
 
 // Генерация JWT с привязкой к сессии в БД
 export async function generateSessionToken(client: SupabaseClient, user: User) {
+  // Используем service client для создания сессии (обходит RLS)
+  const serviceClient = createServiceClient()
+
   // Создаем запись сессии в БД
-  const { data: session, error } = await client
+  const { data: session, error } = await serviceClient
     .from('user_sessions')
     .insert({
       user_id: user.id,
