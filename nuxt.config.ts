@@ -21,7 +21,17 @@ export default defineNuxtConfig({
   // srcDir: './',
 
   routeRules: {
-    '/': { prerender: false }
+    '/': {
+      prerender: false
+    },
+    '/**': {
+      headers: {
+        // Разрешаем встраивание в iframe с того же домена
+        'X-Frame-Options': 'SAMEORIGIN'
+        // Для встраивания из любого домена используйте вместо этого:
+        // 'Content-Security-Policy': "frame-ancestors *"
+      }
+    }
   },
 
   compatibilityDate: '2025-01-15',
@@ -115,6 +125,15 @@ export default defineNuxtConfig({
         commaDangle: 'never',
         braceStyle: '1tbs'
       }
+    }
+  },
+
+  supabase: {
+    redirect: false, // Отключаем автоматические редиректы
+    redirectOptions: {
+      login: '/', // Если редирект все же произойдет, отправлять на главную
+      callback: '/',
+      exclude: ['/'] // Исключаем главную страницу из защиты
     }
   }
 })
