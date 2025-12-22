@@ -29,7 +29,7 @@ export default defineNuxtPlugin(async () => {
     })
 
     // Пытаемся авторизоваться при загрузке приложения
-    const attemptAuth = async (retries = 10, delay = 500): Promise<void> => {
+    const attemptAuth = async (retries = 15, delay = 500): Promise<void> => {
       console.log('[auth plugin] attemptAuth: попытка авторизации', {
         retriesLeft: retries,
         isAuthenticated: isAuthenticated.value,
@@ -53,12 +53,27 @@ export default defineNuxtPlugin(async () => {
       const telegramInitialized = await initialize()
 
       if (!telegramInitialized) {
-        console.warn('[auth plugin] attemptAuth: не удалось инициализировать Telegram WebApp')
+        console.warn('[auth plugin] attemptAuth: не удалось инициализировать Telegram WebApp', {
+          retriesLeft: retries
+        })
+
+        // Если есть попытки, ждем и повторяем
+        if (retries > 0) {
+          console.log('[auth plugin] attemptAuth: ожидание перед повторной попыткой инициализации', {
+            delay,
+            retriesLeft: retries - 1
+          })
+          await new Promise(resolve => setTimeout(resolve, delay))
+          return attemptAuth(retries - 1, delay)
+        }
+
+        console.error('[auth plugin] attemptAuth: не удалось инициализировать Telegram WebApp после всех попыток')
+        return
       }
 
       // Проверяем, что initData полный перед попыткой авторизации
       if (!hasCompleteInitData.value) {
-        console.warn('[auth plugin] attemptAuth: initData неполный', {
+        console.warn('[auth plugin] attemptAuth: initData неполный после инициализации', {
           hasCompleteInitData: hasCompleteInitData.value,
           retriesLeft: retries
         })
