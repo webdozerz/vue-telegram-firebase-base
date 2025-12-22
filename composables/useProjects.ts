@@ -12,7 +12,6 @@ interface ProjectsResponse {
 }
 
 interface ProjectsQuery {
-  userId?: string
   tags?: string[]
   sort?: 'popular' | 'best' | 'newest'
   page?: number
@@ -28,10 +27,6 @@ export const useProjects = () => {
       sort: query.sort || 'newest'
     }
 
-    if (query.userId) {
-      params.user_id = query.userId
-    }
-
     if (query.tags && query.tags.length > 0) {
       params.tags = query.tags.join(',')
     }
@@ -45,7 +40,28 @@ export const useProjects = () => {
     })
   }
 
+  const fetchUserProjects = async (userId: string, query: ProjectsQuery = {}): Promise<ProjectsResponse> => {
+    const params: Record<string, string> = {
+      page: (query.page || 1).toString(),
+      limit: (query.limit || 20).toString(),
+      sort: query.sort || 'newest'
+    }
+
+    if (query.tags && query.tags.length > 0) {
+      params.tags = query.tags.join(',')
+    }
+
+    if (query.startAfter) {
+      params.startAfter = query.startAfter
+    }
+
+    return await $fetch<ProjectsResponse>(`/api/projects/user/${userId}`, {
+      query: params
+    })
+  }
+
   return {
-    fetchProjects
+    fetchProjects,
+    fetchUserProjects
   }
 }

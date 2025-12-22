@@ -42,15 +42,16 @@ const loadProjects = async (page: number = 1, cursor: string | null = null) => {
       sort: props.sort
     }
 
-    if (props.userId) {
-      query.user_id = props.userId
-    }
-
     if (cursor) {
       query.startAfter = cursor
     }
 
-    const response = await $fetch<ProjectsResponse>('/api/projects', {
+    // Используем правильный endpoint в зависимости от наличия userId
+    const endpoint = props.userId
+      ? `/api/projects/user/${props.userId}`
+      : '/api/projects'
+
+    const response = await $fetch<ProjectsResponse>(endpoint, {
       query
     })
 

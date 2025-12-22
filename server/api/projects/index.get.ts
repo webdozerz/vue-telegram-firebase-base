@@ -7,15 +7,10 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const projectsCollection = getCollection('projects')
 
-  // Строим запрос
+  // Строим запрос (всегда возвращаем все проекты)
   let firestoreQuery: Query | CollectionReference = projectsCollection
 
   // Фильтры
-  if (query.user_id) {
-    const userId = query.user_id as string
-    firestoreQuery = firestoreQuery.where('owner_id', '==', userId)
-  }
-
   if (query.tags) {
     const tags = Array.isArray(query.tags) ? query.tags : [query.tags]
     // Firestore не поддерживает array-contains для нескольких элементов напрямую
