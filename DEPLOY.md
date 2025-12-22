@@ -22,11 +22,30 @@
 
 В разделе "Environment Variables" добавьте следующие переменные:
 
-- `SUPABASE_URL` - URL вашего Supabase проекта
-- `SUPABASE_ANON_KEY` - Anon ключ Supabase
-- `SUPABASE_KEY` - Service Role ключ Supabase (для серверных операций)
-- `JWT_SECRET` - Секретный ключ для JWT токенов
+#### Firebase (обязательно)
+
+- `FIREBASE_PROJECT_ID` - ID вашего Firebase проекта (например: `crypton-frontend-flow`)
+- `FIREBASE_CLIENT_EMAIL` - Email service account (например: `firebase-adminsdk-xxx@project-id.iam.gserviceaccount.com`)
+- `FIREBASE_PRIVATE_KEY` - Приватный ключ из Firebase service account JSON (весь ключ включая `-----BEGIN PRIVATE KEY-----` и `-----END PRIVATE KEY-----`, с символами `\n` для переносов строк)
+
+#### Firebase Client (для клиентской части)
+
+- `FIREBASE_API_KEY` - API ключ Firebase
+- `FIREBASE_AUTH_DOMAIN` - Домен аутентификации Firebase
+- `FIREBASE_STORAGE_BUCKET` - Storage bucket Firebase
+- `FIREBASE_MESSAGING_SENDER_ID` - Sender ID для сообщений
+- `FIREBASE_APP_ID` - App ID Firebase
+
+#### Другие переменные
+
+- `JWT_SECRET` - Секретный ключ для JWT токенов (любая случайная строка)
 - `TELEGRAM_BOT_TOKEN` - Токен Telegram бота (если используется)
+
+**Важно:**
+
+- Файл `*-firebase-adminsdk-*.json` не должен попадать в репозиторий (уже добавлен в `.gitignore`)
+- В продакшене используйте только переменные окружения
+- Для `FIREBASE_PRIVATE_KEY`: скопируйте значение из поля `private_key` JSON файла, сохранив все переносы строк (`\n`)
 
 ### Шаг 5: Деплой
 
