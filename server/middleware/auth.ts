@@ -3,12 +3,33 @@ import { serverSupabaseClient } from '#supabase/server'
 import { verifySessionToken } from '../utils/jwt'
 
 export default defineEventHandler(async (event) => {
+  // Получаем путь запроса (может быть из event.path или event.node.req.url)
+  const requestPath = event.path || event.node.req.url?.split('?')[0] || ''
+  const method = event.method || event.node.req.method || 'GET'
+
+  // Пропускаем все запросы, которые не начинаются с /api/
+  if (!requestPath.startsWith('/api/')) {
+    return
+  }
+
   // Публичные маршруты
   const publicPaths = ['/api/auth/login', '/api/projects', '/api/health']
-  const isPublic = publicPaths.some(path => event.path?.startsWith(path))
+  const isPublic = publicPaths.some(path => requestPath.startsWith(path))
 
-  // GET запросы к проектам - публичные
-  if (event.path?.startsWith('/api/projects') && event.method === 'GET') {
+  // GET запросы к публичным endpoints - публичные (для пререндеринга)
+  const publicGetEndpoints = [
+    '/api/projects',
+    '/api/users',
+    '/api/comments',
+    '/api/likes',
+    '/api/ratings',
+    '/api/views'
+  ]
+
+  // Проверяем, является ли запрос публичным GET запросом
+  const isPublicGet = method === 'GET' && publicGetEndpoints.some(path => requestPath.startsWith(path))
+
+  if (isPublicGet) {
     return
   }
 

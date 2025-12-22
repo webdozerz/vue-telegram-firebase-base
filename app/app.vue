@@ -1,10 +1,10 @@
 <script setup>
-const { data: projects } = await useFetch('/api/projects')
-const { data: users } = await useFetch('/api/users')
-const { data: comments } = await useFetch('/api/comments')
-const { data: likes } = await useFetch('/api/likes')
-const { data: ratings } = await useFetch('/api/ratings')
-const { data: views } = await useFetch('/api/views')
+const { data: projects } = await useFetch('/api/projects', { default: () => ({ projects: [] }) })
+const { data: users } = await useFetch('/api/users', { default: () => ({ users: [] }) })
+const { data: comments } = await useFetch('/api/comments', { default: () => ({ comments: [] }) })
+const { data: likes } = await useFetch('/api/likes', { default: () => ({ likes: [] }) })
+const { data: ratings } = await useFetch('/api/ratings', { default: () => ({ ratings: [] }) })
+const { data: views } = await useFetch('/api/views', { default: () => ({ views: [] }) })
 </script>
 
 <template>

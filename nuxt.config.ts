@@ -21,7 +21,7 @@ export default defineNuxtConfig({
   // srcDir: './',
 
   routeRules: {
-    '/': { prerender: true }
+    '/': { prerender: false }
   },
 
   compatibilityDate: '2025-01-15',
