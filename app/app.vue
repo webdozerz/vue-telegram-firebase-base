@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useTelegram } from '../composables/useTelegram'
 import { useAuth } from '../composables/useAuth'
 import { ref, onMounted } from 'vue'
