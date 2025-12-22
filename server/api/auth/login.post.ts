@@ -4,10 +4,19 @@ import { validateAndGetUser } from '../../utils/telegram'
 import { generateSessionToken } from '../../utils/jwt'
 
 export default defineEventHandler(async (event) => {
+  console.log('[auth/login] Начало обработки запроса на логин')
+
   try {
     const { initData } = await readBody(event)
 
+    console.log('[auth/login] Получен initData', {
+      hasInitData: !!initData,
+      initDataLength: initData?.length || 0,
+      initDataPreview: initData ? `${initData.substring(0, 50)}...` : null
+    })
+
     if (!initData) {
+      console.error('[auth/login] initData отсутствует в запросе')
       throw createError({
         statusCode: 400,
         message: 'initData is required'
@@ -17,13 +26,26 @@ export default defineEventHandler(async (event) => {
     const client = await serverSupabaseClient(event)
 
     // 1. Валидируем Telegram данные и получаем пользователя ИЗ НАШЕЙ БД
+    console.log('[auth/login] Шаг 1: Валидация Telegram данных и получение пользователя из БД')
     const user = await validateAndGetUser(client, initData)
+    console.log('[auth/login] Пользователь получен из БД', {
+      userId: user.id,
+      telegramId: user.telegram_id,
+      username: user.username,
+      displayName: user.display_name
+    })
 
     // 2. Генерируем JWT токен с привязкой к сессии в БД
+    console.log('[auth/login] Шаг 2: Генерация JWT токена с привязкой к сессии')
     const { token } = await generateSessionToken(client, user)
+    console.log('[auth/login] Токен сгенерирован', {
+      tokenLength: token.length,
+      tokenPreview: `${token.substring(0, 20)}...${token.substring(token.length - 20)}`
+    })
 
     // 3. Возвращаем токен и данные пользователя (только нужные поля)
-    return {
+    console.log('[auth/login] Шаг 3: Возврат токена и данных пользователя')
+    const response = {
       success: true,
       token,
       user: {
@@ -37,11 +59,20 @@ export default defineEventHandler(async (event) => {
         created_at: user.created_at
       }
     }
+    console.log('[auth/login] Логин успешен', {
+      userId: response.user.id,
+      telegramId: response.user.telegram_id
+    })
+    return response
   } catch (error: unknown) {
-    console.error('Auth error:', error)
+    console.error('[auth/login] Ошибка при обработке логина', {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined
+    })
 
     // Для разработки: создаем тестового пользователя если ошибка валидации
     if (process.env.NODE_ENV === 'development' && error instanceof Error && error.message?.includes('Invalid Telegram')) {
+      console.warn('[auth/login] Режим разработки: возврат тестового пользователя')
       // Можно вернуть тестового пользователя для разработки
       return {
         success: true,

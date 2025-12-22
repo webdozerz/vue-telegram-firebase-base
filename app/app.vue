@@ -53,7 +53,7 @@ onMounted(async () => {
             TG Mini App
           </h2>
           <p class="text-gray-500">
-            {{ tg?.initData || 'Не доступно' }}
+            {{ tg || 'Не доступно' }}
           </p>
         </section>
 
