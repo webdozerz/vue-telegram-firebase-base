@@ -1,6 +1,5 @@
 import { useTelegram } from './useTelegram'
 import { ref, computed, watch } from 'vue'
-import { useFetch } from 'nuxt/app'
 import type { FirestoreUser } from '../app/types/firestore.types'
 
 interface LoginResponse {
@@ -11,6 +10,14 @@ interface LoginResponse {
 
 interface MeResponse {
   user: FirestoreUser
+}
+
+interface FetchError {
+  status?: number
+  statusText?: string
+  data?: unknown
+  message?: string
+  response?: unknown
 }
 
 const TOKEN_STORAGE_KEY = 'auth_token'
@@ -101,76 +108,107 @@ export const useAuth = () => {
 
     try {
       isLoading.value = true
-      console.log('[useAuth] login: отправка запроса на /api/auth/login')
+      console.log('[useAuth] login: отправка запроса на /api/auth/login', {
+        initDataLength: initData.value.length,
+        initDataPreview: `${initData.value.substring(0, 50)}...`
+      })
 
-      const { data, error } = await useFetch<LoginResponse>('/api/auth/login', {
+      const response = await $fetch<LoginResponse>('/api/auth/login', {
         method: 'POST',
         body: { initData: initData.value }
       })
 
-      if (error.value) {
-        console.error('[useAuth] login: ошибка при запросе', {
-          statusCode: error.value.statusCode,
-          statusMessage: error.value.statusMessage,
-          message: error.value.message,
-          data: error.value.data
+      console.log('[useAuth] login: получен ответ от сервера', {
+        success: response?.success,
+        hasToken: !!response?.token,
+        hasUser: !!response?.user,
+        userId: response?.user?.id,
+        telegramId: response?.user?.telegram_id,
+        fullResponse: response
+      })
+
+      if (!response) {
+        console.error('[useAuth] login: ответ от сервера пустой')
+        return false
+      }
+
+      if (!response.success) {
+        console.error('[useAuth] login: сервер вернул success: false', {
+          response
         })
         return false
       }
 
-      if (data.value) {
-        console.log('[useAuth] login: получен ответ от сервера', {
-          success: data.value.success,
-          hasToken: !!data.value.token,
-          hasUser: !!data.value.user,
-          userId: data.value.user?.id,
-          telegramId: data.value.user?.telegram_id
+      if (!response.token || !response.user) {
+        console.error('[useAuth] login: в ответе отсутствует токен или данные пользователя', {
+          hasToken: !!response.token,
+          hasUser: !!response.user,
+          response
         })
-
-        token.value = data.value?.token || null
-        user.value = data.value?.user || null
-
-        // Логирование успешной авторизации
-        if (token.value && user.value) {
-          console.log('✅ Успешная авторизация!')
-          console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
-          console.log('👤 Пользователь из БД:')
-          console.log('  • ID (UUID):', user.value.id)
-          console.log('  • Telegram ID:', user.value.telegram_id)
-          console.log('  • Username:', user.value.username || 'Не указан')
-          console.log('  • Display Name:', user.value.display_name || 'Не указан')
-          console.log('  • Avatar URL:', user.value.avatar_url || 'Не указан')
-          console.log('  • Bio:', user.value.bio || 'Не указан')
-          console.log('  • Created At:', new Date(user.value.created_at).toLocaleString('ru-RU'))
-
-          // Декодируем токен для получения информации о сессии
-          try {
-            const tokenParts = token.value.split('.')
-            if (tokenParts.length === 3 && tokenParts[1]) {
-              const payload = JSON.parse(atob(tokenParts[1]))
-              console.log('🔑 JWT Токен:')
-              console.log('  • Session ID (jti):', payload.jti)
-              console.log('  • User ID (uid):', payload.uid)
-              console.log('  • Telegram ID (tid):', payload.tid)
-              console.log('  • Username (un):', payload.un || 'Не указан')
-              console.log('  • Issued At:', new Date(payload.iat * 1000).toLocaleString('ru-RU'))
-              console.log('  • Expires At:', new Date(payload.exp * 1000).toLocaleString('ru-RU'))
-              console.log('  • Токен (первые/последние 20 символов):', `${token.value.substring(0, 20)}...${token.value.substring(token.value.length - 20)}`)
-            }
-          } catch (error) {
-            console.error('Ошибка декодирования токена:', error)
-          }
-
-          console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
-        }
-
-        return true
+        return false
       }
 
-      console.warn('[useAuth] login: ответ от сервера не содержит данных')
-      return false
-    } catch (error) {
-      console.error('[useAuth] login: исключение при выполнении', error)
+      token.value = response.token
+      user.value = response.user
+
+      // Логирование успешной авторизации
+      if (token.value && user.value) {
+        console.log('✅ Успешная авторизация!')
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+        console.log('👤 Пользователь из БД:')
+        console.log('  • ID (UUID):', user.value.id)
+        console.log('  • Telegram ID:', user.value.telegram_id)
+        console.log('  • Username:', user.value.username || 'Не указан')
+        console.log('  • Display Name:', user.value.display_name || 'Не указан')
+        console.log('  • Avatar URL:', user.value.avatar_url || 'Не указан')
+        console.log('  • Bio:', user.value.bio || 'Не указан')
+        console.log('  • Created At:', new Date(user.value.created_at).toLocaleString('ru-RU'))
+
+        // Декодируем токен для получения информации о сессии
+        try {
+          const tokenParts = token.value.split('.')
+          if (tokenParts.length === 3 && tokenParts[1]) {
+            const payload = JSON.parse(atob(tokenParts[1]))
+            console.log('🔑 JWT Токен:')
+            console.log('  • Session ID (jti):', payload.jti)
+            console.log('  • User ID (uid):', payload.uid)
+            console.log('  • Telegram ID (tid):', payload.tid)
+            console.log('  • Username (un):', payload.un || 'Не указан')
+            console.log('  • Issued At:', new Date(payload.iat * 1000).toLocaleString('ru-RU'))
+            console.log('  • Expires At:', new Date(payload.exp * 1000).toLocaleString('ru-RU'))
+            console.log('  • Токен (первые/последние 20 символов):', `${token.value.substring(0, 20)}...${token.value.substring(token.value.length - 20)}`)
+          }
+        } catch (error) {
+          console.error('Ошибка декодирования токена:', error)
+        }
+
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+      }
+
+      return true
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error)
+      const errorObj = error as FetchError
+
+      console.error('[useAuth] login: исключение при выполнении', {
+        error,
+        errorMessage,
+        errorStatus: errorObj?.status,
+        errorStatusText: errorObj?.statusText,
+        errorData: errorObj?.data,
+        errorResponse: errorObj?.response
+      })
+
+      // Обработка HTTP ошибок от $fetch
+      if (errorObj?.status) {
+        console.error('[useAuth] login: HTTP ошибка', {
+          status: errorObj.status,
+          statusText: errorObj.statusText,
+          data: errorObj.data,
+          message: errorObj.message || errorMessage
+        })
+      }
+
       return false
     } finally {
       isLoading.value = false
