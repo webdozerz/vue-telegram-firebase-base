@@ -1,6 +1,6 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import { serverSupabaseClient } from '#supabase/server'
-import type { Database } from '#supabase/database'
+import type { Database } from '../../../database.types'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user

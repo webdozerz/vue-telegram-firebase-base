@@ -27,7 +27,10 @@ export default defineEventHandler(async (event) => {
   }
 
   if (query.user_id) {
-    request = request.eq('owner_id', query.user_id)
+    const userId = typeof query.user_id === 'string' ? parseInt(query.user_id, 10) : query.user_id
+    if (!isNaN(userId as number)) {
+      request = request.eq('owner_id', userId as number)
+    }
   }
 
   // Сортировка (по нашей БД структуре)
