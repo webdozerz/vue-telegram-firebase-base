@@ -1,4 +1,5 @@
 import { defineEventHandler, getRequestHeaders, createError } from 'h3'
+import { serverSupabaseClient } from '#supabase/server'
 import { verifySessionToken } from '../utils/jwt'
 
 export default defineEventHandler(async (event) => {
@@ -27,8 +28,10 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  const client = await serverSupabaseClient(event)
+
   // Верифицируем токен и проверяем сессию в БД
-  const sessionData = await verifySessionToken(token)
+  const sessionData = await verifySessionToken(client, token)
 
   if (!sessionData) {
     throw createError({

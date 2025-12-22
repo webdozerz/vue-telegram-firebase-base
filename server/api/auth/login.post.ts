@@ -1,4 +1,5 @@
 import { defineEventHandler, readBody, createError } from 'h3'
+import { serverSupabaseClient } from '#supabase/server'
 import { validateAndGetUser } from '../../utils/telegram'
 import { generateSessionToken } from '../../utils/jwt'
 
@@ -13,11 +14,13 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const client = await serverSupabaseClient(event)
+
     // 1. Валидируем Telegram данные и получаем пользователя ИЗ НАШЕЙ БД
-    const user = await validateAndGetUser(initData)
+    const user = await validateAndGetUser(client, initData)
 
     // 2. Генерируем JWT токен с привязкой к сессии в БД
-    const { token } = await generateSessionToken(user)
+    const { token } = await generateSessionToken(client, user)
 
     // 3. Возвращаем токен и данные пользователя (только нужные поля)
     return {

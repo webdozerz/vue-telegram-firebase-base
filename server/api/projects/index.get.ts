@@ -1,11 +1,13 @@
 import { defineEventHandler, getQuery, createError } from 'h3'
-import { db } from '../../utils/supabase'
+import { serverSupabaseClient } from '#supabase/server'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
+  const client = await serverSupabaseClient(event)
 
   // Базовый запрос с JOIN на users (наша структура БД)
-  let request = db.projects
+  let request = client
+    .from('projects')
     .select(`
       *,
       users!owner_id (

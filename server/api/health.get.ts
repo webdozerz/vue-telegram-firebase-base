@@ -1,9 +1,12 @@
 import { defineEventHandler } from 'h3'
-import { db } from '../utils/supabase'
+import { serverSupabaseClient } from '#supabase/server'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  const client = await serverSupabaseClient(event)
+
   // Проверяем подключение к БД
-  const { error } = await db.users
+  const { error } = await client
+    .from('users')
     .select('count')
     .limit(1)
 

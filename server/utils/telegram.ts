@@ -1,5 +1,5 @@
 import crypto from 'crypto'
-import { db } from './supabase'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 
@@ -14,11 +14,11 @@ interface TelegramUser {
 /**
  * Валидирует данные от Telegram и находит/создает пользователя в НАШЕЙ БД
  */
-export async function validateAndGetUser(initDataRaw: string) {
+export async function validateAndGetUser(client: SupabaseClient, initDataRaw: string) {
   // В режиме разработки пропускаем валидацию
   if (process.env.NODE_ENV === 'development' && initDataRaw.startsWith('test:')) {
     const testParams = new URLSearchParams(initDataRaw.replace('test:', ''))
-    return await findOrCreateTestUser(testParams)
+    return await findOrCreateTestUser(client, testParams)
   }
 
   // Реальная валидация для продакшена
@@ -30,7 +30,7 @@ export async function validateAndGetUser(initDataRaw: string) {
     throw new Error('Invalid Telegram initData')
   }
 
-  return await findOrCreateUserFromInitData(initDataRaw)
+  return await findOrCreateUserFromInitData(client, initDataRaw)
 }
 
 /**
@@ -70,7 +70,7 @@ function validateInitData(initDataRaw: string, botToken: string): boolean {
 /**
  * Находит или создает пользователя в НАШЕЙ БД на основе initData
  */
-async function findOrCreateUserFromInitData(initDataRaw: string) {
+async function findOrCreateUserFromInitData(client: SupabaseClient, initDataRaw: string) {
   const urlParams = new URLSearchParams(initDataRaw)
   const userStr = urlParams.get('user')
   const authDate = urlParams.get('auth_date')
@@ -80,7 +80,8 @@ async function findOrCreateUserFromInitData(initDataRaw: string) {
   const telegramUser = JSON.parse(userStr)
 
   // Ищем пользователя по telegram_id (как в нашей БД)
-  const { data: existingUser } = await db.users
+  const { data: existingUser } = await client
+    .from('users')
     .select('*')
     .eq('telegram_id', telegramUser.id.toString())
     .single()
@@ -88,7 +89,8 @@ async function findOrCreateUserFromInitData(initDataRaw: string) {
   let user
   if (existingUser) {
     // Обновляем существующего пользователя
-    const { data: updatedUser } = await db.users
+    const { data: updatedUser } = await client
+      .from('users')
       .update({
         username: telegramUser.username,
         display_name: buildDisplayName(telegramUser),
@@ -103,7 +105,8 @@ async function findOrCreateUserFromInitData(initDataRaw: string) {
     user = updatedUser
   } else {
     // Создаем нового пользователя (структура как в нашей БД)
-    const { data: newUser } = await db.users
+    const { data: newUser } = await client
+      .from('users')
       .insert({
         telegram_id: telegramUser.id.toString(),
         username: telegramUser.username,
@@ -126,10 +129,11 @@ async function findOrCreateUserFromInitData(initDataRaw: string) {
 /**
  * Тестовый пользователь для разработки
  */
-async function findOrCreateTestUser(params: URLSearchParams) {
+async function findOrCreateTestUser(client: SupabaseClient, params: URLSearchParams) {
   const telegramId = params.get('user_id') || '123456789'
 
-  const { data: existingUser } = await db.users
+  const { data: existingUser } = await client
+    .from('users')
     .select('*')
     .eq('telegram_id', telegramId)
     .single()
@@ -139,7 +143,8 @@ async function findOrCreateTestUser(params: URLSearchParams) {
   }
 
   // Создаем тестового пользователя
-  const { data: newUser } = await db.users
+  const { data: newUser } = await client
+    .from('users')
     .insert({
       telegram_id: telegramId,
       username: params.get('username') || 'testuser',

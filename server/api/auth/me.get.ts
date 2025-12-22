@@ -1,5 +1,5 @@
 import { defineEventHandler, createError } from 'h3'
-import { db } from '../../utils/supabase'
+import { serverSupabaseClient } from '#supabase/server'
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user
@@ -11,9 +11,12 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const { data, error } = await db.users
+  const client = await serverSupabaseClient(event)
+
+  const { data, error } = await client
+    .from('users')
     .select('*')
-    .eq('id', user.user_id)
+    .eq('id', user.id)
     .single()
 
   if (error) throw error
