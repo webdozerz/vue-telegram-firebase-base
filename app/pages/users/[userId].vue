@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useUserProfile } from '~/composables/useUserProfile'
+import { useUserProfile } from '../../composables/useUserProfile'
 
 const route = useRoute()
 const userId = computed(() => route.params.userId as string)

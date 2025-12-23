@@ -70,8 +70,8 @@ export default defineEventHandler(async (event) => {
     if (searchQuery && searchQuery.trim()) {
       const searchLower = searchQuery.toLowerCase().trim()
       projectsWithAuthors = projectsWithAuthors.filter((project) => {
-        const title = project.title?.toLowerCase() || ''
-        const description = project.description?.toLowerCase() || ''
+        const title = (typeof project.title === 'string' ? project.title.toLowerCase() : '') || ''
+        const description = (typeof project.description === 'string' ? project.description.toLowerCase() : '') || ''
         return title.includes(searchLower) || description.includes(searchLower)
       })
     }

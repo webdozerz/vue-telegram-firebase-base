@@ -89,8 +89,8 @@ const submit = async () => {
     // Показываем уведомление об успехе
     // Можно использовать toast или другой компонент уведомлений
   } catch (err: unknown) {
-    const error = err as { data?: { message: string }, message: string }
-    error.value = err.data?.message || err.message || 'Ошибка при создании проекта'
+    const errorObj = err as { data?: { message: string }, message: string }
+    error.value = errorObj.data?.message || errorObj.message || 'Ошибка при создании проекта'
     console.error('Ошибка создания проекта:', err)
   } finally {
     isLoading.value = false
@@ -107,7 +107,7 @@ watch(isOpen, (newValue) => {
 <template>
   <UModal
     v-model="isOpen"
-    :ui="{ width: 'sm:max-w-2xl' }"
+    :ui="{ wrapper: 'sm:max-w-2xl' }"
   >
     <UCard>
       <template #header>
@@ -116,7 +116,7 @@ watch(isOpen, (newValue) => {
             Создать новый проект
           </h3>
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             icon="i-lucide-x"
             @click="isOpen = false"
@@ -127,7 +127,7 @@ watch(isOpen, (newValue) => {
       <div class="space-y-4">
         <UAlert
           v-if="error"
-          color="red"
+          color="error"
           variant="soft"
           :title="error"
         />
@@ -217,7 +217,7 @@ watch(isOpen, (newValue) => {
       <template #footer>
         <div class="flex justify-end gap-2">
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             :disabled="isLoading"
             @click="isOpen = false"
