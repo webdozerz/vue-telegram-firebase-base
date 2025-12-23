@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref, computed, watch } from 'vue'
+import { useRoute } from '#app'
+
 import { useI18n } from 'vue-i18n'
 import { useUserProfile } from '../../../composables/useUserProfile'
 import type { FirestoreUser } from '../../types/firestore.types'

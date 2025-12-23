@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useAuth } from '../../composables/useAuth'
 import type { ProjectWithAuthor } from '../types/firestore.types'
 
@@ -34,27 +35,28 @@ const handleProjectCreated = (_project: ProjectWithAuthor) => {
     >
       <div class="space-y-6">
         <!-- Информация о пользователе -->
-        <UserProfile :user="user" />
-
-        <!-- Кнопка добавления проекта -->
-        <div class="flex justify-end">
-          <UButton
-            color="primary"
-            icon="i-lucide-plus"
-            @click="showProjectForm = true"
-          >
-            {{ $t('pages.profile.createProject') }}
-          </UButton>
-        </div>
+        <UserProfile
+          :user="user"
+          :show-projects="false"
+        />
 
         <!-- Список проектов пользователя -->
         <div
           :key="projectListKey"
           class="space-y-4"
         >
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-            {{ $t('pages.profile.title') }}
-          </h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+              {{ $t('pages.profile.title') }}
+            </h2>
+            <UButton
+              color="primary"
+              icon="i-lucide-plus"
+              @click="showProjectForm = true"
+            >
+              {{ $t('pages.profile.createProject') }}
+            </UButton>
+          </div>
           <ProjectList :user-id="user.id" />
         </div>
       </div>

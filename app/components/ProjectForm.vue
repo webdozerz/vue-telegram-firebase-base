@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ProjectWithAuthor } from '../types/firestore.types'
 
@@ -109,9 +110,11 @@ watch(isOpen, (newValue) => {
 <template>
   <UModal
     v-model="isOpen"
-    :ui="{ wrapper: 'sm:max-w-2xl' }"
+    :ui="{
+      wrapper: 'sm:max-w-2xl'
+    }"
   >
-    <UCard>
+    <UCard :ui="{ body: 'flex flex-col' }">
       <template #header>
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -126,7 +129,7 @@ watch(isOpen, (newValue) => {
         </div>
       </template>
 
-      <div class="space-y-4">
+      <div class="flex flex-col space-y-4">
         <UAlert
           v-if="error"
           color="error"

@@ -30,7 +30,7 @@
     },
     "profile": {
       "title": "Мои проекты",
-      "createProject": "Создать проект",
+      "createProject": "Добавить",
       "loadingProfile": "Загрузка профиля..."
     },
     "users": {
@@ -49,7 +49,7 @@
   },
   "forms": {
     "project": {
-      "title": "Создать новый проект",
+      "title": "Добавить проект",
       "nameLabel": "Название проекта",
       "namePlaceholder": "Введите название проекта",
       "descriptionLabel": "Описание",
@@ -59,7 +59,7 @@
       "addTag": "Добавить",
       "demoUrlLabel": "URL демо (опционально)",
       "repoUrlLabel": "URL репозитория (опционально)",
-      "createButton": "Создать проект",
+      "createButton": "Добавить",
       "validation": {
         "titleMinLength": "Название должно содержать минимум 3 символа",
         "descriptionMinLength": "Описание должно содержать минимум 10 символов",

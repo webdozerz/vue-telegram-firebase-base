@@ -8,7 +8,7 @@ const sortOptions = computed(() => [
   { label: t('pages.index.sort.popular'), value: 'popular' },
   { label: t('pages.index.sort.best'), value: 'best' },
   { label: t('pages.index.sort.newest'), value: 'newest' }
-] as const)
+])
 
 const selectedSort = ref<'newest' | 'popular' | 'best'>('popular')
 const searchQuery = ref('')

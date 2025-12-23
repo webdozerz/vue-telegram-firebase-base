@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, onMounted, watch } from 'vue'
 import type { ProjectWithAuthor } from '../types/firestore.types'
 
 interface Props {
