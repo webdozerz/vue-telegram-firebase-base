@@ -1,0 +1,84 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "clear": "Clear",
+    "loadMore": "Load more",
+    "user": "User",
+    "unknownAuthor": "Unknown author",
+    "noTitle": "No title"
+  },
+  "navigation": {
+    "home": "Home",
+    "users": "Users",
+    "profile": "Profile"
+  },
+  "pages": {
+    "index": {
+      "title": "Top projects",
+      "searchPlaceholder": "Search by name or description...",
+      "selectedTags": "Selected:",
+      "sort": {
+        "popular": "Popular",
+        "best": "Best",
+        "newest": "Newest"
+      }
+    },
+    "profile": {
+      "title": "My projects",
+      "createProject": "Add",
+      "loadingProfile": "Loading profile..."
+    },
+    "users": {
+      "title": "Users",
+      "notFound": "User not found",
+      "backToList": "Back to users list",
+      "loading": "Loading...",
+      "sort": {
+        "rating": "By rating",
+        "newest": "Newest",
+        "popular": "Popular",
+        "best": "Best"
+      },
+      "projects": "Projects"
+    }
+  },
+  "forms": {
+    "project": {
+      "title": "Add project",
+      "nameLabel": "Project name",
+      "namePlaceholder": "Enter project name",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe your project...",
+      "tagsLabel": "Tags",
+      "tagPlaceholder": "Add tag",
+      "addTag": "Add",
+      "demoUrlLabel": "Demo URL (optional)",
+      "repoUrlLabel": "Repository URL (optional)",
+      "createButton": "Add",
+      "validation": {
+        "titleMinLength": "Name must contain at least 3 characters",
+        "descriptionMinLength": "Description must contain at least 10 characters",
+        "createError": "Error creating project"
+      }
+    }
+  },
+  "project": {
+    "notFound": "Projects not found",
+    "projects": "Projects",
+    "errorLoadingTags": "Error loading tags:"
+  },
+  "user": {
+    "notFound": "Users not found",
+    "memberSince": "Member since"
+  },
+  "validation": {
+    "required": "Required field",
+    "min": "Minimum number of characters: {{min}}",
+    "max": "Maximum number of characters: {{max}}"
+  }
+}

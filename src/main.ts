@@ -1,0 +1,51 @@
+import { createApp } from 'vue'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
+
+import directives from '@/directives'
+import layouts from '@/layouts'
+import i18n from '@/plugins/i18n'
+import PrimeVueComponents from '@/plugins/primevue'
+import veeValidate from '@/plugins/vee-validate'
+import { initToastHelper } from '@/shared/utils/toast-helper/toastHelper'
+
+import App from './App.vue'
+import router from './router'
+
+import 'normalize.css'
+import '@/styles/styles.sass'
+import 'primeicons/primeicons.css'
+
+const pinia = createPinia()
+
+// Создаем QueryClient с настройками по умолчанию
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1 * 60 * 1000, // 1 минута
+      gcTime: 5 * 60 * 1000, // 5 минут
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
+      retry: 1,
+      retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000), // 1, 2, 4, 8, 16, 32 секунды
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+})
+
+const app = createApp(App)
+app.use(PrimeVueComponents)
+app.use(layouts)
+app.use(directives)
+app.use(i18n)
+app.use(veeValidate)
+app.use(pinia)
+app.use(router)
+app.use(VueQueryPlugin, { queryClient, enableDevtoolsV6Plugin: true })
+
+app.mount('#app')
+
+// Инициализируем Toast helper после монтирования приложения
+initToastHelper(app)

@@ -2,6 +2,7 @@
   "buildCommand": "pnpm build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
-  "framework": "vue",
-  "regions": ["lhr1"]
+  "framework": "vite",
+  "regions": ["lhr1"],
+  "outputDirectory": "dist"
 }
