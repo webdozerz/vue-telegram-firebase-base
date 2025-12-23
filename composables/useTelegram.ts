@@ -1,9 +1,21 @@
 import { computed, ref } from 'vue'
 
+type Platform
+  = | 'android'
+    | 'android_x'
+    | 'ios'
+    | 'macos'
+    | 'tdesktop'
+    | 'weba'
+    | 'webk'
+    | 'unigram'
+    | 'unknown'
+
 declare global {
   interface Window {
     Telegram?: {
       WebApp?: {
+        platform: Platform
         expand: () => void
         enableClosingConfirmation: () => void
         disableVerticalSwipes: () => void
@@ -190,6 +202,11 @@ export const useTelegram = () => {
     return undefined
   })
 
+  const isMobile = computed(() => {
+    const platform = tg.value?.platform
+    return ['android', 'ios', 'unigram'].includes(platform || '')
+  })
+
   const initData = computed(() => {
     // Если есть сохраненный полный initData в ref, используем его
     if (initDataRef.value && isInitDataComplete(initDataRef.value)) {
@@ -277,6 +294,7 @@ export const useTelegram = () => {
     isInitialized: computed(() => isInitialized.value),
     hasCompleteInitData,
     initialize,
-    launchApp
+    launchApp,
+    isMobile
   }
 }

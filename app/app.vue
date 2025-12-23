@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useAuth } from '../composables/useAuth'
 import { onMounted } from 'vue'
+import { useTelegram } from '../composables/useTelegram'
 
+const { isMobile } = useTelegram()
 const { isAuthenticated, autoAuth } = useAuth()
 
 // Автоматическая авторизация при монтировании компонента
@@ -18,7 +20,7 @@ onMounted(async () => {
 
 <template>
   <UApp>
-    <UMain class="pt-25">
+    <UMain :class="isMobile ? 'pt-25' : 'pt-0'">
       <NuxtPage />
     </UMain>
     <BottomNavigation />
