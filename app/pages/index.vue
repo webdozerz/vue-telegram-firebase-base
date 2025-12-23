@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -13,27 +13,6 @@ const sortOptions = computed(() => [
 const selectedSort = ref<'newest' | 'popular' | 'best'>('popular')
 const searchQuery = ref('')
 const selectedTags = ref<string[]>([])
-
-// Популярные теги (можно будет получать из API в будущем)
-const popularTags = ref<string[]>([])
-
-// Загружаем популярные теги из всех проектов
-onMounted(async () => {
-  try {
-    const response = await $fetch<{ projects: Array<{ tags?: string[] | null }> }>('/api/projects', {
-      query: { limit: '100' }
-    })
-    const allTags = new Set<string>()
-    response.projects.forEach((project) => {
-      if (project.tags && Array.isArray(project.tags)) {
-        project.tags.forEach(tag => allTags.add(tag as string))
-      }
-    })
-    popularTags.value = Array.from(allTags).slice(0, 10)
-  } catch (error) {
-    console.error(t('project.errorLoadingTags'), error)
-  }
-})
 
 const toggleTag = (tag: string) => {
   const index = selectedTags.value.indexOf(tag)
@@ -68,23 +47,6 @@ const toggleTag = (tag: string) => {
           size="md"
           :debounce="300"
         />
-
-        <!-- Фильтр по тегам -->
-        <div
-          v-if="popularTags.length > 0"
-          class="flex flex-wrap gap-2"
-        >
-          <UBadge
-            v-for="tag in popularTags"
-            :key="tag"
-            :color="selectedTags.includes(tag) ? 'primary' : 'neutral'"
-            variant="subtle"
-            class="cursor-pointer"
-            @click="toggleTag(tag)"
-          >
-            {{ tag }}
-          </UBadge>
-        </div>
 
         <!-- Выбранные теги -->
         <div

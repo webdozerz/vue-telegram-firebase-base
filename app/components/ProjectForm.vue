@@ -109,7 +109,7 @@ watch(isOpen, (newValue) => {
 
 <template>
   <UModal
-    v-model="isOpen"
+    v-model:open="isOpen"
     :ui="{
       wrapper: 'sm:max-w-2xl'
     }"
