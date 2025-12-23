@@ -7,6 +7,6 @@
   </div>
 </template>
 
-<style lang="sass" scoped>
-@import './QHome.sass'
+<style lang="sass">
+@use './QHome.sass'
 </style>
