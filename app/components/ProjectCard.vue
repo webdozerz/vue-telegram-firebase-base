@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { ProjectWithAuthor } from '../types/firestore.types'
 
 interface Props {
@@ -6,11 +7,12 @@ interface Props {
 }
 
 defineProps<Props>()
+const { locale } = useI18n()
 
 const formatDate = (dateString: string | null) => {
   if (!dateString) return ''
   const date = new Date(dateString)
-  return date.toLocaleDateString('ru-RU', {
+  return date.toLocaleDateString(locale.value, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
@@ -31,7 +33,7 @@ const formatRating = (rating: number | null) => {
       <div class="p-4 pb-2">
         <div class="flex items-start justify-between gap-2">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
-            {{ project.title || 'Без названия' }}
+            {{ project.title || $t('common.noTitle') }}
           </h3>
           <div
             v-if="project.score_avg !== null && project.score_avg !== undefined"
@@ -89,17 +91,17 @@ const formatRating = (rating: number | null) => {
           <UAvatar
             v-if="project.owner?.avatar_url"
             :src="project.owner.avatar_url"
-            :alt="project.owner.display_name || project.owner.username || 'Пользователь'"
+            :alt="project.owner.display_name || project.owner.username || $t('common.user')"
             size="sm"
           />
           <UAvatar
             v-else
-            :alt="project.owner?.display_name || project.owner?.username || 'Пользователь'"
+            :alt="project.owner?.display_name || project.owner?.username || $t('common.user')"
             size="sm"
           />
           <div class="flex flex-col">
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              {{ project.owner?.display_name || project.owner?.username || 'Неизвестный автор' }}
+              {{ project.owner?.display_name || project.owner?.username || $t('common.unknownAuthor') }}
             </span>
             <span class="text-xs text-gray-500 dark:text-gray-500">
               {{ formatDate(project.created_at as string | null) }}

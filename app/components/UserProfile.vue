@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { FirestoreUser } from '../types/firestore.types'
 
 interface Props {
@@ -10,9 +11,11 @@ withDefaults(defineProps<Props>(), {
   showProjects: true
 })
 
+const { locale } = useI18n()
+
 const formatDate = (dateString: string) => {
   const date = new Date(dateString)
-  return date.toLocaleDateString('ru-RU', {
+  return date.toLocaleDateString(locale.value, {
     year: 'numeric',
     month: 'long'
   })
@@ -26,14 +29,14 @@ const formatDate = (dateString: string) => {
       <div class="flex flex-col items-center text-center space-y-4 p-6">
         <UAvatar
           :src="user.avatar_url || undefined"
-          :alt="user.display_name || user.username || 'Пользователь'"
+          :alt="user.display_name || user.username || $t('common.user')"
           size="xl"
           class="ring-4 ring-primary-100 dark:ring-primary-900"
         />
 
         <div class="space-y-1">
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-            {{ user.display_name || user.username || 'Пользователь' }}
+            {{ user.display_name || user.username || $t('common.user') }}
           </h1>
           <p
             v-if="user.username"
@@ -65,7 +68,7 @@ const formatDate = (dateString: string) => {
         </div>
 
         <div class="text-sm text-gray-500 dark:text-gray-500">
-          Участник с {{ formatDate(user.created_at) }}
+          {{ $t('user.memberSince') }} {{ formatDate(user.created_at) }}
         </div>
       </div>
     </UCard>
@@ -76,7 +79,7 @@ const formatDate = (dateString: string) => {
       class="space-y-4"
     >
       <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-        Проекты
+        {{ $t('project.projects') }}
       </h2>
       <ProjectList :user-id="user.id" />
     </div>

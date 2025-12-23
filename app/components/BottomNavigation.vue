@@ -1,23 +1,26 @@
 <script setup lang="ts">
-const route = useRoute()
+import { useI18n } from 'vue-i18n'
 
-const menuItems = [
+const route = useRoute()
+const { t } = useI18n()
+
+const menuItems = computed(() => [
   {
-    label: 'Главная',
+    label: t('navigation.home'),
     to: '/',
     icon: 'i-lucide-home'
   },
   {
-    label: 'Пользователи',
+    label: t('navigation.users'),
     to: '/users',
     icon: 'i-lucide-users'
   },
   {
-    label: 'Профиль',
+    label: t('navigation.profile'),
     to: '/profile',
     icon: 'i-lucide-user'
   }
-]
+])
 
 const isActive = (path: string) => {
   return route.path === path

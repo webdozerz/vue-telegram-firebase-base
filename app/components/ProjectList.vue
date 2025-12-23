@@ -116,7 +116,7 @@ watch(() => [props.userId, props.sort, props.search, props.tags], () => {
         class="w-16 h-16 text-gray-400 dark:text-gray-600 mb-4"
       />
       <p class="text-gray-600 dark:text-gray-400">
-        Проекты не найдены
+        {{ $t('project.notFound') }}
       </p>
     </div>
 
@@ -149,7 +149,7 @@ watch(() => [props.userId, props.sort, props.search, props.tags], () => {
           variant="ghost"
           @click="loadMore"
         >
-          Загрузить еще
+          {{ $t('common.loadMore') }}
         </UButton>
       </div>
     </div>

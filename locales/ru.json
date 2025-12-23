@@ -1,0 +1,80 @@
+{
+  "common": {
+    "loading": "Загрузка...",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "delete": "Удалить",
+    "edit": "Редактировать",
+    "create": "Создать",
+    "clear": "Очистить",
+    "loadMore": "Загрузить еще",
+    "user": "Пользователь",
+    "unknownAuthor": "Неизвестный автор",
+    "noTitle": "Без названия"
+  },
+  "navigation": {
+    "home": "Главная",
+    "users": "Пользователи",
+    "profile": "Профиль"
+  },
+  "pages": {
+    "index": {
+      "title": "Топ проектов",
+      "searchPlaceholder": "Поиск по названию или описанию...",
+      "selectedTags": "Выбрано:",
+      "sort": {
+        "popular": "Популярные",
+        "best": "Лучшие",
+        "newest": "Новые"
+      }
+    },
+    "profile": {
+      "title": "Мои проекты",
+      "createProject": "Создать проект",
+      "loadingProfile": "Загрузка профиля..."
+    },
+    "users": {
+      "title": "Пользователи",
+      "notFound": "Пользователь не найден",
+      "backToList": "Вернуться к списку пользователей",
+      "loading": "Загрузка...",
+      "sort": {
+        "rating": "По рейтингу",
+        "newest": "Новые",
+        "popular": "Популярные",
+        "best": "Лучшие"
+      },
+      "projects": "Проекты"
+    }
+  },
+  "forms": {
+    "project": {
+      "title": "Создать новый проект",
+      "nameLabel": "Название проекта",
+      "namePlaceholder": "Введите название проекта",
+      "descriptionLabel": "Описание",
+      "descriptionPlaceholder": "Опишите ваш проект...",
+      "tagsLabel": "Теги",
+      "tagPlaceholder": "Добавить тег",
+      "addTag": "Добавить",
+      "demoUrlLabel": "URL демо (опционально)",
+      "repoUrlLabel": "URL репозитория (опционально)",
+      "createButton": "Создать проект",
+      "validation": {
+        "titleMinLength": "Название должно содержать минимум 3 символа",
+        "descriptionMinLength": "Описание должно содержать минимум 10 символов",
+        "createError": "Ошибка при создании проекта"
+      }
+    }
+  },
+  "project": {
+    "notFound": "Проекты не найдены",
+    "projects": "Проекты",
+    "errorLoadingTags": "Ошибка загрузки тегов:"
+  },
+  "user": {
+    "notFound": "Пользователи не найдены",
+    "memberSince": "Участник с"
+  }
+}
+

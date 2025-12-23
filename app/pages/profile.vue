@@ -24,7 +24,7 @@ const handleProjectCreated = (_project: ProjectWithAuthor) => {
         class="w-8 h-8 animate-spin text-primary-600 mb-4"
       />
       <p class="text-gray-600 dark:text-gray-400">
-        Загрузка профиля...
+        {{ $t('pages.profile.loadingProfile') }}
       </p>
     </div>
 
@@ -43,7 +43,7 @@ const handleProjectCreated = (_project: ProjectWithAuthor) => {
             icon="i-lucide-plus"
             @click="showProjectForm = true"
           >
-            Создать проект
+            {{ $t('pages.profile.createProject') }}
           </UButton>
         </div>
 
@@ -53,7 +53,7 @@ const handleProjectCreated = (_project: ProjectWithAuthor) => {
           class="space-y-4"
         >
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-            Мои проекты
+            {{ $t('pages.profile.title') }}
           </h2>
           <ProjectList :user-id="user.id" />
         </div>

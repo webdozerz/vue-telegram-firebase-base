@@ -1,8 +1,12 @@
 <script setup lang="ts">
-const sortOptions = [
-  { label: 'По рейтингу', value: 'rating' },
-  { label: 'Новые', value: 'newest' }
-] as const
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
+const sortOptions = computed(() => [
+  { label: t('pages.users.sort.rating'), value: 'rating' },
+  { label: t('pages.users.sort.newest'), value: 'newest' }
+] as const)
 
 const selectedSort = ref<'rating' | 'newest'>('rating')
 </script>
@@ -13,7 +17,7 @@ const selectedSort = ref<'rating' | 'newest'>('rating')
       <div class="container mx-auto px-4 py-4">
         <div class="flex items-center justify-between">
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-            Пользователи
+            {{ $t('pages.users.title') }}
           </h1>
           <USelectMenu
             v-model="selectedSort"

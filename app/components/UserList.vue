@@ -126,7 +126,7 @@ watch(() => props.sortBy, () => {
         class="w-16 h-16 text-gray-400 dark:text-gray-600 mb-4"
       />
       <p class="text-gray-600 dark:text-gray-400">
-        Пользователи не найдены
+        {{ $t('user.notFound') }}
       </p>
     </div>
 
@@ -160,7 +160,7 @@ watch(() => props.sortBy, () => {
           variant="ghost"
           @click="loadMore"
         >
-          Загрузить еще
+          {{ $t('common.loadMore') }}
         </UButton>
       </div>
     </div>

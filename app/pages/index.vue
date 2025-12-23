@@ -1,9 +1,13 @@
 <script setup lang="ts">
-const sortOptions = [
-  { label: 'Популярные', value: 'popular' },
-  { label: 'Лучшие', value: 'best' },
-  { label: 'Новые', value: 'newest' }
-] as const
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
+const sortOptions = computed(() => [
+  { label: t('pages.index.sort.popular'), value: 'popular' },
+  { label: t('pages.index.sort.best'), value: 'best' },
+  { label: t('pages.index.sort.newest'), value: 'newest' }
+] as const)
 
 const selectedSort = ref<'newest' | 'popular' | 'best'>('popular')
 const searchQuery = ref('')
@@ -26,7 +30,7 @@ onMounted(async () => {
     })
     popularTags.value = Array.from(allTags).slice(0, 10)
   } catch (error) {
-    console.error('Ошибка загрузки тегов:', error)
+    console.error(t('project.errorLoadingTags'), error)
   }
 })
 
@@ -46,7 +50,7 @@ const toggleTag = (tag: string) => {
       <div class="container mx-auto px-4 py-4 space-y-4">
         <div class="flex items-center justify-between">
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-            Топ проектов
+            {{ $t('pages.index.title') }}
           </h1>
           <USelectMenu
             v-model="selectedSort"
@@ -60,7 +64,7 @@ const toggleTag = (tag: string) => {
         <!-- Поиск -->
         <UInput
           v-model="searchQuery"
-          placeholder="Поиск по названию или описанию..."
+          :placeholder="$t('pages.index.searchPlaceholder')"
           icon="i-lucide-search"
           size="md"
           :debounce="300"
@@ -88,7 +92,7 @@ const toggleTag = (tag: string) => {
           v-if="selectedTags.length > 0"
           class="flex items-center gap-2 flex-wrap"
         >
-          <span class="text-sm text-gray-600 dark:text-gray-400">Выбрано:</span>
+          <span class="text-sm text-gray-600 dark:text-gray-400">{{ $t('pages.index.selectedTags') }}</span>
           <UBadge
             v-for="tag in selectedTags"
             :key="tag"
@@ -109,7 +113,7 @@ const toggleTag = (tag: string) => {
             variant="ghost"
             @click="selectedTags = []"
           >
-            Очистить
+            {{ $t('common.clear') }}
           </UButton>
         </div>
       </div>

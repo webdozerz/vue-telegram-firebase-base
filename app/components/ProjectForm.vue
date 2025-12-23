@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { ProjectWithAuthor } from '../types/firestore.types'
 
 interface Props {
@@ -6,6 +7,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { t } = useI18n()
 
 const isOpen = defineModel<boolean>('open', { default: false })
 const isLoading = ref(false)
@@ -47,12 +49,12 @@ const resetForm = () => {
 
 const validate = () => {
   if (!form.value.title || form.value.title.length < 3) {
-    error.value = 'Название должно содержать минимум 3 символа'
+    error.value = t('forms.project.validation.titleMinLength')
     return false
   }
 
   if (!form.value.description || form.value.description.length < 10) {
-    error.value = 'Описание должно содержать минимум 10 символов'
+    error.value = t('forms.project.validation.descriptionMinLength')
     return false
   }
 
@@ -90,7 +92,7 @@ const submit = async () => {
     // Можно использовать toast или другой компонент уведомлений
   } catch (err: unknown) {
     const errorObj = err as { data?: { message: string }, message: string }
-    error.value = errorObj.data?.message || errorObj.message || 'Ошибка при создании проекта'
+    error.value = errorObj.data?.message || errorObj.message || t('forms.project.validation.createError')
     console.error('Ошибка создания проекта:', err)
   } finally {
     isLoading.value = false
@@ -113,7 +115,7 @@ watch(isOpen, (newValue) => {
       <template #header>
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-            Создать новый проект
+            {{ $t('forms.project.title') }}
           </h3>
           <UButton
             color="neutral"
@@ -133,34 +135,34 @@ watch(isOpen, (newValue) => {
         />
 
         <UFormGroup
-          label="Название проекта"
+          :label="$t('forms.project.nameLabel')"
           required
         >
           <UInput
             v-model="form.title"
-            placeholder="Введите название проекта"
+            :placeholder="$t('forms.project.namePlaceholder')"
             :disabled="isLoading"
           />
         </UFormGroup>
 
         <UFormGroup
-          label="Описание"
+          :label="$t('forms.project.descriptionLabel')"
           required
         >
           <UTextarea
             v-model="form.description"
-            placeholder="Опишите ваш проект..."
+            :placeholder="$t('forms.project.descriptionPlaceholder')"
             :rows="5"
             :disabled="isLoading"
           />
         </UFormGroup>
 
-        <UFormGroup label="Теги">
+        <UFormGroup :label="$t('forms.project.tagsLabel')">
           <div class="space-y-2">
             <div class="flex gap-2">
               <UInput
                 v-model="tagInput"
-                placeholder="Добавить тег"
+                :placeholder="$t('forms.project.tagPlaceholder')"
                 :disabled="isLoading"
                 @keyup.enter="addTag"
               />
@@ -168,7 +170,7 @@ watch(isOpen, (newValue) => {
                 :disabled="isLoading"
                 @click="addTag"
               >
-                Добавить
+                {{ $t('forms.project.addTag') }}
               </UButton>
             </div>
             <div
@@ -193,7 +195,7 @@ watch(isOpen, (newValue) => {
           </div>
         </UFormGroup>
 
-        <UFormGroup label="URL демо (опционально)">
+        <UFormGroup :label="$t('forms.project.demoUrlLabel')">
           <UInput
             v-model="form.demoUrl"
             type="url"
@@ -203,7 +205,7 @@ watch(isOpen, (newValue) => {
           />
         </UFormGroup>
 
-        <UFormGroup label="URL репозитория (опционально)">
+        <UFormGroup :label="$t('forms.project.repoUrlLabel')">
           <UInput
             v-model="form.repoUrl"
             type="url"
@@ -222,14 +224,14 @@ watch(isOpen, (newValue) => {
             :disabled="isLoading"
             @click="isOpen = false"
           >
-            Отмена
+            {{ $t('common.cancel') }}
           </UButton>
           <UButton
             color="primary"
             :loading="isLoading"
             @click="submit"
           >
-            Создать проект
+            {{ $t('forms.project.createButton') }}
           </UButton>
         </div>
       </template>
