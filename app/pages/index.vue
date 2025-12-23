@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -52,11 +53,9 @@ const toggleTag = (tag: string) => {
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
             {{ $t('pages.index.title') }}
           </h1>
-          <USelectMenu
+          <USelect
             v-model="selectedSort"
-            :options="sortOptions"
-            option-attribute="label"
-            value-attribute="value"
+            :items="sortOptions"
             size="sm"
           />
         </div>
