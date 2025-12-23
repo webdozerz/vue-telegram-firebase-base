@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { useUserProfile } from '../../composables/useUserProfile'
+import { useUserProfile } from '../../../composables/useUserProfile'
+import type { FirestoreUser } from '../../types/firestore.types'
 
 const route = useRoute()
 const userId = computed(() => route.params.userId as string)
 
 const { fetchUser } = useUserProfile()
-const user = ref(await fetchUser(userId.value))
+const user = ref<FirestoreUser | null>(null)
 const isLoading = ref(false)
 
 const sortOptions = [
