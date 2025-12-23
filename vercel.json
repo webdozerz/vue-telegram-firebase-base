@@ -2,7 +2,6 @@
   "buildCommand": "pnpm build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
-  "framework": "nuxtjs",
-  "regions": ["iad1"]
+  "framework": "vue",
+  "regions": ["lhr1"]
 }
-

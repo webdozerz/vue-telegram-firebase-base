@@ -1,8 +1,6 @@
 node_modules
-.nuxt
 .output
 .DS_Store
 *.log
 .env.local
 .env.*.local
-
