@@ -2,13 +2,8 @@
 import type { Component } from 'vue'
 import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
-import { storeToRefs } from 'pinia'
-
-import { useStore } from '@/stores'
 
 const route = useRoute()
-const { auth } = useStore()
-const { isAuth, userEmail } = storeToRefs(auth)
 
 const layoutCache = new Map<string, Component>()
 
@@ -24,42 +19,10 @@ const LayoutComponent = computed<Component>(() => {
 </script>
 
 <template>
-  <div>
-    <header class="app__header">
-      <div
-        v-if="isAuth"
-        class="app__user-info"
-      >
-        <span class="app__user-email">{{ userEmail }}</span>
-      </div>
-    </header>
-    <component :is="LayoutComponent">
-      <router-view />
-    </component>
-    <Teleport to="body">
-      <Toast position="bottom-right" />
-    </Teleport>
-  </div>
+  <component :is="LayoutComponent">
+    <router-view />
+  </component>
+  <Teleport to="body">
+    <Toast position="bottom-right" />
+  </Teleport>
 </template>
-
-<style lang="sass">
-#app
-  margin: 0.5rem
-
-.app
-  &__header
-    display: flex
-    justify-content: flex-start
-    align-items: center
-    gap: 0.5rem
-
-  &__user-info
-    display: flex
-    align-items: center
-    gap: 0.5rem
-    margin-left: auto
-
-  &__user-email
-    font-size: 0.875rem
-    color: var(--text-color)
-</style>

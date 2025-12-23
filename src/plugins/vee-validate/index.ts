@@ -2,9 +2,7 @@ import type { App } from 'vue'
 import { configure } from 'vee-validate'
 import * as yup from 'yup'
 
-import useI18n from '@/shared/composables/useI18n'
-
-const { t } = useI18n()
+import { i18n } from '@/plugins/i18n'
 
 export default {
   install: (_app: App) => {
@@ -14,6 +12,8 @@ export default {
       validateOnInput: false,
       validateOnModelUpdate: true,
     })
+
+    const t = i18n.global.t
 
     yup.setLocale({
       mixed: {
