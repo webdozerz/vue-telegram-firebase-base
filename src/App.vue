@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
-import type { ToastPosition } from '@/shared/utils/toast-helper/toastHelper'
 import { useStore } from '@/stores'
 
 const route = useRoute()
 const { auth } = useStore()
 const { isAuth, userEmail } = storeToRefs(auth)
-
-const toastPosition = ref<ToastPosition>('bottom-right')
 
 const layoutCache = new Map<string, Component>()
 
@@ -40,7 +37,7 @@ const LayoutComponent = computed<Component>(() => {
       <router-view />
     </component>
     <Teleport to="body">
-      <Toast :position="toastPosition" />
+      <Toast position="bottom-right" />
     </Teleport>
   </div>
 </template>
