@@ -124,9 +124,7 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'ru',
     strategy: 'no_prefix',
-    lazy: true,
-    langDir: 'locales/',
-    vueI18n: './i18n.config.ts'
+    vueI18n: './i18n/i18n.config.ts'
   },
 
   vuefire: {

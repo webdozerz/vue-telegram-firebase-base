@@ -18,7 +18,7 @@ onMounted(async () => {
 
 <template>
   <UApp>
-    <UMain>
+    <UMain class="pt-25">
       <NuxtPage />
     </UMain>
     <BottomNavigation />
