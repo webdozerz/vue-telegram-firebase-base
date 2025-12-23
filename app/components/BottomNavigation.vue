@@ -8,6 +8,11 @@ const menuItems = [
     icon: 'i-lucide-home'
   },
   {
+    label: 'Пользователи',
+    to: '/users',
+    icon: 'i-lucide-users'
+  },
+  {
     label: 'Профиль',
     to: '/profile',
     icon: 'i-lucide-user'

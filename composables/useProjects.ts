@@ -13,6 +13,7 @@ interface ProjectsResponse {
 
 interface ProjectsQuery {
   tags?: string[]
+  search?: string
   sort?: 'popular' | 'best' | 'newest'
   page?: number
   limit?: number
@@ -29,6 +30,10 @@ export const useProjects = () => {
 
     if (query.tags && query.tags.length > 0) {
       params.tags = query.tags.join(',')
+    }
+
+    if (query.search && query.search.trim()) {
+      params.search = query.search.trim()
     }
 
     if (query.startAfter) {
@@ -49,6 +54,10 @@ export const useProjects = () => {
 
     if (query.tags && query.tags.length > 0) {
       params.tags = query.tags.join(',')
+    }
+
+    if (query.search && query.search.trim()) {
+      params.search = query.search.trim()
     }
 
     if (query.startAfter) {

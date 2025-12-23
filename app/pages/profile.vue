@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { useAuth } from '../../composables/useAuth'
+import type { ProjectWithAuthor } from '../types/firestore.types'
 
 const { user, isLoading } = useAuth()
+const showProjectForm = ref(false)
+const projectListKey = ref(0)
+
+const handleProjectCreated = (_project: ProjectWithAuthor) => {
+  // Обновляем список проектов
+  projectListKey.value++
+  showProjectForm.value = false
+}
 </script>
 
 <template>
@@ -23,7 +32,38 @@ const { user, isLoading } = useAuth()
       v-else
       class="container mx-auto px-4 py-6"
     >
-      <UserProfile :user="user" />
+      <div class="space-y-6">
+        <!-- Информация о пользователе -->
+        <UserProfile :user="user" />
+
+        <!-- Кнопка добавления проекта -->
+        <div class="flex justify-end">
+          <UButton
+            color="primary"
+            icon="i-lucide-plus"
+            @click="showProjectForm = true"
+          >
+            Создать проект
+          </UButton>
+        </div>
+
+        <!-- Список проектов пользователя -->
+        <div
+          :key="projectListKey"
+          class="space-y-4"
+        >
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            Мои проекты
+          </h2>
+          <ProjectList :user-id="user.id" />
+        </div>
+      </div>
     </div>
+
+    <!-- Форма создания проекта -->
+    <ProjectForm
+      v-model:open="showProjectForm"
+      :on-success="handleProjectCreated"
+    />
   </div>
 </template>

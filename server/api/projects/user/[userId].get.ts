@@ -58,7 +58,7 @@ export default defineEventHandler(async (event) => {
     })) as FirestoreProject[]
 
     // Загружаем связанные данные пользователей (owners)
-    const projectsWithAuthors: ProjectWithAuthor[] = await Promise.all(
+    let projectsWithAuthors: ProjectWithAuthor[] = await Promise.all(
       projects.map(async (project) => {
         const ownerRef = createReference('users', project.owner_id)
         const owner = await loadReference<FirestoreUser>(ownerRef)
@@ -69,6 +69,17 @@ export default defineEventHandler(async (event) => {
         }
       })
     )
+
+    // Фильтрация по поисковому запросу на клиенте
+    const searchQuery = query.search as string | undefined
+    if (searchQuery && searchQuery.trim()) {
+      const searchLower = searchQuery.toLowerCase().trim()
+      projectsWithAuthors = projectsWithAuthors.filter((project) => {
+        const title = (project.title as string)?.toLowerCase() || ''
+        const description = (project.description as string)?.toLowerCase() || ''
+        return title.includes(searchLower) || description.includes(searchLower)
+      })
+    }
 
     // Для Firestore точный подсчет требует отдельного запроса
     // Возвращаем приблизительное значение на основе наличия следующей страницы

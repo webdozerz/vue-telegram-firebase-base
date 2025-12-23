@@ -4,12 +4,16 @@ import type { ProjectWithAuthor } from '../types/firestore.types'
 interface Props {
   userId?: string
   sort?: 'popular' | 'best' | 'newest'
+  search?: string
+  tags?: string[]
   limit?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
   userId: undefined,
   sort: 'newest',
+  search: undefined,
+  tags: undefined,
   limit: 20
 })
 
@@ -40,6 +44,14 @@ const loadProjects = async (page: number = 1, cursor: string | null = null) => {
       page: page.toString(),
       limit: props.limit.toString(),
       sort: props.sort
+    }
+
+    if (props.search && props.search.trim()) {
+      query.search = props.search.trim()
+    }
+
+    if (props.tags && props.tags.length > 0) {
+      query.tags = props.tags.join(',')
     }
 
     if (cursor) {
@@ -88,7 +100,7 @@ onMounted(() => {
   loadProjects(1)
 })
 
-watch(() => [props.userId, props.sort], () => {
+watch(() => [props.userId, props.sort, props.search, props.tags], () => {
   refresh()
 }, { deep: true })
 </script>

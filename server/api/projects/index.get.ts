@@ -20,6 +20,9 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  // Поиск по названию будет выполняться на клиенте после получения данных
+  // чтобы избежать конфликтов с orderBy и необходимости создания индексов
+
   // Сортировка
   if (query.sort === 'popular') {
     firestoreQuery = firestoreQuery.orderBy('score_count', 'desc')
@@ -50,7 +53,7 @@ export default defineEventHandler(async (event) => {
     })) as FirestoreProject[]
 
     // Загружаем связанные данные пользователей (owners)
-    const projectsWithAuthors: ProjectWithAuthor[] = await Promise.all(
+    let projectsWithAuthors: ProjectWithAuthor[] = await Promise.all(
       projects.map(async (project) => {
         const ownerRef = createReference('users', project.owner_id)
         const owner = await loadReference<FirestoreUser>(ownerRef)
@@ -61,6 +64,17 @@ export default defineEventHandler(async (event) => {
         }
       })
     )
+
+    // Фильтрация по поисковому запросу на клиенте
+    const searchQuery = query.search as string | undefined
+    if (searchQuery && searchQuery.trim()) {
+      const searchLower = searchQuery.toLowerCase().trim()
+      projectsWithAuthors = projectsWithAuthors.filter((project) => {
+        const title = project.title?.toLowerCase() || ''
+        const description = project.description?.toLowerCase() || ''
+        return title.includes(searchLower) || description.includes(searchLower)
+      })
+    }
 
     // Для Firestore точный подсчет требует отдельного запроса
     // Возвращаем приблизительное значение на основе наличия следующей страницы
