@@ -18,8 +18,6 @@ coverage
 .env.local
 .env.*.local
 
-public/config.js
-
 *.local
 package-lock.json
 *.lock
