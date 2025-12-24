@@ -16,27 +16,28 @@
   --color-primary-dark: color-mix(in srgb, var(--color-primary) 90%, black)
   --color-primary-light: color-mix(in srgb, var(--color-primary) 90%, white)
   --color-secondary: #2c3e50
-  --color-text: #7f8c8d
-  --color-border: #e1e1e1
-  --color-shadow: #0000003b
+  --color-text: var(--tg-theme-text-color, #ffffff)
+  --color-border: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 80%, var(--tg-theme-text-color, #ffffff))
+  --color-shadow: color-mix(in srgb, #000000 23%, transparent)
 
-  // BACKGROUND COLORS
-  --bg-primary: #ffffff
-  --bg-filled: #f8f9fa
-  --bg-disabled: #e9ecef
+  // BACKGROUND COLORS (используем Telegram ThemeParams с fallback для темной темы)
+  --bg-primary: var(--tg-theme-bg-color, #212121)
+  --bg-filled: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 95%, var(--tg-theme-text-color, #ffffff))
+  --bg-disabled: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 90%, var(--tg-theme-text-color, #ffffff))
+  --bg-navbar: var(--tg-theme-bg-color, #212121)
 
   // BORDER COLORS
-  --border-tertiary: #dee2e6
-  --border-accent: #adb5bd
+  --border-tertiary: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 70%, var(--tg-theme-text-color, #ffffff))
+  --border-accent: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 60%, var(--tg-theme-text-color, #ffffff))
   --border-error: #dc3545
 
-  // TEXT COLORS
-  --text-primary: #495057
-  --text-secondary: #6c757d
+  // TEXT COLORS (используем Telegram ThemeParams с fallback для темной темы)
+  --text-primary: var(--tg-theme-text-color, #ffffff)
+  --text-secondary: var(--tg-theme-hint-color, #999999)
   --text-red: #dc3545
 
   // ACTIVE/FOCUS COLORS
-  --blue-active: #3b82f6
+  --blue-active: var(--tg-theme-link-color, #3b82f6)
 
   // PADDING (числовые суффиксы)
   --padding-none: 0

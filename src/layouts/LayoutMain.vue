@@ -17,6 +17,8 @@ const { isMobile } = useTelegram()
   padding: var(--padding-4) var(--padding-8)
   min-height: 100vh
   padding-bottom: calc(70px + var(--padding-4) + env(safe-area-inset-bottom))
+  background-color: var(--bg-primary)
+  color: var(--text-primary)
 
   &_mobile
     padding-top: var(--padding-15)
