@@ -22,13 +22,20 @@ export default function useTelegram() {
 
   const initDataRaw = computed(() => miniApp.initData)
   const initDataUnsafe = computed(() => miniApp.initDataUnsafe)
+  const nativeTelegram = computed(() => {
+    if (typeof window === 'undefined') {
+      return null
+    }
+    return (window as any).Telegram?.WebApp
+  })
 
   console.log('INIT DATA RAW', initDataRaw.value)
   console.log('INIT DATA UNSAFE', initDataUnsafe.value)
-
+  console.log('NATIVE TELEGRAM', nativeTelegram.value)
   return {
     isMobile,
     initDataRaw,
     initDataUnsafe,
+    nativeTelegram,
   }
 }

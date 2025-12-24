@@ -5,11 +5,13 @@ import { useRoute } from 'vue-router'
 import { useMiniApp, useViewport } from 'vue-tg'
 
 import { useAuth } from '@/shared/composables/useAuth'
+import useTelegram from '@/shared/composables/useTelegram'
 
 const route = useRoute()
 const viewport = useViewport()
 const miniApp = useMiniApp()
 const { initTelegramUser } = useAuth()
+const { nativeTelegram } = useTelegram()
 const layoutCache = new Map<string, Component>()
 
 const LayoutComponent = computed<Component>(() => {
@@ -22,12 +24,25 @@ const LayoutComponent = computed<Component>(() => {
   return layoutCache.get(layoutName)!
 })
 
+function initNativeTelegram() {
+  if (nativeTelegram.value) {
+    try {
+      nativeTelegram.value.requestFullscreen()
+      nativeTelegram.value.disableVerticalSwipes()
+    }
+    catch (error) {
+      console.log('Error initializing native Telegram', error)
+    }
+  }
+}
+
 onMounted(() => {
   miniApp.ready()
 
   if (miniApp.isReady) {
     viewport.expand()
     initTelegramUser()
+    initNativeTelegram()
   }
 })
 </script>
