@@ -26,6 +26,7 @@ export default antfu({
     'antfu/top-level-function': 'off',
     'prefer-arrow-callback': 'off',
     'perfectionist/sort-imports': 'off',
+    'no-console': 'off',
     'simple-import-sort/imports': [
       'warn',
       {

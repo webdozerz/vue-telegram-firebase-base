@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { VueTelegramPlugin } from 'vue-tg'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 
@@ -44,7 +45,7 @@ app.use(veeValidate)
 app.use(pinia)
 app.use(router)
 app.use(VueQueryPlugin, { queryClient, enableDevtoolsV6Plugin: true })
-
+app.use(VueTelegramPlugin)
 app.mount('#app')
 
 // Инициализируем Toast helper после монтирования приложения

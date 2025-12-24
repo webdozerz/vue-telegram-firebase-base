@@ -102,6 +102,7 @@
     "useRouter": "readonly",
     "useSlots": "readonly",
     "useStore": "readonly",
+    "useTelegram": "readonly",
     "useTemplateRef": "readonly",
     "uuidGenerator": "readonly",
     "watch": "readonly",

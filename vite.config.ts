@@ -3,7 +3,6 @@ import { fileURLToPath, URL } from 'node:url'
 import AutoImport from 'unplugin-auto-import/vite'
 import { PrimeVueResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/vite'
-import vueDevTools from 'vite-plugin-vue-devtools'
 
 import { dynamicResolvers } from './auto-imports-resolvers'
 
@@ -11,7 +10,6 @@ import { dynamicResolvers } from './auto-imports-resolvers'
 export default {
   plugins: [
     vue(),
-    vueDevTools(),
     Components({
       resolvers: [
         PrimeVueResolver(),

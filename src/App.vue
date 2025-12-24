@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useMiniApp, useViewport } from 'vue-tg'
 
 const route = useRoute()
-
+const viewport = useViewport()
+const miniApp = useMiniApp()
 const layoutCache = new Map<string, Component>()
 
 const LayoutComponent = computed<Component>(() => {
@@ -15,6 +17,14 @@ const LayoutComponent = computed<Component>(() => {
   }
 
   return layoutCache.get(layoutName)!
+})
+
+onMounted(() => {
+  miniApp.ready()
+
+  if (miniApp.isReady) {
+    viewport.expand()
+  }
 })
 </script>
 

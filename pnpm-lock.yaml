@@ -50,6 +50,9 @@ importers:
       vue-router:
         specifier: ^4.5.1
         version: 4.6.4(vue@3.5.26(typescript@5.8.3))
+      vue-tg:
+        specifier: ^0.9.0
+        version: 0.9.0(vue@3.5.26(typescript@5.8.3))
       xior:
         specifier: ^0.7.8
         version: 0.7.8
@@ -4326,6 +4329,11 @@ packages:
     resolution: {integrity: sha512-Hz9q5sa33Yhduglwz6g9skT8OBPii+4bFn88w6J+J4MfEo4KRRpmiNG/hHHkdbRFlLBOqxN8y8gf2Fb0MTUgVg==}
     peerDependencies:
       vue: ^3.5.0
+
+  vue-tg@0.9.0:
+    resolution: {integrity: sha512-CqIpKFj8/KPBSecsdyuaLm3pA09YCpjHhe/rM7tDEAa8dpLYo1zTULDMczlh2JgVcX06xzJEbSe/OAcoW1Tl7Q==}
+    peerDependencies:
+      vue: ^3
 
   vue-tsc@3.2.1:
     resolution: {integrity: sha512-I23Rk8dkQfmcSbxDO0dmg9ioMLjKA1pjlU3Lz6Jfk2pMGu3Uryu9810XkcZH24IzPbhzPCnkKo2rEMRX0skSrw==}
@@ -8808,6 +8816,10 @@ snapshots:
   vue-router@4.6.4(vue@3.5.26(typescript@5.8.3)):
     dependencies:
       '@vue/devtools-api': 6.6.4
+      vue: 3.5.26(typescript@5.8.3)
+
+  vue-tg@0.9.0(vue@3.5.26(typescript@5.8.3)):
+    dependencies:
       vue: 3.5.26(typescript@5.8.3)
 
   vue-tsc@3.2.1(typescript@5.8.3):
