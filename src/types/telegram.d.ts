@@ -140,7 +140,7 @@ export declare namespace TelegramWebApps {
     /**
      * True, if this user is a bot. Returns in the receiver field only.
      */
-    is_bot: boolean
+    is_bot?: boolean
     /**
      * First name of the user or bot.
      */
