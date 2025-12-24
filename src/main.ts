@@ -1,8 +1,10 @@
 import { createApp } from 'vue'
 import { VueTelegramPlugin } from 'vue-tg'
+import { VueFire, VueFireAuth } from 'vuefire'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 
+import { firebaseApp } from '@/config/firebase'
 import directives from '@/directives'
 import layouts from '@/layouts'
 import i18n from '@/plugins/i18n'
@@ -37,6 +39,23 @@ const queryClient = new QueryClient({
 })
 
 const app = createApp(App)
+
+// Инициализируем VueFire с Firebase app
+if (firebaseApp) {
+  app.use(VueFire, {
+    firebaseApp,
+    modules: [
+      VueFireAuth(),
+    ],
+  })
+  // Проверка подключения Firebase и VueFire
+  console.log('✅ Firebase initialized:', firebaseApp.name)
+  console.log('✅ VueFire plugin registered')
+}
+else {
+  console.warn('⚠️ Firebase app not initialized (Node.js context)')
+}
+
 app.use(PrimeVueComponents)
 app.use(layouts)
 app.use(directives)
