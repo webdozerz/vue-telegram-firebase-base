@@ -11,9 +11,13 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    BottomNavbar: typeof import('./src/shared/components/BottomNavbar.vue')['default']
     LayoutMain: typeof import('./src/layouts/LayoutMain.vue')['default']
     QHome: typeof import('./src/pages/home/QHome.vue')['default']
+    QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
+    QUsers: typeof import('./src/pages/users/QUsers.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    UBottomNavbar: typeof import('./src/shared/ui/bottom-navbar/UBottomNavbar.vue')['default']
   }
 }

@@ -1,0 +1,351 @@
+---
+description: Vue 3 Composition API, component structure, script setup
+globs: ["**/*.vue"]
+---
+
+## Rule
+Use Composition API with script setup
+
+## Description
+The project uses Vue 3 Composition API exclusively for all components. All components must use `<script setup lang="ts">` syntax instead of Options API or regular setup function. This ensures consistency, better TypeScript support, and cleaner code.
+
+## Instructions
+- Always use `<script setup lang="ts">` for all Vue components
+- Never use Options API syntax (`export default { ... }`)
+- Never use regular Composition API setup function (`setup()`)
+- Always type props using `defineProps<{ ... }>()`
+- Always type emits using `defineEmits<{ ... }>()`
+- Always create a separate `.sass` file for component styles
+- Always use `scoped` attribute for component styles
+- Always import styles using `@use './ComponentName'` pattern
+- Never use inline styles in template
+- Always use auto-imported Vue composables (ref, computed, watch, etc.) without explicit imports
+- Always use auto-imported components from `src/shared/ui/`, `src/pages/`, `src/layouts/`
+- Never explicitly import Vue composables unless absolutely necessary
+- Always follow component naming conventions: `Q` prefix for pages, `U` prefix for UI components, `Layout` prefix for layouts
+
+## Examples
+
+### Good
+```vue
+<template>
+  <div class="my-component">
+    <h2>{{ title }}</h2>
+    <p>{{ description }}</p>
+  </div>
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  title: string
+  description?: string
+}>()
+
+const emit = defineEmits<{
+  click: [value: string]
+}>()
+</script>
+
+<style lang="sass" scoped>
+@use './MyComponent'
+
+.my-component
+  padding: var(--spacing-md)
+</style>
+```
+
+### Bad
+```vue
+<template>
+  <div class="my-component">
+    <h2>{{ title }}</h2>
+  </div>
+</template>
+
+<script lang="ts">
+import { defineComponent } from 'vue'
+
+export default defineComponent({
+  props: {
+    title: String,
+    description: String
+  },
+  emits: ['click'],
+  setup(props, { emit }) {
+    // ...
+  }
+})
+</script>
+
+<style scoped>
+.my-component {
+  padding: 1rem;
+}
+</style>
+```
+
+## Rule
+Component structure and file organization
+
+## Description
+Each component must have a clear structure: separate component `.vue` file, separate styles `.sass` file, and if needed a `types.ts` file. This ensures modularity and code reusability.
+
+## Instructions
+- Always create separate `.sass` file for each component styles
+- Always name style file matching component name: `ComponentName.sass` for `ComponentName.vue`
+- Always use `@use './ComponentName'` to import styles in component
+- Always place component files in appropriate directories:
+  - Page components: `src/pages/{module}/Q{Name}.vue`
+  - UI components: `src/shared/ui/{module}/U{Name}.vue`
+  - Layout components: `src/layouts/Layout{Name}.vue`
+- Always create `types.ts` file for complex components with shared types
+- Never mix component logic and styles in single file
+- Always use PascalCase for component file names
+- Always use kebab-case for component class names in templates
+
+## Examples
+
+### Good
+```
+src/pages/home/
+├── QHome.vue
+├── QHome.sass
+└── types.ts (if needed)
+```
+
+```vue
+<!-- QHome.vue -->
+<template>
+  <div class="home-page">
+    <!-- content -->
+  </div>
+</template>
+
+<script setup lang="ts">
+// component logic
+</script>
+
+<style lang="sass" scoped>
+@use './QHome'
+</style>
+```
+
+### Bad
+```
+src/pages/home/
+└── QHome.vue (with inline styles)
+```
+
+```vue
+<!-- QHome.vue -->
+<template>
+  <div class="home-page">
+    <!-- content -->
+  </div>
+</template>
+
+<script setup lang="ts">
+// component logic
+</script>
+
+<style scoped>
+.home-page {
+  padding: 1rem;
+  color: #333;
+}
+</style>
+```
+
+## Rule
+Props and emits typing
+
+## Description
+All props and emits must be strictly typed using TypeScript. This ensures type safety and better IDE support.
+
+## Instructions
+- Always type props using `defineProps<{ ... }>()` with TypeScript interface
+- Always type emits using `defineEmits<{ ... }>()` with event signatures
+- Always use optional props (`?:`) for non-required properties
+- Prefer destructuring props directly from `defineProps()` with default values (Vue 3.5+)
+- Use `toRef()` for individual props that need to be passed as refs to composables (e.g., `useField`)
+- Use `toRefs()` only when multiple props need to be passed as refs to external functions
+- Never use runtime prop validation (`String`, `Number`, etc.) - use TypeScript types instead
+- Always define event payload types in emits signature
+- Always use descriptive names for props and events
+
+## Examples
+
+### Good - Destructuring with defaults (Vue 3.5+)
+```vue
+<script setup lang="ts">
+interface Props {
+  title: string
+  description?: string
+  count?: number
+}
+
+const {
+  title,
+  description = '',
+  count = 0,
+} = defineProps<Props>()
+
+const emit = defineEmits<{
+  click: [value: string]
+  update: [id: number, data: Record<string, unknown>]
+}>()
+</script>
+```
+
+### Good - Using toRef for composables
+```vue
+<script setup lang="ts">
+import { toRef } from 'vue'
+import { useField } from 'vee-validate'
+
+interface Props {
+  name: string
+  modelValue: string
+  label?: string
+}
+
+const props = defineProps<Props>()
+
+const {
+  name,
+  modelValue,
+  label = '',
+} = props
+
+// For values passed to composables that expect refs
+const nameRef = toRef(props, 'name')
+const modelValueRef = toRef(props, 'modelValue')
+const labelRef = toRef(props, 'label')
+
+const { value, errors } = useField(nameRef.value, undefined, {
+  initialValue: modelValueRef,
+  label: labelRef,
+})
+</script>
+```
+
+### Good - Using withDefaults (legacy approach, still valid)
+```vue
+<script setup lang="ts">
+interface Props {
+  title: string
+  description?: string
+  count?: number
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  count: 0
+})
+
+const emit = defineEmits<{
+  click: [value: string]
+  update: [id: number, data: Record<string, unknown>]
+}>()
+</script>
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+defineProps({
+  title: String,
+  description: String,
+  count: {
+    type: Number,
+    default: 0
+  }
+})
+
+const emit = defineEmits(['click', 'update'])
+</script>
+```
+
+## Rule
+Component naming conventions
+
+## Description
+Components must follow strict naming conventions to ensure consistency and easy identification of component type.
+
+## Instructions
+- Always use prefix `Q` for page components: `QHome.vue`, `QAuth.vue`
+- Always use prefix `U` for UI components: `UInput.vue`, `UButton.vue`
+- Always use prefix `Layout` for layout components: `LayoutMain.vue`, `LayoutGuest.vue`
+- Always use PascalCase for component file names
+- Always use PascalCase for component names in templates
+- Never use kebab-case for component file names
+- Always name child components with parent prefix: `QDashboardChild.vue` for child of `QDashboard.vue`
+
+## Examples
+
+### Good
+```vue
+<!-- QHome.vue - page component -->
+<template>
+  <div>
+    <UInput v-model="value" />
+    <UButton @click="handleClick" />
+  </div>
+</template>
+```
+
+```vue
+<!-- UInput.vue - UI component -->
+<template>
+  <input :value="modelValue" @input="handleInput" />
+</template>
+```
+
+### Bad
+```vue
+<!-- home.vue - wrong naming -->
+<template>
+  <div>
+    <input-component v-model="value" />
+  </div>
+</template>
+```
+
+## Rule
+Using PrimeVue components
+
+## Description
+The project uses PrimeVue as UI library. PrimeVue components are automatically imported and available without explicit imports.
+
+## Instructions
+- Always use PrimeVue components directly in templates without imports
+- Always use PascalCase for PrimeVue component names: `Button`, `InputText`, `DataTable`
+- Never import PrimeVue components explicitly
+- Always check PrimeVue documentation for component props and events
+- Always use PrimeVue components for standard UI elements (buttons, inputs, tables, etc.)
+- Prefer PrimeVue components over custom implementations when available
+
+## Examples
+
+### Good
+```vue
+<template>
+  <Button label="Click me" @click="handleClick" />
+  <InputText v-model="value" />
+  <DataTable :value="data" />
+</template>
+
+<script setup lang="ts">
+// No imports needed for PrimeVue components
+</script>
+```
+
+### Bad
+```vue
+<template>
+  <Button label="Click me" />
+</template>
+
+<script setup lang="ts">
+import Button from 'primevue/button' // Unnecessary import
+</script>
+```

@@ -1,0 +1,478 @@
+---
+description: Sass, CSS variables, BEM methodology, rem vs px, mixins usage
+globs: ["**/*.sass", "**/*.scss", "**/*.css", "**/*.vue"]
+---
+
+## Rule
+Use CSS variables instead of hardcoded values
+
+## Description
+The project uses CSS variables for all color values, spacing, font sizes, and other style properties. This ensures centralized style management, easy theme support, and design consistency.
+
+## Instructions
+- Always use CSS variables from `src/styles/_variables.sass` for all values
+- Always use `var(--variable-name)` syntax for CSS variables
+- Never use hardcoded color values - use `var(--color-primary)`, `var(--bg-primary)`, `var(--text-primary)`, etc. instead
+- Never use hardcoded spacing values - use `var(--spacing-md)`, `var(--spacing-16)`, etc. instead
+- Never use hardcoded font sizes - use `var(--font-size-lg)`, `var(--font-size-paragraph-l)`, etc. instead
+- Never use hardcoded opacity values - use `var(--opacity-disabled)`, `var(--opacity-full)` instead
+- Never use hardcoded font-weight values - use `var(--font-weight-semibold)`, `var(--font-weight-medium)`, etc. instead
+- Never use hardcoded line-height values - use `var(--line-height-tight)`, `var(--line-height-normal)`, etc. instead
+- Never use `white` or `black` directly - use `var(--bg-primary)` for white, use color-mix for black
+- Never use `rgba()` directly - use `color-mix(in srgb, var(--color) X%, transparent)` instead
+- For computed values without exact variables, use `calc()` with nearest variables (e.g., `calc(var(--spacing-48) * 6.25)`)
+- Always check `_variables.sass` for available variables before creating new ones
+- Always use semantic variable names that indicate purpose
+- Never create new CSS variables without adding them to `_variables.sass` first
+
+## Examples
+
+### Good
+```sass
+.my-component
+  color: var(--color-primary)
+  padding: var(--spacing-md)
+  font-size: var(--font-size-paragraph-l)
+  border-radius: var(--border-radius-base)
+  background: var(--bg-primary)
+  opacity: var(--opacity-full)
+  font-weight: var(--font-weight-semibold)
+  line-height: var(--line-height-normal)
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--blue-active) 20%, transparent)
+```
+
+### Bad
+```sass
+.my-component
+  color: #42b983 // ❌ hardcoded color - use var(--color-primary)
+  padding: 1rem // ❌ hardcoded spacing - use var(--spacing-md)
+  font-size: 18px // ❌ hardcoded font size - use var(--font-size-paragraph-l)
+  border-radius: 5px // ❌ hardcoded radius - use var(--border-radius-base)
+  background: white // ❌ hardcoded color - use var(--bg-primary)
+  opacity: 0.6 // ❌ hardcoded opacity - use var(--opacity-disabled)
+  font-weight: 600 // ❌ hardcoded weight - use var(--font-weight-semibold)
+  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2) // ❌ use color-mix instead
+```
+
+## Rule
+Use CSS variables for opacity, font-weight, and line-height
+
+## Description
+The project provides CSS variables for opacity, font-weight, and line-height values. Always use these variables instead of hardcoded values.
+
+## Instructions
+- Always use `var(--opacity-disabled)` for disabled states (0.6)
+- Always use `var(--opacity-full)` for full opacity (1)
+- Always use `var(--font-weight-normal)` (400), `var(--font-weight-medium)` (500), `var(--font-weight-semibold)` (600), `var(--font-weight-bold)` (700)
+- Always use `var(--line-height-tight)` (1.25), `var(--line-height-normal)` (1.5), `var(--line-height-relaxed)` (1.75)
+- Never use hardcoded opacity values like `0.6`, `1`
+- Never use hardcoded font-weight values like `400`, `500`, `600`, `700`
+- Never use hardcoded line-height values like `1.3`, `1.5`
+
+## Examples
+
+### Good
+```sass
+.my-component
+  opacity: var(--opacity-disabled)
+  font-weight: var(--font-weight-semibold)
+  line-height: var(--line-height-tight)
+  
+  &_active
+    opacity: var(--opacity-full)
+```
+
+### Bad
+```sass
+.my-component
+  opacity: 0.6 // ❌ use var(--opacity-disabled)
+  font-weight: 600 // ❌ use var(--font-weight-semibold)
+  line-height: 1.3 // ❌ use var(--line-height-tight)
+```
+
+## Rule
+Use color-mix for RGBA values instead of rgba()
+
+## Description
+For colors with transparency (shadows, overlays), use `color-mix()` with CSS variables instead of hardcoded `rgba()` values.
+
+## Instructions
+- Always use `color-mix(in srgb, var(--color) X%, transparent)` for colors with opacity
+- Never use `rgba()` with hardcoded color values
+- Use appropriate opacity percentage (e.g., 20% for focus shadows, 50% for overlays)
+- Always use CSS variable colors in color-mix
+
+## Examples
+
+### Good
+```sass
+.my-component
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--blue-active) 20%, transparent)
+  
+  &_error
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--border-error) 20%, transparent)
+```
+
+### Bad
+```sass
+.my-component
+  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2) // ❌ use color-mix with variables
+```
+
+## Rule
+Use calc() for computed values without exact variables
+
+## Description
+When you need a value that doesn't have an exact variable, use `calc()` with the nearest available variables.
+
+## Instructions
+- Always use `calc()` with existing CSS variables for computed values
+- Use nearest variable values (e.g., `calc(var(--spacing-48) * 6.25)` for approximately 300px)
+- Prefer using variables over exact calculations when possible
+- Remember that layout is approximate, so exact values are not critical
+
+## Examples
+
+### Good
+```sass
+.my-component
+  width: calc(var(--spacing-48) * 6.25)  // approximately 300px
+  max-width: calc(var(--spacing-64) * 7.5)  // approximately 30rem
+```
+
+### Bad
+```sass
+.my-component
+  width: 300px // ❌ use calc() with variables
+  max-width: 30rem // ❌ use calc() with variables
+```
+
+## Rule
+Use rem for spacing and typography, px for borders and fixed elements
+
+## Description
+The project uses two units of measurement: `rem` for scalable elements and `px` for fixed elements. This ensures proper interface scaling and accessibility.
+
+## Instructions
+- Always use `rem` (via CSS variables) for spacing: padding, margin, gap
+- Always use `rem` (via CSS variables) for typography: font-size, line-height
+- Always use `rem` (via CSS variables) for component sizes: height, width of interactive elements
+- Always use `rem` (via CSS variables) for containers and layout dimensions
+- Always use `px` (via CSS variables) for breakpoints in media queries
+- Always use `px` (via CSS variables) for borders: border-width
+- Always use `px` (via CSS variables) for border-radius
+- Always use `px` (via CSS variables) for icon sizes
+- Always use `px` for thin lines and dividers: 1px borders, shadows
+- Never mix units without reason - prefer CSS variables that handle units
+
+## Examples
+
+### Good
+```sass
+.card
+  // rem for spacing and typography
+  padding: var(--spacing-md) // rem
+  margin-bottom: var(--spacing-lg) // rem
+  font-size: var(--font-size-base) // rem
+  
+  // px for borders and fixed elements
+  border: var(--border-width-thin) solid var(--color-border) // px
+  border-radius: var(--border-radius-base) // px
+  
+  &__icon
+    width: var(--icon-size-md) // px
+    height: var(--icon-size-md) // px
+```
+
+### Bad
+```sass
+.card
+  padding: 10px // ❌ wrong - should use var(--spacing-md)
+  font-size: 16px // ❌ wrong - should use var(--font-size-base)
+  border: 1px solid #e1e1e1 // ❌ wrong - should use var(--border-tertiary)
+  border-radius: 5px // ❌ wrong - should use var(--border-radius-base)
+  color: white // ❌ wrong - should use var(--bg-primary)
+  opacity: 0.6 // ❌ wrong - should use var(--opacity-disabled)
+```
+
+## Rule
+Use BEM methodology for CSS class names
+
+## Description
+The project uses BEM (Block Element Modifier) methodology for CSS class naming with kebab-case. This ensures style modularity, prevents conflicts, and improves readability.
+
+## Instructions
+- Always use BEM methodology for CSS class names
+- Always use kebab-case for all CSS class names
+- Always use block__element pattern for elements: `.card__title`, `.card__content`
+- Always use block_modifier pattern for modifiers: `.card_large`, `.button_primary`
+- Always use block.is-state pattern for states: `.card.is-loading`, `.modal.is-open`
+- Never use camelCase or PascalCase for CSS classes
+- Never nest more than one level deep in BEM (avoid block__element__subelement)
+- Always use block name matching component name when possible
+
+## Examples
+
+### Good
+```sass
+.card
+  padding: var(--spacing-md)
+  
+  &__header
+    margin-bottom: var(--spacing-sm)
+  
+  &__title
+    font-size: var(--font-size-xl)
+    color: var(--color-primary)
+  
+  &__content
+    margin-top: var(--spacing-md)
+  
+  &_large
+    padding: var(--spacing-lg)
+  
+  &__title_highlighted
+    font-weight: var(--font-weight-bold)
+  
+  &.is-loading
+    opacity: 0.5
+  
+  &__button
+    padding: var(--button-padding-y-md) var(--button-padding-x-md)
+```
+
+### Bad
+```sass
+.card
+  .title // wrong - not BEM
+  .cardTitle // wrong - camelCase
+  .CardTitle // wrong - PascalCase
+  .card-title-large // wrong - should be modifier
+  &__title__subtitle // wrong - too deep nesting
+```
+
+## Rule
+Component styles file structure
+
+## Description
+Each component must have a separate `.sass` styles file with the same name as the component. Styles must be imported into the component via `@use`.
+
+## Instructions
+- Always create separate `.sass` file for each component styles
+- Always name style file matching component name: `ComponentName.sass` for `ComponentName.vue`
+- Always use `@use './ComponentName'` to import styles in component
+- Always use `scoped` attribute for component styles
+- Always place style file in same directory as component
+- Never use inline styles in template
+- Never mix component styles in single file
+- Always use relative import path for component styles
+
+## Examples
+
+### Good
+```
+src/pages/home/
+├── QHome.vue
+└── QHome.sass
+```
+
+```vue
+<!-- QHome.vue -->
+<template>
+  <div class="home-page">
+    <!-- content -->
+  </div>
+</template>
+
+<style lang="sass" scoped>
+@use './QHome'
+</style>
+```
+
+```sass
+// QHome.sass
+.home-page
+  padding: var(--spacing-md)
+```
+
+### Bad
+```vue
+<!-- QHome.vue -->
+<template>
+  <div class="home-page" style="padding: 1rem;">
+    <!-- content -->
+  </div>
+</template>
+
+<style scoped>
+.home-page {
+  padding: 1rem;
+}
+</style>
+```
+
+## Rule
+Use Sass mixins for reusable styles
+
+## Description
+The project provides Sass mixins in `src/styles/_mixins.sass` for reusing common style patterns. Use mixins instead of duplicating code.
+
+## Instructions
+- Always use `@include` to use mixins from `_mixins.sass`
+- Always use `flex-center` mixin for centering content
+- Always use `flex-between` mixin for space-between layout
+- Always use `responsive` mixin for media queries
+- Always use `box-shadow` mixin for default shadows
+- Never duplicate mixin functionality manually
+- Always check `_mixins.sass` for available mixins before creating custom styles
+- Always import mixins using `@use` when needed
+
+## Examples
+
+### Good
+```sass
+.my-component
+  @include flex-center
+  
+  &__header
+    @include flex-between
+  
+  &__card
+    @include box-shadow
+    
+    @include responsive(var(--md))
+      padding: var(--spacing-sm)
+```
+
+### Bad
+```sass
+.my-component
+  display: flex
+  justify-content: center
+  align-items: center // should use @include flex-center
+  
+  &__header
+    display: flex
+    justify-content: space-between // should use @include flex-between
+```
+
+## Rule
+Global styles structure
+
+## Description
+Global styles are organized in `src/styles/` with separation into variables, mixins, and base styles. Variables and mixins are available globally through Vite configuration.
+
+## Instructions
+- Always place global styles in `src/styles/` directory
+- Always use variables from `_variables.sass` - they are auto-imported
+- Always use mixins from `_mixins.sass` when available
+- Always place base styles in `src/styles/base/` directory
+- Never modify base styles without understanding impact
+- Always use CSS variables instead of modifying base styles directly
+- Always check existing variables before creating component-specific values
+
+## Examples
+
+### Good
+```sass
+// Component styles automatically have access to variables
+.my-component
+  color: var(--color-primary) // no import needed
+  padding: var(--spacing-md) // no import needed
+```
+
+### Bad
+```sass
+// Trying to import variables manually
+@import '@/styles/_variables' // unnecessary - auto-imported
+```
+
+## Rule
+Responsive design with breakpoints
+
+## Description
+The project uses CSS variables for breakpoints and `responsive` mixin for media queries. Always use breakpoint variables instead of hardcoding.
+
+## Instructions
+- Always use CSS variables for breakpoints: `var(--md)`, `var(--lg)`, etc.
+- Always use `responsive` mixin for media queries when possible
+- Always use mobile-first approach: base styles for mobile, then add larger breakpoints
+- Never use hardcoded breakpoint values
+- Always test responsive design at all breakpoints
+- Always use appropriate breakpoint variables: `--xs`, `--sm`, `--md`, `--lg`, `--xl`, `--xxl`
+
+## Examples
+
+### Good
+```sass
+.my-component
+  padding: var(--spacing-md)
+  
+  @include responsive(var(--md))
+    padding: var(--spacing-sm)
+  
+  @include responsive(var(--lg))
+    padding: var(--spacing-lg)
+```
+
+```sass
+.my-component
+  padding: var(--spacing-md)
+  
+  @media (max-width: var(--md))
+    padding: var(--spacing-sm)
+  
+  @media (min-width: var(--lg))
+    padding: var(--spacing-lg)
+```
+
+### Bad
+```sass
+.my-component
+  padding: 1rem
+  
+  @media (max-width: 768px) // hardcoded breakpoint
+    padding: 0.5rem
+```
+
+## Rule
+Avoid inline styles and style attributes
+
+## Description
+All styles must be in a separate `.sass` file for the component. Inline styles and `style` attribute should only be used for dynamic values that cannot be expressed through CSS variables.
+
+## Instructions
+- Always place styles in component `.sass` file
+- Never use inline `style` attribute for static styles
+- Only use inline `style` for truly dynamic values (e.g., calculated widths, colors from API)
+- Always prefer CSS variables and classes over inline styles
+- Always use BEM classes instead of inline styles when possible
+- Never use inline styles for layout, spacing, or typography
+
+## Examples
+
+### Good
+```vue
+<template>
+  <div class="card" :style="{ backgroundColor: dynamicColor }">
+    <!-- dynamic color from data -->
+  </div>
+</template>
+
+<style lang="sass" scoped>
+@use './Card'
+
+.card
+  padding: var(--spacing-md)
+  border-radius: var(--border-radius-base)
+</style>
+```
+
+### Bad
+```vue
+<template>
+  <div style="padding: 1rem; border-radius: 5px;">
+    <!-- static styles in template -->
+  </div>
+</template>
+```

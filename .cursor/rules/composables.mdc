@@ -1,0 +1,236 @@
+---
+description: Creating and using composables, use prefix, location in shared/composables/
+globs: ["**/composables/**/*.ts", "**/composables/**/*.js", "**/*.vue"]
+---
+
+## Rule
+Composable naming and location
+
+## Description
+Composables must use the `use` prefix and camelCase, and be placed in `src/shared/composables/`. This ensures consistency and easy identification.
+
+## Instructions
+- Always use prefix `use` + camelCase for composable names: `useAuth()`, `useToast()`, `useI18n()`
+- Always place composables in `src/shared/composables/` directory
+- Always name composable files matching composable name: `useAuth.ts` for `useAuth()` function
+- Always export composable as named export with same name as file
+- Never create composables without `use` prefix
+- Never place composables outside `src/shared/composables/` unless module-specific
+
+## Examples
+
+### Good
+```
+src/shared/composables/
+├── useAuth.ts
+├── useToast.ts
+├── useI18n.ts
+└── useBreakpoints.ts
+```
+
+```typescript
+// useAuth.ts
+export function useAuth() {
+  // composable logic
+  return { ... }
+}
+```
+
+### Bad
+```
+src/shared/composables/
+├── auth.ts // wrong - missing use prefix
+└── toastHelper.ts // wrong - wrong naming
+```
+
+## Rule
+Composable structure and return values
+
+## Description
+Composables must return an object with reactive values and functions. Use Composition API to create reactive logic.
+
+## Instructions
+- Always return object from composable with reactive values and functions
+- Always use `ref`, `computed`, `watch` for reactive state
+- Always type return values of composable
+- Always use descriptive names for returned properties
+- Always group related functionality together
+- Never return primitives directly - wrap in object
+- Always document complex composables
+
+## Examples
+
+### Good
+```typescript
+export function useCounter(initialValue = 0) {
+  const count = ref(initialValue)
+  const doubleCount = computed(() => count.value * 2)
+  
+  function increment() {
+    count.value++
+  }
+  
+  function reset() {
+    count.value = initialValue
+  }
+  
+  return {
+    count,
+    doubleCount,
+    increment,
+    reset
+  }
+}
+```
+
+### Bad
+```typescript
+export function useCounter() {
+  let count = 0 // not reactive
+  
+  function increment() {
+    count++ // won't trigger reactivity
+  }
+  
+  return count // wrong - should return object
+}
+```
+
+## Rule
+Composables with API calls
+
+## Description
+Composables using API must use TanStack Query for server state management.
+
+## Instructions
+- Always use `useQuery` or `useMutation` in composables for API calls
+- Always return query/mutation result from composable
+- Always provide proper queryKey and queryFn
+- Always configure caching strategy appropriately
+- Never call API directly without TanStack Query
+- Always handle loading and error states
+
+## Examples
+
+### Good
+```typescript
+export function useUsers() {
+  const { data: users, isLoading, error, refetch } = useQuery({
+    queryKey: ['users'],
+    queryFn: () => UsersAPI.getUsers(),
+    staleTime: 2 * 60 * 1000
+  })
+  
+  return {
+    users,
+    isLoading,
+    error,
+    refetch
+  }
+}
+```
+
+### Bad
+```typescript
+export function useUsers() {
+  const users = ref([])
+  
+  onMounted(async () => {
+    users.value = await UsersAPI.getUsers() // wrong - should use useQuery
+  })
+  
+  return { users }
+}
+```
+
+## Rule
+Composables with stores
+
+## Description
+Composables can use stores to access global state. Always use stores through composables to encapsulate logic.
+
+## Instructions
+- Always use stores in composables when accessing global state
+- Always return computed values from stores in composables
+- Always encapsulate store actions in composable functions
+- Never access stores directly in components when composable exists
+- Always provide convenient API through composable
+
+## Examples
+
+### Good
+```typescript
+export function useAuth() {
+  const authStore = useAuthStore()
+  const router = useRouter()
+  
+  const isAuthenticated = computed(() => authStore.isAuth)
+  const user = computed(() => authStore.user)
+  
+  const login = async (credentials: ILoginCredentials) => {
+    await authStore.login(credentials)
+    router.push('/dashboard')
+  }
+  
+  const logout = () => {
+    authStore.logout()
+    router.push('/auth')
+  }
+  
+  return {
+    isAuthenticated,
+    user,
+    login,
+    logout
+  }
+}
+```
+
+### Bad
+```typescript
+// Direct store usage in component
+<script setup lang="ts">
+const authStore = useAuthStore()
+const isAuth = authStore.isAuth // should use composable
+</script>
+```
+
+## Rule
+Auto-imported composables
+
+## Description
+Vue composables (`ref`, `computed`, `watch`, etc.) and Vue Router composables (`useRouter`, `useRoute`) are automatically imported. Do not import them explicitly.
+
+## Instructions
+- Never import Vue composables explicitly: `ref`, `computed`, `watch`, `onMounted`, etc.
+- Never import Vue Router composables explicitly: `useRouter`, `useRoute`
+- Never import Pinia composables explicitly: `defineStore`, `storeToRefs`
+- Always use auto-imported composables directly
+- Always check auto-imports configuration if composable is not available
+
+## Examples
+
+### Good
+```typescript
+// No imports needed
+export function useCounter() {
+  const count = ref(0) // auto-imported
+  const doubled = computed(() => count.value * 2) // auto-imported
+  
+  onMounted(() => { // auto-imported
+    // logic
+  })
+  
+  return { count, doubled }
+}
+```
+
+### Bad
+```typescript
+import { ref, computed, onMounted } from 'vue' // unnecessary imports
+
+export function useCounter() {
+  const count = ref(0)
+  // ...
+}
+```

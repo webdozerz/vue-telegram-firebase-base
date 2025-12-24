@@ -1,0 +1,319 @@
+---
+description: Vee-validate, validation schemas, useValidationForm, useValidationSchema, message localization
+globs: ["**/validations/**/*.ts", "**/validations/**/*.js", "**/*.vue"]
+---
+
+## Rule
+Use Vee-Validate for form validation
+
+## Description
+The project uses Vee-Validate 4 with Yup for form validation. All forms must use Vee-Validate for validation with localized messages.
+
+## Instructions
+- Always use Vee-Validate for form validation
+- Always use `useValidationForm` or `useValidationSchema` composables
+- Always create validation schemas in `src/validations/schemas/` directory
+- Always use `createCommonSchemas` for common validation rules
+- Always use `getMessage` function for localized validation messages
+- Always type form values using TypeScript interfaces
+- Never validate forms manually without Vee-Validate
+- Always use `UInput` component with schema prop for validation
+- Always use regular HTML `<form>` element with `@submit.prevent`, never use `Form` component from vee-validate
+- Always use `form.meta.value.valid` to check form validity
+
+## Examples
+
+### Good
+```typescript
+// src/validations/schemas/auth.ts
+export function createSignInSchema(getMessage: ValidationMessageGetter) {
+  const commonSchemas = createCommonSchemas(getMessage)
+  
+  return yup.object({
+    email: commonSchemas.email,
+    password: commonSchemas.password
+  })
+}
+```
+
+```vue
+<script setup lang="ts">
+import { useValidationForm } from '@/shared/composables'
+import { createSignInSchema } from '@/validations/schemas/auth'
+
+const { form } = useValidationForm(createSignInSchema, {
+  initialValues: {
+    email: '',
+    password: ''
+  }
+})
+
+const onSubmit = form.handleSubmit((values) => {
+  console.log('Form values:', values)
+})
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit">
+    <UInput
+      v-model="form.values.email"
+      name="email"
+      label="Email"
+    />
+    <button 
+      type="submit"
+      :disabled="!form.meta.value.valid"
+    >
+      Submit
+    </button>
+  </form>
+</template>
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+const email = ref('')
+const errors = ref({})
+
+function validate() {
+  if (!email.value) {
+    errors.value.email = 'Required' // wrong - should use Vee-Validate
+  }
+}
+</script>
+```
+
+## Rule
+Validation schema structure
+
+## Description
+Validation schemas must be organized by modules in `src/validations/schemas/`. Use common schemas for reusability.
+
+## Instructions
+- Always create validation schemas in `src/validations/schemas/` directory
+- Always use function pattern: `create{Name}Schema(getMessage: ValidationMessageGetter)`
+- Always use `createCommonSchemas` for common rules: email, password, etc.
+- Always use `getMessage` for all validation messages
+- Always export schema creation function from schema file
+- Always use Yup for schema definition
+- Never hardcode validation messages - use `getMessage` function
+- Always create separate schema file for each form type
+
+## Examples
+
+### Good
+```typescript
+// src/validations/schemas/auth.ts
+import { createCommonSchemas } from './common'
+
+export function createSignInSchema(getMessage: ValidationMessageGetter) {
+  const commonSchemas = createCommonSchemas(getMessage)
+  
+  return yup.object({
+    email: commonSchemas.email,
+    password: commonSchemas.password
+  })
+}
+
+export function createSignUpSchema(getMessage: ValidationMessageGetter) {
+  const commonSchemas = createCommonSchemas(getMessage)
+  
+  return yup.object({
+    email: commonSchemas.email,
+    password: commonSchemas.password,
+    passwordConfirm: yup
+      .string()
+      .required(getMessage('required', { field: 'passwordConfirm' }))
+      .oneOf([yup.ref('password')], getMessage('password_confirm'))
+  })
+}
+```
+
+### Bad
+```typescript
+// Hardcoded messages
+export const signInSchema = yup.object({
+  email: yup.string().required('Email is required') // wrong - should use getMessage
+})
+```
+
+## Rule
+Use useValidationForm composable
+
+## Description
+Use `useValidationForm` for simplified form creation with validation. This is the preferred way to work with forms.
+
+## Instructions
+- Always use `useValidationForm` for form creation
+- Always provide schema creation function as first parameter
+- Always provide `initialValues` in options
+- Always use `form.handleSubmit` for form submission
+- Always access form values through `form.values`
+- Always check form validity through `form.meta.value.valid`
+- Never create forms manually without `useValidationForm`
+- Always use regular HTML `<form>` element with `@submit.prevent`
+- Never use `Form` component from vee-validate - use hooks only
+
+## Examples
+
+### Good
+```vue
+<script setup lang="ts">
+import { useValidationForm } from '@/shared/composables'
+import { createSignInSchema } from '@/validations/schemas/auth'
+
+const { form } = useValidationForm(createSignInSchema, {
+  initialValues: {
+    email: '',
+    password: ''
+  }
+})
+
+const onSubmit = form.handleSubmit((values) => {
+  console.log('Form values:', values)
+})
+</script>
+
+<template>
+  <form @submit="onSubmit">
+    <UInput
+      v-model="form.values.email"
+      name="email"
+      label="Email"
+    />
+    <button type="submit" :disabled="!form.meta.value.valid">
+      Submit
+    </button>
+  </form>
+</template>
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/yup'
+
+const form = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: { email: '', password: '' }
+}) // wrong - should use useValidationForm
+</script>
+```
+
+```vue
+<template>
+  <Form :validation-schema="schema" @submit="onSubmit">
+    <UInput v-model="form.values.email" name="email" />
+  </Form>
+</template>
+<script setup lang="ts">
+import { Form } from 'vee-validate' // wrong - never use Form component
+</script>
+```
+
+## Rule
+Localized validation messages
+
+## Description
+All validation messages must be localized and automatically update when language changes.
+
+## Instructions
+- Always use `getMessage` function for validation messages
+- Always use message keys from `locales/validations/` directory
+- Always provide parameters to `getMessage` when needed: `getMessage('required', { field: 'email' })`
+- Never hardcode validation messages in schemas
+- Always use `useValidationSchema` or `useValidationForm` which handle localization automatically
+- Always check available message keys in validation locales
+
+## Examples
+
+### Good
+```typescript
+export function createExampleSchema(getMessage: ValidationMessageGetter) {
+  return yup.object({
+    email: yup
+      .string()
+      .required(getMessage('required', { field: 'email' }))
+      .email(getMessage('email', { field: 'email' })),
+    password: yup
+      .string()
+      .required(getMessage('required', { field: 'password' }))
+      .min(8, getMessage('min', { field: 'password', length: '8' }))
+  })
+}
+```
+
+### Bad
+```typescript
+export const schema = yup.object({
+  email: yup.string().required('Email is required') // hardcoded message
+})
+```
+
+## Rule
+UInput component with validation
+
+## Description
+The `UInput` component automatically integrates with Vee-Validate. Use `schema` prop or form for validation.
+
+## Instructions
+- Always use `UInput` component for form inputs
+- Always provide `name` prop matching form field name
+- Always use `v-model` with `form.values.fieldName`
+- Always provide `schema` prop when using standalone validation
+- Always use form context when using `useValidationForm`
+- Never validate inputs manually - let `UInput` handle it
+- Always check `form.meta.value.valid` for form validity
+- Context is automatically provided by `useForm` hook - no `Form` component needed
+- Always wrap inputs in regular HTML `<form>` element
+
+## Examples
+
+### Good
+```vue
+<template>
+  <form @submit.prevent="onSubmit">
+    <UInput
+      v-model="form.values.email"
+      name="email"
+      label="Email"
+      placeholder="Enter email"
+    />
+    <button 
+      type="submit"
+      :disabled="!form.meta.value.valid"
+    >
+      Submit
+    </button>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { useValidationForm } from '@/shared/composables'
+import { createSignInSchema } from '@/validations/schemas/auth'
+
+const { form } = useValidationForm(createSignInSchema, {
+  initialValues: {
+    email: '',
+    password: ''
+  }
+})
+
+const onSubmit = form.handleSubmit((values) => {
+  console.log('Form values:', values)
+})
+</script>
+```
+
+### Bad
+```vue
+<template>
+  <input
+    v-model="email"
+    @blur="validateEmail"
+  />
+  <span v-if="error">{{ error }}</span>
+</template>
+```

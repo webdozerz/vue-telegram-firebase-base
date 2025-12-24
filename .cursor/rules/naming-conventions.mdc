@@ -1,0 +1,373 @@
+---
+description: Naming conventions for components, variables, types, functions, events, composables, stores, CSS classes, routes
+---
+
+## Rule
+Component naming conventions
+
+## Description
+All components must follow strict naming conventions using prefixes to identify component type. This ensures consistency and easy navigation throughout the project.
+
+## Instructions
+- Always use prefix `Q` for page components: `QHome.vue`, `QAuth.vue`, `QDashboard.vue`
+- Always use prefix `U` for UI components: `UInput.vue`, `UButton.vue`, `UCard.vue`
+- Always use prefix `Layout` for layout components: `LayoutMain.vue`, `LayoutGuest.vue`
+- Always use PascalCase for component file names
+- Always use PascalCase for component names in templates
+- Always name child components with full parent name: `QDashboardChild.vue` for child of `QDashboard.vue`
+- Never use kebab-case for component file names
+- Never omit prefixes for components
+
+## Examples
+
+### Good
+```
+src/pages/home/QHome.vue
+src/shared/ui/input/UInput.vue
+src/layouts/LayoutMain.vue
+src/pages/dashboard/QDashboard.vue
+src/pages/dashboard/QDashboardChild.vue
+```
+
+### Bad
+```
+src/pages/home/home.vue
+src/shared/ui/input/input.vue
+src/layouts/main.vue
+src/pages/dashboard/Dashboard.vue
+src/pages/dashboard/Child.vue
+```
+
+## Rule
+Variable naming conventions
+
+## Description
+Variables must follow naming conventions based on their type and purpose. This improves code readability and prevents errors.
+
+## Instructions
+- Always use camelCase for regular variables: `userName`, `selectedItems`, `currentDate`
+- Always use SCREAMING_SNAKE_CASE for constants: `API_BASE_URL`, `MAX_RETRY_COUNT`, `DEFAULT_TIMEOUT`
+- Always use prefix `is`, `has`, `can`, `should` for boolean variables: `isLoading`, `hasPermission`, `canEdit`, `shouldUpdate`
+- Never use generic names like `data`, `value`, `item` without context
+- Always use descriptive names that indicate variable purpose
+- Always use prefix `on` + camelCase for event handlers: `onUserClick`, `onFormSubmit`, `onDataLoad`
+- Never use Hungarian notation or type prefixes in variable names
+
+## Examples
+
+### Good
+```typescript
+const userName = 'John Doe'
+const isAuthenticated = true
+const hasPermission = false
+const canEdit = true
+const selectedItems: string[] = []
+const API_BASE_URL = 'https://api.example.com'
+const MAX_RETRY_COUNT = 3
+
+const onUserClick = () => {
+  // handle click
+}
+
+const onFormSubmit = (data: FormData) => {
+  // handle submit
+}
+```
+
+### Bad
+```typescript
+const user_name = 'John Doe' // snake_case
+const authenticated = true // missing prefix
+const permission = false // missing prefix
+const edit = true // missing prefix
+const items = [] // too generic
+const apiBaseUrl = 'https://api.example.com' // should be constant
+const maxRetryCount = 3 // should be constant
+
+const userClick = () => { // missing prefix
+  // handle click
+}
+```
+
+## Rule
+Function and method naming
+
+## Description
+Functions and methods must use camelCase and start with a verb describing the action. This makes code self-documenting.
+
+## Instructions
+- Always use camelCase for function names
+- Always start function names with a verb: `getUserData()`, `handleClick()`, `validateForm()`
+- Always use descriptive names that indicate function purpose
+- Never use single-letter function names except for callbacks
+- Always use consistent verb prefixes: `get` for retrieval, `set` for assignment, `handle` for event handlers, `validate` for validation
+- Never use abbreviations unless widely understood
+
+## Examples
+
+### Good
+```typescript
+function getUserData() { }
+function handleClick() { }
+function validateForm() { }
+function fetchUserProfile() { }
+function toggleModal() { }
+function createExample() { }
+function updateUser() { }
+function deleteItem() { }
+```
+
+### Bad
+```typescript
+function userData() { } // missing verb
+function click() { } // too generic
+function form() { } // not a verb
+function getUser() { } // abbreviation
+function updUsr() { } // abbreviations
+function del() { } // abbreviation
+```
+
+## Rule
+TypeScript type naming
+
+## Description
+TypeScript types must follow strict naming conventions using prefixes and suffixes to distinguish interfaces, types, and enums.
+
+## Instructions
+- Always use prefix `I` + PascalCase for interfaces: `IUser`, `IApiResponse`, `IComponentProps`
+- Always use suffix `T` + PascalCase for types: `TUser`, `TStatus`, `TFormValues`
+- Always use PascalCase for enum names
+- Always use SCREAMING_SNAKE_CASE for enum values
+- Always create separate `types.ts` file for each module when types are complex
+- Never mix interface and type naming conventions
+- Always use descriptive names that indicate type purpose
+
+## Examples
+
+### Good
+```typescript
+// Interfaces
+interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+interface IApiResponse<T> {
+  data: T
+  status: number
+  message: string
+}
+
+// Types
+type TUser = {
+  id: string
+  name: string
+}
+
+type TStatus = 'loading' | 'success' | 'error'
+
+// Enums
+enum UserStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  PENDING = 'pending'
+}
+
+enum ApiEndpoints {
+  USERS = '/api/users',
+  PRODUCTS = '/api/products'
+}
+```
+
+### Bad
+```typescript
+// Wrong interface naming
+interface User { } // missing I prefix
+interface user { } // wrong case
+
+// Wrong type naming
+type User = { } // missing T suffix
+type user = { } // wrong case
+
+// Wrong enum naming
+enum userStatus { // wrong case
+  active = 'active', // wrong case
+  inactive = 'inactive'
+}
+```
+
+## Rule
+Composables naming
+
+## Description
+Composables must use the `use` prefix and camelCase to ensure consistency with Vue 3 conventions.
+
+## Instructions
+- Always use prefix `use` + camelCase for composable names: `useAuth()`, `useToast()`, `useI18n()`
+- Always place composables in `src/shared/composables/` directory
+- Always name composable files matching composable name: `useAuth.ts` for `useAuth()` function
+- Never create composables without `use` prefix
+- Always export composable as named export with same name as file
+
+## Examples
+
+### Good
+```
+src/shared/composables/
+├── useAuth.ts
+├── useToast.ts
+├── useI18n.ts
+└── useBreakpoints.ts
+```
+
+```typescript
+// useAuth.ts
+export function useAuth() {
+  // composable logic
+  return { ... }
+}
+```
+
+### Bad
+```
+src/shared/composables/
+├── auth.ts // missing use prefix
+└── toastHelper.ts // wrong naming
+```
+
+```typescript
+// auth.ts
+export function auth() { } // missing use prefix
+```
+
+## Rule
+Store naming
+
+## Description
+Stores must use the `Store` suffix and camelCase to ensure consistency with Pinia conventions.
+
+## Instructions
+- Always use suffix `Store` + camelCase for store names: `useAuthStore`, `useUserStore`
+- Always use `defineStore` from Pinia
+- Always name store files matching store name: `useAuthStore` in `auth/index.ts`
+- Always place stores in `src/stores/modules/{module}/` directory
+- Never create stores without `Store` suffix
+- Always export store as named export
+
+## Examples
+
+### Good
+```typescript
+// src/stores/modules/auth/index.ts
+export const useAuthStore = defineStore('auth', () => {
+  // store logic
+  return { ... }
+})
+```
+
+### Bad
+```typescript
+// src/stores/modules/auth/index.ts
+export const useAuth = defineStore('auth', () => { } // missing Store suffix
+```
+
+## Rule
+CSS class naming with BEM
+
+## Description
+CSS classes must use BEM methodology with kebab-case to ensure modularity and style reusability.
+
+## Instructions
+- Always use BEM methodology for CSS class names
+- Always use kebab-case for all CSS class names
+- Always use block__element pattern for elements: `.card__title`, `.card__content`
+- Always use block_modifier pattern for modifiers: `.card_large`, `.button_primary`
+- Always use block.is-state pattern for states: `.card.is-loading`, `.modal.is-open`
+- Never use camelCase or PascalCase for CSS classes
+- Never nest more than one level deep in BEM (avoid block__element__subelement)
+
+## Examples
+
+### Good
+```sass
+.card
+  padding: var(--spacing-md)
+  
+  &__title
+    font-size: var(--font-size-xl)
+    color: var(--color-primary)
+  
+  &__content
+    margin-top: var(--spacing-sm)
+  
+  &_large
+    padding: var(--spacing-lg)
+  
+  &__title_highlighted
+    font-weight: var(--font-weight-bold)
+  
+  &.is-loading
+    opacity: 0.5
+  
+  &__button
+    padding: var(--button-padding-y-md) var(--button-padding-x-md)
+```
+
+### Bad
+```sass
+.card // good
+  .title // wrong - not BEM
+  .cardTitle // wrong - camelCase
+  .CardTitle // wrong - PascalCase
+  .card-title-large // wrong - should be modifier
+  .card__title__subtitle // wrong - too deep nesting
+```
+
+## Rule
+Route naming conventions
+
+## Description
+Routes must use kebab-case for URL paths and camelCase for route names to ensure consistency and SEO-friendly URLs.
+
+## Instructions
+- Always use kebab-case for URL paths: `/user-profile`, `/product-details`, `/order-history`
+- Always use camelCase for route names: `userProfile`, `productDetails`, `orderHistory`
+- Always use camelCase for route parameters: `userId`, `orderId`
+- Never use camelCase or PascalCase in URL paths
+- Always use descriptive route names that match component names
+- Always use constants from `src/shared/constants/routes.ts` for route paths
+
+## Examples
+
+### Good
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/user-profile',
+    name: 'userProfile',
+    component: () => import('@/pages/user/QUserProfile.vue')
+  },
+  {
+    path: '/product-details/:productId',
+    name: 'productDetails',
+    component: () => import('@/pages/product/QProductDetails.vue')
+  }
+]
+```
+
+### Bad
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/userProfile', // wrong - camelCase in path
+    name: 'user-profile', // wrong - kebab-case in name
+    component: () => import('@/pages/user/QUserProfile.vue')
+  },
+  {
+    path: '/product/:ProductId', // wrong - PascalCase parameter
+    name: 'ProductDetails', // wrong - PascalCase name
+    component: () => import('@/pages/product/QProductDetails.vue')
+  }
+]
+```

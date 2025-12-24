@@ -1,0 +1,410 @@
+---
+description: Project architecture, directory structure, modular organization
+---
+
+## Rule
+Project directory structure
+
+## Description
+The project follows modular architecture with clear separation of concerns. Each directory has its purpose and must be used strictly for that purpose. This ensures scalability, maintainability, and easy navigation throughout the project.
+
+## Instructions
+- Always place API services in `src/api/services/{module}/` directory
+- Always place page components in `src/pages/{module}/` directory
+- Always place UI components in `src/shared/ui/{module}/` directory
+- Always place layout components in `src/layouts/` directory
+- Always place stores in `src/stores/modules/{module}/` directory
+- Always place composables in `src/shared/composables/` directory
+- Always place utilities in `src/shared/utils/{module}/` directory
+- Always place route modules in `src/router/modules/` directory
+- Always place directives in `src/directives/{directive}/` directory
+- Always place validation schemas in `src/validations/schemas/` directory
+- Always place types in appropriate `types.ts` files within modules
+- Never mix different types of files in same directory
+- Always follow directory naming conventions: kebab-case for directories
+
+## Examples
+
+### Good
+```
+src/
+├── api/
+│   └── services/
+│       └── users/
+│           ├── index.ts
+│           └── types.ts
+├── pages/
+│   └── home/
+│       ├── QHome.vue
+│       └── QHome.sass
+├── shared/
+│   ├── ui/
+│   │   └── input/
+│   │       ├── UInput.vue
+│   │       └── UInput.sass
+│   └── composables/
+│       └── useAuth.ts
+└── stores/
+    └── modules/
+        └── auth/
+            ├── index.ts
+            └── types.ts
+```
+
+### Bad
+```
+src/
+├── api/
+│   └── users.ts // wrong - should be in services/users/
+├── components/
+│   └── Home.vue // wrong - should be in pages/home/
+└── store/
+    └── auth.ts // wrong - should be in stores/modules/auth/
+```
+
+## Rule
+API services structure
+
+## Description
+API services must be organized by modules with separate files for types and methods. Each module must have its own directory with `index.ts` for methods and `types.ts` for types.
+
+## Instructions
+- Always create separate directory for each API service module: `src/api/services/{module}/`
+- Always create `index.ts` file for API methods in each module
+- Always create `types.ts` file for API types in each module
+- Always export types from `types.ts` file
+- Always export service object as default from `index.ts`
+- Always use `apiWrapper` for API methods
+- Always import types from module's `types.ts` file
+- Never mix types and methods in single file
+- Always register service in `src/api/index.ts` for export
+
+## Examples
+
+### Good
+```
+src/api/services/users/
+├── index.ts
+└── types.ts
+```
+
+```typescript
+// src/api/services/users/types.ts
+export interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+export interface ICreateUser {
+  name: string
+  email: string
+}
+
+// src/api/services/users/index.ts
+import type { IUser, ICreateUser } from './types'
+import { DefaultAPI } from '@/api'
+import { apiWrapper } from '@/shared/utils/api-wrapper/apiWrapper'
+
+const { get, post, put, delete: del } = apiWrapper(DefaultAPI)
+
+const Users = {
+  getUsers(): Promise<IUser[]> {
+    return get('users')
+  },
+  
+  createUser(data: ICreateUser): Promise<IUser> {
+    return post('users', data)
+  }
+}
+
+export default Users
+```
+
+### Bad
+```typescript
+// All in one file
+// src/api/users.ts
+export interface User { }
+export const getUsers = () => { }
+```
+
+## Rule
+Page components structure
+
+## Description
+Page components must be organized by modules. Simple pages have basic structure, complex modules can have subpages and local components.
+
+## Instructions
+- Always place page components in `src/pages/{module}/` directory
+- Always use prefix `Q` for page component files: `QHome.vue`, `QAuth.vue`
+- Always create separate `.sass` file for each page component
+- Always create `types.ts` file for complex pages with types
+- For complex modules, use subdirectories: `create/`, `detail/`, `edit/`, `ui/`, `composables/`
+- Always name main page component file matching directory name: `QUsers.vue` in `users/` directory
+- Never place page components outside `src/pages/` directory
+- Always use lazy loading for page components in routes
+
+## Examples
+
+### Good - Simple page
+```
+src/pages/home/
+├── QHome.vue
+└── QHome.sass
+```
+
+### Good - Complex module
+```
+src/pages/users/
+├── composables/
+│   ├── useUsers.ts
+│   └── types.ts
+├── create/
+│   ├── CreateUser.vue
+│   ├── CreateUser.sass
+│   └── types.ts
+├── detail/
+│   ├── UserDetail.vue
+│   ├── UserDetail.sass
+│   └── types.ts
+├── ui/
+│   ├── UserCard.vue
+│   └── UserCard.sass
+├── QUsers.vue
+├── QUsers.sass
+└── types.ts
+```
+
+### Bad
+```
+src/pages/
+├── Home.vue // wrong - missing Q prefix
+└── home.sass // wrong - should be QHome.sass
+```
+
+## Rule
+UI components structure
+
+## Description
+UI components must be placed in `src/shared/ui/` and organized by functionality. Each component must have its own directory or be in a group of related components.
+
+## Instructions
+- Always place UI components in `src/shared/ui/{module}/` directory
+- Always use prefix `U` for UI component files: `UInput.vue`, `UButton.vue`
+- Always create separate `.sass` file for each UI component
+- Always create `types.ts` file for component props and types when needed
+- Always group related components in same directory
+- Never place UI components in `src/pages/` directory
+- Always make UI components reusable and independent
+
+## Examples
+
+### Good
+```
+src/shared/ui/input/
+├── UInput.vue
+├── UInput.sass
+├── UPasswordHelp.vue
+└── types.ts
+```
+
+### Bad
+```
+src/shared/ui/
+├── Input.vue // wrong - missing U prefix
+└── input.sass // wrong - should be UInput.sass
+```
+
+## Rule
+Store structure
+
+## Description
+Stores must be organized by modules in `src/stores/modules/`. Each module must have its own directory with `index.ts` for store logic and `types.ts` for types.
+
+## Instructions
+- Always place stores in `src/stores/modules/{module}/` directory
+- Always create `index.ts` file for store logic in each module
+- Always create `types.ts` file for store types in each module
+- Always use Composition API syntax for stores
+- Always export store using `defineStore` with module name
+- Always export store as named export: `export const useAuthStore = ...`
+- Always register store in `src/stores/index.ts` for export
+- Never mix multiple stores in single file
+- Always group related state, getters and actions together
+
+## Examples
+
+### Good
+```
+src/stores/modules/auth/
+├── index.ts
+└── types.ts
+```
+
+```typescript
+// src/stores/modules/auth/types.ts
+export interface IAuthState {
+  isAuthenticated: boolean
+  user: IUser | null
+}
+
+// src/stores/modules/auth/index.ts
+import type { IAuthState } from './types'
+
+export const useAuthStore = defineStore('auth', () => {
+  const isAuthenticated = ref<boolean>(false)
+  const user = ref<IUser | null>(null)
+  
+  return {
+    isAuthenticated,
+    user
+  }
+})
+```
+
+### Bad
+```
+src/stores/
+├── auth.ts // wrong - should be in modules/auth/index.ts
+└── user.ts // wrong - should be in modules/user/index.ts
+```
+
+## Rule
+Router modules structure
+
+## Description
+Routes must be organized by modules in `src/router/modules/`. Each module must export an array of routes. Middleware must be in a separate directory.
+
+## Instructions
+- Always place route modules in `src/router/modules/` directory
+- Always create separate file for each route module: `auth.ts`, `home.ts`, `users.ts`
+- Always export array of routes from each module: `const auth: RouteRecordRaw[] = [...]`
+- Always use `RouteRecordRaw` type for route arrays
+- Always place middleware in `src/router/middlewares/` directory
+- Always create `types.ts` file for route types when needed
+- Always register route modules in `src/router/index.ts`
+- Never mix multiple route modules in single file
+- Always use lazy loading for route components
+
+## Examples
+
+### Good
+```
+src/router/
+├── index.ts
+├── types.ts
+├── middlewares/
+│   └── auth.ts
+└── modules/
+    ├── auth.ts
+    ├── home.ts
+    └── users.ts
+```
+
+```typescript
+// src/router/modules/auth.ts
+import type { RouteRecordRaw } from 'vue-router'
+
+const auth: RouteRecordRaw[] = [
+  {
+    path: '/auth',
+    name: 'Auth',
+    component: () => import('@/pages/auth/QAuth.vue'),
+    meta: {
+      layout: 'LayoutGuest',
+      auth: false
+    }
+  }
+]
+
+export default auth
+```
+
+### Bad
+```typescript
+// All routes in one file
+// src/router/routes.ts
+export const routes = [
+  // all routes here
+]
+```
+
+## Rule
+Directives structure
+
+## Description
+Directives must be organized by functionality. Each directive must have its own directory with implementation file and if needed types file.
+
+## Instructions
+- Always place directives in `src/directives/{directive}/` directory
+- Always name directive file matching directive name: `vFade.ts` for `v-fade` directive
+- Always create `types.ts` file for complex directives with types
+- Always export directive from directive file
+- Always register directives in `src/directives/index.ts`
+- Never mix multiple directives in single file
+- Always use kebab-case for directive names in templates
+
+## Examples
+
+### Good
+```
+src/directives/
+├── fade/
+│   ├── vFade.ts
+│   └── types.ts
+├── focus/
+│   └── vFocus.ts
+└── index.ts
+```
+
+### Bad
+```
+src/directives/
+└── directives.ts // all directives in one file
+```
+
+## Rule
+Shared resources organization
+
+## Description
+Shared resources must be organized in `src/shared/` by type: `composables/`, `ui/`, `utils/`, `constants/`, `types/`. This ensures reusability and centralized management of shared elements.
+
+## Instructions
+- Always place composables in `src/shared/composables/` directory
+- Always place UI components in `src/shared/ui/` directory
+- Always place utilities in `src/shared/utils/{module}/` directory
+- Always place constants in `src/shared/constants/` directory
+- Always place shared types in `src/shared/types/` directory
+- Always create `index.ts` files for barrel exports when appropriate
+- Always use module structure for utilities: `src/shared/utils/debounce/debounce.ts`
+- Never place page-specific code in `src/shared/` directory
+
+## Examples
+
+### Good
+```
+src/shared/
+├── composables/
+│   ├── useAuth.ts
+│   └── useToast.ts
+├── ui/
+│   └── input/
+│       └── UInput.vue
+├── utils/
+│   ├── debounce/
+│   │   └── debounce.ts
+│   └── api-wrapper/
+│       └── apiWrapper.ts
+├── constants/
+│   └── routes.ts
+└── types/
+    └── index.ts
+```
+
+### Bad
+```
+src/shared/
+├── helpers.ts // wrong - should be in utils/
+└── components.ts // wrong - should be in ui/
+```

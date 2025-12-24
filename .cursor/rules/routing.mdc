@@ -1,0 +1,391 @@
+---
+description: Vue Router, modular route structure, middleware, meta data
+globs: ["**/router/**/*.ts", "**/router/**/*.js", "**/router/**/*.vue"]
+---
+
+## Rule
+Modular route structure
+
+## Description
+Routes must be organized by modules in `src/router/modules/`. Each module exports an array of routes, which is then registered in the main router. This ensures modularity and easy maintenance.
+
+## Instructions
+- Always create separate file for each route module in `src/router/modules/` directory
+- Always name route module file matching functionality: `auth.ts`, `home.ts`, `users.ts`
+- Always export array of routes using `RouteRecordRaw[]` type
+- Always use `const moduleName: RouteRecordRaw[] = [...]` pattern
+- Always export route array as default export
+- Always register route modules in `src/router/index.ts` using spread operator
+- Never mix multiple route modules in single file
+- Always use lazy loading for route components with `() => import(...)`
+
+## Examples
+
+### Good
+```typescript
+// src/router/modules/auth.ts
+import type { RouteRecordRaw } from 'vue-router'
+
+const auth: RouteRecordRaw[] = [
+  {
+    path: '/auth',
+    name: 'Auth',
+    component: () => import('@/pages/auth/QAuth.vue'),
+    meta: {
+      layout: 'LayoutGuest',
+      auth: false
+    }
+  }
+]
+
+export default auth
+```
+
+```typescript
+// src/router/index.ts
+import auth from './modules/auth'
+import home from './modules/home'
+
+const router = createRouter({
+  routes: [
+    ...auth,
+    ...home
+  ]
+})
+```
+
+### Bad
+```typescript
+// All routes in one file
+// src/router/routes.ts
+export const routes = [
+  { path: '/auth', ... },
+  { path: '/home', ... }
+]
+```
+
+## Rule
+Route meta configuration
+
+## Description
+Each route must have `meta` metadata specifying layout and authentication requirements. This allows dynamic layout selection and route protection.
+
+## Instructions
+- Always include `meta` object in route configuration
+- Always specify `meta.layout` as `'LayoutMain'` or `'LayoutGuest'`
+- Always specify `meta.auth` as `true` or `false`
+- Always use `LayoutMain` for authenticated pages
+- Always use `LayoutGuest` for public pages (auth, landing)
+- Always use `auth: true` for protected routes
+- Always use `auth: false` for public routes
+- Never omit meta configuration
+- Always create types for route meta in `src/router/types.ts` when extending
+
+## Examples
+
+### Good
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/dashboard',
+    name: 'Dashboard',
+    component: () => import('@/pages/dashboard/QDashboard.vue'),
+    meta: {
+      layout: 'LayoutMain',
+      auth: true
+    }
+  },
+  {
+    path: '/auth',
+    name: 'Auth',
+    component: () => import('@/pages/auth/QAuth.vue'),
+    meta: {
+      layout: 'LayoutGuest',
+      auth: false
+    }
+  }
+]
+```
+
+### Bad
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/dashboard',
+    name: 'Dashboard',
+    component: () => import('@/pages/dashboard/QDashboard.vue')
+    // missing meta configuration
+  }
+]
+```
+
+## Rule
+Route naming conventions
+
+## Description
+Routes must use kebab-case for URL paths and camelCase for route names. This ensures SEO-friendly URLs and consistency with project conventions.
+
+## Instructions
+- Always use kebab-case for URL paths: `/user-profile`, `/product-details`
+- Always use camelCase for route names: `userProfile`, `productDetails`
+- Always use camelCase for route parameters: `userId`, `orderId`
+- Always use descriptive route names that match component names
+- Always use constants from `src/shared/constants/routes.ts` for route paths when available
+- Never use camelCase or PascalCase in URL paths
+- Never use kebab-case in route names
+
+## Examples
+
+### Good
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/user-profile',
+    name: 'userProfile',
+    component: () => import('@/pages/user/QUserProfile.vue')
+  },
+  {
+    path: '/product-details/:productId',
+    name: 'productDetails',
+    component: () => import('@/pages/product/QProductDetails.vue')
+  }
+]
+```
+
+### Bad
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/userProfile', // wrong - camelCase in path
+    name: 'user-profile', // wrong - kebab-case in name
+    component: () => import('@/pages/user/QUserProfile.vue')
+  }
+]
+```
+
+## Rule
+Route middleware usage
+
+## Description
+Middleware must be used for route protection and performing checks before navigation. Auth middleware is already configured and automatically checks authentication based on `meta.auth`.
+
+## Instructions
+- Always use `authMiddleware` for route protection - it's already configured
+- Always set `meta.auth: true` for protected routes
+- Always set `meta.auth: false` for public routes
+- Never create custom auth checks in components - use middleware instead
+- Always create custom middleware in `src/router/middlewares/` directory when needed
+- Always register middleware in `src/router/index.ts` using `router.beforeEach()`
+- Always use `NavigationGuard` type for custom middleware
+- Always handle redirects properly in middleware
+
+## Examples
+
+### Good
+```typescript
+// Route configuration
+{
+  path: '/dashboard',
+  name: 'Dashboard',
+  component: () => import('@/pages/dashboard/QDashboard.vue'),
+  meta: {
+    layout: 'LayoutMain',
+    auth: true // middleware will check this
+  }
+}
+
+// Custom middleware
+// src/router/middlewares/custom.ts
+import type { NavigationGuard } from 'vue-router'
+
+export const customMiddleware: NavigationGuard = (to, from, next) => {
+  if (someCondition) {
+    return next({ path: '/some-path' })
+  }
+  next()
+}
+```
+
+### Bad
+```typescript
+// Checking auth in component
+<script setup lang="ts">
+const route = useRoute()
+if (!isAuthenticated && route.meta.auth) {
+  router.push('/auth') // wrong - should use middleware
+}
+</script>
+```
+
+## Rule
+Lazy loading route components
+
+## Description
+All route components must be lazy-loaded using dynamic imports. This improves application performance through code splitting.
+
+## Instructions
+- Always use lazy loading for route components: `() => import('@/pages/...')`
+- Always use absolute paths with `@/` alias for imports
+- Never use static imports for route components
+- Always ensure import path matches actual component location
+- Always use PascalCase component names in import paths
+- Never use relative paths for route component imports
+
+## Examples
+
+### Good
+```typescript
+{
+  path: '/home',
+  name: 'Home',
+  component: () => import('@/pages/home/QHome.vue')
+}
+```
+
+### Bad
+```typescript
+// Static import
+import QHome from '@/pages/home/QHome.vue'
+
+{
+  path: '/home',
+  name: 'Home',
+  component: QHome // wrong - not lazy loaded
+}
+```
+
+## Rule
+Dynamic route parameters
+
+## Description
+Dynamic route parameters must be typed and properly handled in components. Use type guards for safe parameter access.
+
+## Instructions
+- Always type route parameters when accessing them
+- Always use type guards or type assertions for route params
+- Always handle array case for route params: `route.params.id` can be string or string[]
+- Always use descriptive parameter names: `userId`, `productId`, `orderId`
+- Always validate route parameters when necessary
+- Never assume route params are always strings
+- Always handle missing route parameters gracefully
+
+## Examples
+
+### Good
+```vue
+<script setup lang="ts">
+const route = useRoute()
+
+const userId = computed(() => {
+  const id = route.params.userId
+  if (typeof id === 'string') {
+    return id
+  }
+  return Array.isArray(id) ? id[0] : ''
+})
+
+const productId = computed(() => {
+  const id = route.params.productId
+  return typeof id === 'string' ? id : ''
+})
+</script>
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+const route = useRoute()
+
+const userId = route.params.userId // no type checking
+const productId = route.params.productId as string // unsafe assertion
+</script>
+```
+
+## Rule
+Route constants usage
+
+## Description
+Route paths must use constants from `src/shared/constants/routes.ts` to ensure uniformity and prevent path errors.
+
+## Instructions
+- Always use constants from `src/shared/constants/routes.ts` for route paths
+- Always import route constants: `import { ROUTE_PATH_DEFAULT, ROUTE_PATH_AUTH } from '@/shared/constants/routes'`
+- Always use constants in route definitions and navigation
+- Always create new constants for new routes
+- Never hardcode route paths in multiple places
+- Always use constants for redirects and fallback routes
+
+## Examples
+
+### Good
+```typescript
+import { ROUTE_PATH_DEFAULT, ROUTE_PATH_AUTH } from '@/shared/constants/routes'
+
+const routes: RouteRecordRaw[] = [
+  {
+    path: ROUTE_PATH_AUTH,
+    name: 'Auth',
+    component: () => import('@/pages/auth/QAuth.vue')
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: ROUTE_PATH_DEFAULT
+  }
+]
+
+// In component
+router.push(ROUTE_PATH_AUTH)
+```
+
+### Bad
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/auth', // hardcoded path
+    name: 'Auth',
+    component: () => import('@/pages/auth/QAuth.vue')
+  }
+]
+
+// In component
+router.push('/auth') // hardcoded path
+```
+
+## Rule
+Fallback route configuration
+
+## Description
+All unknown routes must redirect to the home page or default page. This ensures proper handling of 404 cases.
+
+## Instructions
+- Always include fallback route at the end of routes array
+- Always use `/:pathMatch(.*)*` pattern for catch-all route
+- Always redirect to default route using `ROUTE_PATH_DEFAULT` constant
+- Never place fallback route before other routes
+- Always use `redirect` instead of component for fallback route
+
+## Examples
+
+### Good
+```typescript
+import { ROUTE_PATH_DEFAULT } from '@/shared/constants/routes'
+
+const routes: RouteRecordRaw[] = [
+  // ... other routes
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: ROUTE_PATH_DEFAULT
+  }
+]
+```
+
+### Bad
+```typescript
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/:pathMatch(.*)*', // placed before other routes
+    redirect: '/'
+  },
+  // ... other routes
+]
+```

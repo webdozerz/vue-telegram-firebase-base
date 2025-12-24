@@ -1,0 +1,46 @@
+.bottom-navbar
+  position: fixed
+  bottom: 0
+  left: 0
+  right: 0
+  z-index: 1000
+  display: flex
+  justify-content: space-around
+  align-items: center
+  height: 70px
+  background-color: var(--bg-primary)
+  border-top: var(--border-width-thin) solid var(--color-border)
+  box-shadow: 0 -2px 8px var(--color-shadow)
+  padding-bottom: env(safe-area-inset-bottom)
+
+.nav-item
+  display: flex
+  flex-direction: column
+  align-items: center
+  justify-content: center
+  gap: var(--spacing-4)
+  padding: var(--padding-4)
+  text-decoration: none
+  color: var(--text-secondary)
+  transition: color 0.2s ease
+  flex: 1
+  min-width: 0
+
+  i
+    font-size: var(--icon-size-lg)
+
+  span
+    font-size: var(--font-size-paragraph-xs)
+    font-weight: var(--font-weight-medium)
+    white-space: nowrap
+
+  &:hover,
+  &:focus
+    color: var(--color-primary)
+
+  &_active
+    color: var(--color-primary)
+
+    i
+      color: var(--color-primary)
+

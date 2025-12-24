@@ -1,0 +1,197 @@
+---
+description: API services, request typing, apiWrapper, TanStack Query, caching strategies
+globs: ["**/api/**/*.ts", "**/api/**/*.js", "**/*.vue"]
+---
+
+## Rule
+API service structure and typing
+
+## Description
+API services must be organized by modules with separate files for types and methods. All requests and responses must be typed.
+
+## Instructions
+- Always create separate directory for each API service: `src/api/services/{module}/`
+- Always create `index.ts` for API methods and `types.ts` for types
+- Always use `apiWrapper` for API methods: `const { get, post, put, delete: del } = apiWrapper(DefaultAPI)`
+- Always type all API methods: `getUsers(): Promise<IUser[]>`
+- Always create interfaces for request and response types
+- Always export service as default from `index.ts`
+- Always register service in `src/api/index.ts` for export
+- Never use `any` for API responses
+
+## Examples
+
+### Good
+```typescript
+// src/api/services/users/types.ts
+export interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+// src/api/services/users/index.ts
+import type { IUser } from './types'
+import { DefaultAPI } from '@/api'
+import { apiWrapper } from '@/shared/utils/api-wrapper/apiWrapper'
+
+const { get, post } = apiWrapper(DefaultAPI)
+
+const Users = {
+  getUsers(): Promise<IUser[]> {
+    return get('users')
+  },
+  createUser(data: ICreateUser): Promise<IUser> {
+    return post('users', data)
+  }
+}
+
+export default Users
+```
+
+### Bad
+```typescript
+const Users = {
+  getUsers(): Promise<any> { // no typing
+    return get('users')
+  }
+}
+```
+
+## Rule
+Use TanStack Query for server state management
+
+## Description
+The project uses TanStack Query for server state management. Always use TanStack Query instead of direct API calls in components.
+
+## Instructions
+- Always use `useQuery` for data fetching
+- Always use `useMutation` for data mutations
+- Always use `useQueryClient` for cache invalidation
+- Always provide `queryKey` and `queryFn` for queries
+- Always configure `staleTime` and `gcTime` based on data type
+- Always invalidate queries after mutations
+- Never call API directly in components - use TanStack Query hooks
+
+## Examples
+
+### Good
+```typescript
+const { data, isLoading } = useQuery({
+  queryKey: ['users'],
+  queryFn: () => UsersAPI.getUsers(),
+  staleTime: 2 * 60 * 1000
+})
+
+const mutation = useMutation({
+  mutationFn: (data: ICreateUser) => UsersAPI.createUser(data),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['users'] })
+  }
+})
+```
+
+### Bad
+```typescript
+const users = ref([])
+onMounted(async () => {
+  users.value = await UsersAPI.getUsers() // wrong - should use useQuery
+})
+```
+
+## Rule
+Caching strategies for different data types
+
+## Description
+Different types of data require different caching strategies. Proper caching configuration improves performance and UX.
+
+## Instructions
+- Never cache sensitive data (tokens, payments): `staleTime: 0`, `gcTime: 0`
+- Use short caching (30s-1min) for user data: profile, cart, balance
+- Use medium caching (1-5min) for catalog data: products, news, comments
+- Use long caching (5-15min) for reference data: categories, settings
+- Use maximum caching (Infinity) for static data: countries, currencies, languages
+- Use polling (3-10s) for real-time data: chats, notifications, order statuses
+- Always set `refetchOnMount` and `refetchOnWindowFocus` based on data freshness needs
+
+## Examples
+
+### Good
+```typescript
+// Sensitive data - no cache
+const { data } = useQuery({
+  queryKey: ['tokens'],
+  queryFn: fetchTokens,
+  staleTime: 0,
+  gcTime: 0
+})
+
+// User profile - short cache
+const { data } = useQuery({
+  queryKey: ['user-profile'],
+  queryFn: fetchUserProfile,
+  staleTime: 30 * 1000,
+  gcTime: 5 * 60 * 1000
+})
+
+// Categories - long cache
+const { data } = useQuery({
+  queryKey: ['categories'],
+  queryFn: fetchCategories,
+  staleTime: 10 * 60 * 1000,
+  gcTime: 30 * 60 * 1000
+})
+
+// Notifications - polling
+const { data } = useQuery({
+  queryKey: ['notifications'],
+  queryFn: fetchNotifications,
+  staleTime: 0,
+  refetchInterval: 5 * 1000
+})
+```
+
+### Bad
+```typescript
+// Wrong caching strategy
+const { data } = useQuery({
+  queryKey: ['tokens'],
+  queryFn: fetchTokens,
+  staleTime: 10 * 60 * 1000 // wrong - tokens should not be cached
+})
+```
+
+## Rule
+Cache invalidation after mutations
+
+## Description
+After mutations, always invalidate related queries to update data in UI.
+
+## Instructions
+- Always invalidate related queries after successful mutations
+- Always use `queryClient.invalidateQueries()` with appropriate queryKey
+- Always invalidate queries in `onSuccess` callback of mutations
+- Always use queryKey patterns for group invalidation: `['users']` invalidates all user queries
+- Never forget to invalidate cache after mutations
+- Always consider optimistic updates for better UX
+
+## Examples
+
+### Good
+```typescript
+const mutation = useMutation({
+  mutationFn: updateUser,
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['users'] })
+    queryClient.invalidateQueries({ queryKey: ['user-profile'] })
+  }
+})
+```
+
+### Bad
+```typescript
+const mutation = useMutation({
+  mutationFn: updateUser
+  // missing cache invalidation
+})
+```

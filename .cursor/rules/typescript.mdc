@@ -1,0 +1,571 @@
+---
+description: TypeScript rules and typing for all parts of the application
+globs: ["**/*.ts", "**/*.tsx", "**/*.vue"]
+---
+
+## Rule
+Strict TypeScript typing
+
+## Description
+The project uses strict TypeScript typing for all parts of the application. All data, functions, components, stores, API requests, and routes must be typed. This ensures type safety, better IDE support, and prevents errors during development.
+
+## Instructions
+- Always type all function parameters and return values
+- Always type all variables when type cannot be inferred
+- Always type all props and emits in Vue components
+- Always type all API request and response data
+- Always type all store state, getters and actions
+- Always type all route parameters and query parameters
+- Always use TypeScript strict mode
+- Never use `any` type unless absolutely necessary - use `unknown` instead
+- Always create type definitions for complex data structures
+- Always use generic types when appropriate for reusability
+
+## Examples
+
+### Good
+```typescript
+interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+function getUserData(id: string): Promise<IUser> {
+  return api.get(`/users/${id}`)
+}
+
+const user: IUser = {
+  id: '1',
+  name: 'John',
+  email: 'john@example.com'
+}
+```
+
+### Bad
+```typescript
+function getUserData(id: any): Promise<any> {
+  return api.get(`/users/${id}`)
+}
+
+const user = {
+  id: '1',
+  name: 'John',
+  email: 'john@example.com'
+}
+```
+
+## Rule
+Interface and type naming conventions
+
+## Description
+Interfaces and types must follow strict naming conventions using prefixes to distinguish their purpose. This ensures consistency and easy type identification.
+
+## Instructions
+- Always use prefix `I` + PascalCase for interfaces: `IUser`, `IApiResponse`, `IComponentProps`
+- Always use suffix `T` + PascalCase for types: `TUser`, `TStatus`, `TFormValues`
+- Always use interfaces for object shapes that might be extended
+- Always use types for unions, intersections, and computed types
+- Always create separate `types.ts` file for each module when types are complex
+- Never mix interface and type naming conventions
+- Always use descriptive names that indicate type purpose
+
+## Examples
+
+### Good
+```typescript
+// Interfaces
+interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+interface IApiResponse<T> {
+  data: T
+  status: number
+  message: string
+}
+
+// Types
+type TStatus = 'loading' | 'success' | 'error'
+
+type TUser = {
+  id: string
+  name: string
+}
+
+type TFormValues = {
+  email: string
+  password: string
+}
+```
+
+### Bad
+```typescript
+// Wrong naming
+interface User { } // missing I prefix
+type User = { } // should be interface or use T suffix
+interface user { } // wrong case
+type userStatus = 'loading' | 'success' // wrong case and missing T suffix
+```
+
+## Rule
+Type definitions organization
+
+## Description
+Types must be organized modularly: each module can have its own `types.ts` file for typing, and shared types are placed in `src/shared/types/`. This ensures modularity and reusability.
+
+## Instructions
+- Always create `types.ts` file for each module when types are needed: `src/api/services/users/types.ts`, `src/stores/modules/auth/types.ts`
+- Always place shared types in `src/shared/types/` directory
+- Always export types from module's `types.ts` file
+- Always use barrel exports (`index.ts`) for shared types
+- Never duplicate type definitions across modules
+- Always import types from appropriate location: module types from module, shared types from `@/shared/types`
+- Always group related types together in same file
+
+## Examples
+
+### Good
+```
+src/api/services/users/
+├── index.ts
+└── types.ts
+
+src/stores/modules/auth/
+├── index.ts
+└── types.ts
+
+src/shared/types/
+├── common.ts
+├── api.ts
+├── components.ts
+└── index.ts
+```
+
+```typescript
+// src/api/services/users/types.ts
+export interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+export interface ICreateUser {
+  name: string
+  email: string
+}
+
+// src/shared/types/common.ts
+export type TStatus = 'loading' | 'success' | 'error'
+
+export interface IApiError {
+  message: string
+  code: number
+}
+```
+
+### Bad
+```typescript
+// Types defined inline in service file
+// src/api/services/users/index.ts
+const getUser = (id: string) => {
+  // no types defined
+}
+
+// Duplicated types across modules
+// src/api/services/users/types.ts
+interface User { }
+
+// src/stores/modules/users/types.ts
+interface User { } // duplicate
+```
+
+## Rule
+Component props and emits typing
+
+## Description
+All props and emits in Vue components must be strictly typed using TypeScript. This ensures type safety and autocompletion in IDE.
+
+## Instructions
+- Always type props using `defineProps<{ ... }>()` with TypeScript interface or inline type
+- Always type emits using `defineEmits<{ ... }>()` with event signatures
+- Always define event payload types in emits signature
+- Always use optional props (`?:`) for non-required properties
+- Prefer destructuring props directly from `defineProps()` with default values (Vue 3.5+)
+- Use `toRef()` from 'vue' for individual props that need to be passed as refs to composables
+- Use `toRefs()` only when multiple props need to be passed as refs to external functions
+- When using watch with destructured props, use getter: `watch(() => propName, ...)` instead of `watch(propName, ...)`
+- Never use runtime prop validation (`String`, `Number`, etc.) - use TypeScript types instead
+- Always create interface for complex props: `interface IComponentProps { ... }`
+- Always export prop interfaces when used in multiple places
+
+## Examples
+
+### Good - Destructuring with defaults (Vue 3.5+)
+```vue
+<script setup lang="ts">
+interface IInputProps {
+  modelValue: string
+  name: string
+  label?: string
+  placeholder?: string
+  disabled?: boolean
+}
+
+const {
+  modelValue,
+  name,
+  label = '',
+  placeholder = '',
+  disabled = false,
+} = defineProps<IInputProps>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  change: [value: string]
+  focus: []
+  blur: []
+}>()
+</script>
+```
+
+### Good - Using toRef for composables
+```vue
+<script setup lang="ts">
+import { toRef } from 'vue'
+import { useField } from 'vee-validate'
+
+interface IInputProps {
+  modelValue: string
+  name: string
+  label?: string
+}
+
+const props = defineProps<IInputProps>()
+
+const {
+  modelValue,
+  name,
+  label = '',
+} = props
+
+// For values passed to composables that expect refs
+const nameRef = toRef(props, 'name')
+const modelValueRef = toRef(props, 'modelValue')
+const labelRef = toRef(props, 'label')
+
+const { value, errors } = useField(nameRef.value, undefined, {
+  initialValue: modelValueRef,
+  label: labelRef,
+})
+</script>
+```
+
+### Good - Using watch with destructured props
+```vue
+<script setup lang="ts">
+interface Props {
+  email?: string
+}
+
+const { email = '' } = defineProps<Props>()
+
+// Use getter function for watch
+watch(() => email, (newEmail) => {
+  console.log('Email changed:', newEmail)
+})
+</script>
+```
+
+### Good - Using withDefaults (legacy approach, still valid)
+```vue
+<script setup lang="ts">
+interface IInputProps {
+  modelValue: string
+  name: string
+  label?: string
+  placeholder?: string
+  disabled?: boolean
+}
+
+const props = withDefaults(defineProps<IInputProps>(), {
+  disabled: false
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  change: [value: string]
+  focus: []
+  blur: []
+}>()
+</script>
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+defineProps({
+  modelValue: String,
+  name: String,
+  label: String,
+  placeholder: String,
+  disabled: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const emit = defineEmits(['update:modelValue', 'change', 'focus', 'blur'])
+</script>
+```
+
+## Rule
+API request and response typing
+
+## Description
+All API requests and responses must be typed. This ensures type safety when working with server data and prevents errors.
+
+## Instructions
+- Always create interfaces for API request and response types
+- Always type API service methods with return types: `getUsers(): Promise<IUser[]>`
+- Always type request parameters and body data
+- Always use generic types for reusable API responses: `Promise<IApiResponse<T>>`
+- Always create separate `types.ts` file for each API service module
+- Always export types from service module
+- Never use `any` for API responses
+- Always handle error types properly
+
+## Examples
+
+### Good
+```typescript
+// src/api/services/users/types.ts
+export interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+export interface ICreateUser {
+  name: string
+  email: string
+}
+
+export interface IUpdateUser {
+  name?: string
+  email?: string
+}
+
+// src/api/services/users/index.ts
+import type { IUser, ICreateUser, IUpdateUser } from './types'
+
+const Users = {
+  getUsers(): Promise<IUser[]> {
+    return get('users')
+  },
+  
+  getUser(id: string): Promise<IUser> {
+    return get(`users/${id}`)
+  },
+  
+  createUser(data: ICreateUser): Promise<IUser> {
+    return post('users', data)
+  },
+  
+  updateUser(id: string, data: IUpdateUser): Promise<IUser> {
+    return put(`users/${id}`, data)
+  }
+}
+```
+
+### Bad
+```typescript
+// No types defined
+const Users = {
+  getUsers(): Promise<any> {
+    return get('users')
+  },
+  
+  getUser(id: any): Promise<any> {
+    return get(`users/${id}`)
+  }
+}
+```
+
+## Rule
+Store state typing
+
+## Description
+All store state must be typed. This ensures type safety when working with state and prevents errors.
+
+## Instructions
+- Always type all store state variables
+- Always type store getters return values
+- Always type store actions parameters and return values
+- Always create `types.ts` file for complex store types
+- Always use interfaces for store state when state is object
+- Always export types from store module
+- Never use `any` for store state
+- Always type computed properties return values
+
+## Examples
+
+### Good
+```typescript
+// src/stores/modules/auth/types.ts
+export interface IAuthState {
+  isAuthenticated: boolean
+  user: IUser | null
+  token: string | null
+}
+
+export interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+// src/stores/modules/auth/index.ts
+import type { IAuthState, IUser } from './types'
+
+export const useAuthStore = defineStore('auth', () => {
+  const isAuthenticated = ref<boolean>(false)
+  const user = ref<IUser | null>(null)
+  const token = ref<string | null>(null)
+  
+  const userName = computed<string>(() => user.value?.name || '')
+  
+  function login(credentials: ILoginCredentials): Promise<void> {
+    // login logic
+  }
+  
+  return {
+    isAuthenticated,
+    user,
+    token,
+    userName,
+    login
+  }
+})
+```
+
+### Bad
+```typescript
+export const useAuthStore = defineStore('auth', () => {
+  const isAuthenticated = ref(false) // no type
+  const user = ref(null) // no type
+  const token = ref(null) // no type
+  
+  const userName = computed(() => user.value?.name || '') // no return type
+  
+  function login(credentials: any): Promise<any> { // any types
+    // login logic
+  }
+})
+```
+
+## Rule
+Route parameter typing
+
+## Description
+Route parameters must be typed to ensure type safety when working with dynamic routes.
+
+## Instructions
+- Always type route parameters when accessing them
+- Always use type assertion or type guards for route params
+- Always create types for route meta data
+- Always type route query parameters
+- Never use `any` for route parameters
+- Always validate route parameters when necessary
+
+## Examples
+
+### Good
+```typescript
+// src/router/types.ts
+export interface IRouteMeta {
+  layout: 'LayoutMain' | 'LayoutGuest'
+  auth: boolean
+}
+
+// In component
+<script setup lang="ts">
+const route = useRoute()
+
+const userId = computed(() => {
+  const id = route.params.userId
+  if (typeof id === 'string') {
+    return id
+  }
+  return Array.isArray(id) ? id[0] : ''
+})
+
+const query = computed(() => {
+  const page = route.query.page
+  return typeof page === 'string' ? parseInt(page, 10) : 1
+})
+</script>
+```
+
+### Bad
+```typescript
+<script setup lang="ts">
+const route = useRoute()
+
+const userId = route.params.userId // no type checking
+const query = route.query.page // no type checking
+</script>
+```
+
+## Rule
+Enum usage
+
+## Description
+Enums must use PascalCase for name and SCREAMING_SNAKE_CASE for values. This ensures consistency and readability.
+
+## Instructions
+- Always use PascalCase for enum names
+- Always use SCREAMING_SNAKE_CASE for enum values
+- Always place enums in appropriate types file or separate file
+- Always export enums for reuse
+- Never use camelCase or kebab-case for enum values
+- Always use descriptive names for enums
+
+## Examples
+
+### Good
+```typescript
+enum UserStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  PENDING = 'pending'
+}
+
+enum ApiEndpoints {
+  USERS = '/api/users',
+  PRODUCTS = '/api/products',
+  ORDERS = '/api/orders'
+}
+
+enum HttpMethod {
+  GET = 'GET',
+  POST = 'POST',
+  PUT = 'PUT',
+  DELETE = 'DELETE'
+}
+```
+
+### Bad
+```typescript
+enum userStatus { // wrong case
+  active = 'active', // wrong case
+  inactive = 'inactive'
+}
+
+enum ApiEndpoints {
+  users = '/api/users', // wrong case
+  products = '/api/products'
+}
+```

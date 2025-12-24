@@ -11,6 +11,22 @@ const routes: RouteRecordRaw[] = [
       layout: 'LayoutMain',
     },
   },
+  {
+    path: '/users',
+    name: 'QUsers',
+    component: () => import('@/pages/users/QUsers.vue'),
+    meta: {
+      layout: 'LayoutMain',
+    },
+  },
+  {
+    path: '/profile',
+    name: 'QProfile',
+    component: () => import('@/pages/profile/QProfile.vue'),
+    meta: {
+      layout: 'LayoutMain',
+    },
+  },
 ]
 
 export default routes

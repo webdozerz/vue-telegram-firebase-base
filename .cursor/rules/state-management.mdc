@@ -1,0 +1,417 @@
+---
+description: Pinia stores, Composition API syntax, typing, modular structure
+globs: ["**/stores/**/*.ts", "**/stores/**/*.js"]
+---
+
+## Rule
+Use Composition API syntax for Pinia stores
+
+## Description
+The project uses Pinia with Composition API syntax for all stores. This ensures consistency with Vue 3 Composition API and better TypeScript support.
+
+## Instructions
+- Always use Composition API syntax with `defineStore` for all stores
+- Always use `defineStore('storeName', () => { ... })` pattern
+- Always use `ref`, `computed`, and functions inside store setup function
+- Always return state, getters, and actions from store setup function
+- Never use Options API syntax for stores
+- Always group state, getters, and actions logically
+- Always use descriptive names for store functions
+
+## Examples
+
+### Good
+```typescript
+export const useExampleStore = defineStore('example', () => {
+  // State
+  const count = ref(0)
+  const name = ref('')
+  
+  // Getters
+  const doubleCount = computed(() => count.value * 2)
+  const isNameEmpty = computed(() => name.value.length === 0)
+  
+  // Actions
+  function increment() {
+    count.value++
+  }
+  
+  function setName(newName: string) {
+    name.value = newName
+  }
+  
+  return {
+    // State
+    count,
+    name,
+    // Getters
+    doubleCount,
+    isNameEmpty,
+    // Actions
+    increment,
+    setName
+  }
+})
+```
+
+### Bad
+```typescript
+// Options API syntax
+export const useExampleStore = defineStore('example', {
+  state: () => ({
+    count: 0,
+    name: ''
+  }),
+  getters: {
+    doubleCount: (state) => state.count * 2
+  },
+  actions: {
+    increment() {
+      this.count++
+    }
+  }
+})
+```
+
+## Rule
+Store structure and organization
+
+## Description
+Stores must be organized by modules in `src/stores/modules/`. Each module must have its own directory with `index.ts` for store logic and `types.ts` for types.
+
+## Instructions
+- Always place stores in `src/stores/modules/{module}/` directory
+- Always create `index.ts` file for store logic in each module
+- Always create `types.ts` file for store types in each module
+- Always export store using `defineStore` with module name as first parameter
+- Always export store as named export: `export const useAuthStore = ...`
+- Always register store in `src/stores/index.ts` for export
+- Never mix multiple stores in single file
+- Always group related state, getters and actions together
+
+## Examples
+
+### Good
+```
+src/stores/modules/auth/
+├── index.ts
+└── types.ts
+```
+
+```typescript
+// src/stores/modules/auth/types.ts
+export interface IAuthState {
+  isAuthenticated: boolean
+  user: IUser | null
+  token: string | null
+}
+
+// src/stores/modules/auth/index.ts
+import type { IAuthState } from './types'
+
+export const useAuthStore = defineStore('auth', () => {
+  const isAuthenticated = ref<boolean>(false)
+  const user = ref<IUser | null>(null)
+  const token = ref<string | null>(null)
+  
+  return {
+    isAuthenticated,
+    user,
+    token
+  }
+})
+```
+
+### Bad
+```
+src/stores/
+├── auth.ts // wrong - should be in modules/auth/index.ts
+└── user.ts // wrong - should be in modules/user/index.ts
+```
+
+## Rule
+Store state typing
+
+## Description
+All store state must be strictly typed. This ensures type safety and better IDE support.
+
+## Instructions
+- Always type all store state variables using TypeScript
+- Always type store getters return values
+- Always type store actions parameters and return values
+- Always create `types.ts` file for complex store types
+- Always use interfaces for store state when state is object
+- Always export types from store module
+- Never use `any` for store state
+- Always type computed properties return values
+
+## Examples
+
+### Good
+```typescript
+// src/stores/modules/auth/types.ts
+export interface IAuthState {
+  isAuthenticated: boolean
+  user: IUser | null
+  token: string | null
+}
+
+export interface IUser {
+  id: string
+  name: string
+  email: string
+}
+
+// src/stores/modules/auth/index.ts
+import type { IAuthState, IUser } from './types'
+
+export const useAuthStore = defineStore('auth', () => {
+  const isAuthenticated = ref<boolean>(false)
+  const user = ref<IUser | null>(null)
+  const token = ref<string | null>(null)
+  
+  const userName = computed<string>(() => user.value?.name || '')
+  
+  function login(credentials: ILoginCredentials): Promise<void> {
+    // login logic
+  }
+  
+  return {
+    isAuthenticated,
+    user,
+    token,
+    userName,
+    login
+  }
+})
+```
+
+### Bad
+```typescript
+export const useAuthStore = defineStore('auth', () => {
+  const isAuthenticated = ref(false) // no type
+  const user = ref(null) // no type
+  const token = ref(null) // no type
+  
+  const userName = computed(() => user.value?.name || '') // no return type
+  
+  function login(credentials: any): Promise<any> { // any types
+    // login logic
+  }
+})
+```
+
+## Rule
+Store getters as computed properties
+
+## Description
+Getters in stores must be implemented as computed properties. This ensures reactivity and automatic value caching.
+
+## Instructions
+- Always use `computed()` for store getters
+- Always type computed return values
+- Always use descriptive names for getters
+- Always access state using `.value` inside computed functions
+- Never use regular functions for getters - use computed instead
+- Always keep getters pure - no side effects
+- Always return computed values from store
+
+## Examples
+
+### Good
+```typescript
+export const useExampleStore = defineStore('example', () => {
+  const count = ref(0)
+  const items = ref<string[]>([])
+  
+  const doubleCount = computed<number>(() => count.value * 2)
+  const itemCount = computed<number>(() => items.value.length)
+  const isEmpty = computed<boolean>(() => items.value.length === 0)
+  
+  return {
+    count,
+    items,
+    doubleCount,
+    itemCount,
+    isEmpty
+  }
+})
+```
+
+### Bad
+```typescript
+export const useExampleStore = defineStore('example', () => {
+  const count = ref(0)
+  
+  function doubleCount() { // wrong - should be computed
+    return count.value * 2
+  }
+  
+  return {
+    count,
+    doubleCount
+  }
+})
+```
+
+## Rule
+Store actions
+
+## Description
+Actions in stores must be regular functions that modify state. They can be synchronous or asynchronous.
+
+## Instructions
+- Always use regular functions for store actions
+- Always type action parameters and return values
+- Always use async/await for asynchronous actions
+- Always handle errors in async actions
+- Always update state directly using `.value` for refs
+- Never return state from actions - state is already accessible
+- Always use descriptive names for actions
+- Always group related actions together
+
+## Examples
+
+### Good
+```typescript
+export const useExampleStore = defineStore('example', () => {
+  const data = ref(null)
+  const loading = ref(false)
+  const error = ref<string | null>(null)
+  
+  async function fetchData(): Promise<void> {
+    loading.value = true
+    error.value = null
+    try {
+      const response = await api.get('/data')
+      data.value = response.data
+    } catch (err: any) {
+      error.value = err.message
+    } finally {
+      loading.value = false
+    }
+  }
+  
+  function reset(): void {
+    data.value = null
+    loading.value = false
+    error.value = null
+  }
+  
+  return {
+    data,
+    loading,
+    error,
+    fetchData,
+    reset
+  }
+})
+```
+
+### Bad
+```typescript
+export const useExampleStore = defineStore('example', () => {
+  const data = ref(null)
+  
+  async function fetchData() { // no return type
+    data.value = await api.get('/data') // no error handling
+  }
+  
+  return {
+    data,
+    fetchData
+  }
+})
+```
+
+## Rule
+Store exports and usage
+
+## Description
+All stores must be exported through `src/stores/index.ts` for centralized access. Use named imports for importing stores.
+
+## Instructions
+- Always export stores from `src/stores/index.ts`
+- Always use named exports for stores
+- Always import stores using named imports: `import { useAuthStore } from '@/stores'`
+- Always use store in components by calling store function: `const authStore = useAuthStore()`
+- Never import stores directly from module files
+- Always use store instance in component setup
+- Always access store state and methods through store instance
+
+## Examples
+
+### Good
+```typescript
+// src/stores/index.ts
+export { useAuthStore } from './modules/auth'
+export { useUserStore } from './modules/user'
+
+// In component
+<script setup lang="ts">
+import { useAuthStore } from '@/stores'
+
+const authStore = useAuthStore()
+console.log(authStore.isAuthenticated)
+authStore.login(credentials)
+</script>
+```
+
+### Bad
+```typescript
+// Direct import from module
+import { useAuthStore } from '@/stores/modules/auth' // wrong - should import from '@/stores'
+
+// In component
+<script setup lang="ts">
+import { useAuthStore } from '@/stores/modules/auth' // wrong
+</script>
+```
+
+## Rule
+Store reactivity
+
+## Description
+Pinia automatically makes stores reactive. In components, you can directly use store state, but outside components you need to use `storeToRefs` for reactivity.
+
+## Instructions
+- Always use store directly in components - it's automatically reactive
+- Always use `storeToRefs` when destructuring store outside components
+- Always access state through store instance in components
+- Never destructure store state directly in components without `storeToRefs`
+- Always use computed properties when you need derived state from store
+- Always watch store state using `watch(() => store.state, ...)` pattern
+
+## Examples
+
+### Good
+```vue
+<script setup lang="ts">
+import { useAuthStore } from '@/stores'
+
+const authStore = useAuthStore()
+
+// Direct access - automatically reactive
+watch(() => authStore.isAuthenticated, (isAuth) => {
+  console.log('Auth status changed:', isAuth)
+})
+</script>
+```
+
+```typescript
+// Outside component
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores'
+
+const authStore = useAuthStore()
+const { isAuthenticated, user } = storeToRefs(authStore) // reactive refs
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+import { useAuthStore } from '@/stores'
+
+const { isAuthenticated, user } = useAuthStore() // not reactive - missing storeToRefs
+</script>
+```

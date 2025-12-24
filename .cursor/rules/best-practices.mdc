@@ -1,0 +1,305 @@
+---
+description: General best practices, workflow, creating new pages/components/stores/API services
+---
+
+## Rule
+Use @/ alias for imports
+
+## Description
+The project uses `@/` alias for imports from `src/`. Always use this alias instead of relative paths for better readability and maintainability.
+
+## Instructions
+- Always use `@/` alias for imports from `src/` directory
+- Always use absolute paths with `@/` instead of relative paths
+- Always use `@/shared/` for shared resources
+- Always use `@/pages/` for page components
+- Always use `@/api/` for API services
+- Always use `@/stores/` for stores
+- Always use `@/router/` for router modules
+- Never use relative paths like `../../` when `@/` can be used
+- Always use consistent import paths across project
+
+## Examples
+
+### Good
+```typescript
+import { useAuthStore } from '@/stores'
+import UInput from '@/shared/ui/input/UInput.vue'
+import { UsersAPI } from '@/api'
+import { createSignInSchema } from '@/validations/schemas/auth'
+```
+
+### Bad
+```typescript
+import { useAuthStore } from '../../stores' // wrong - should use @/
+import UInput from '../../../shared/ui/input/UInput.vue' // wrong
+```
+
+## Rule
+Auto-imports usage
+
+## Description
+The project is configured with auto-imports for Vue composables, Vue Router, Pinia, and components. Do not import them explicitly.
+
+## Instructions
+- Never import Vue composables explicitly: `ref`, `computed`, `watch`, `onMounted`, etc.
+- Never import Vue Router composables explicitly: `useRouter`, `useRoute`
+- Never import Pinia composables explicitly: `defineStore`, `storeToRefs`
+- Never import components from `src/shared/ui/`, `src/pages/`, `src/layouts/` - they are auto-imported
+- Never import PrimeVue components explicitly
+- Always use auto-imported elements directly
+- Always check auto-imports configuration if something is not available
+
+## Examples
+
+### Good
+```vue
+<script setup lang="ts">
+// No imports needed for Vue composables
+const count = ref(0)
+const doubled = computed(() => count.value * 2)
+
+// No imports needed for router
+const router = useRouter()
+const route = useRoute()
+
+// No imports needed for components
+</script>
+
+<template>
+  <UInput v-model="value" />
+  <Button label="Click" />
+</template>
+```
+
+### Bad
+```vue
+<script setup lang="ts">
+import { ref, computed } from 'vue' // unnecessary
+import { useRouter, useRoute } from 'vue-router' // unnecessary
+import UInput from '@/shared/ui/input/UInput.vue' // unnecessary
+</script>
+```
+
+## Rule
+One file - one responsibility
+
+## Description
+Each file should have a single responsibility. This improves code readability, testability, and maintainability.
+
+## Instructions
+- Always keep single responsibility per file
+- Always separate types from implementation
+- Always separate styles from component logic
+- Always create separate files for complex functionality
+- Never mix multiple concerns in single file
+- Always group related functionality together
+- Always create separate files when file becomes too large (>300 lines)
+
+## Examples
+
+### Good
+```
+src/api/services/users/
+├── index.ts      // API methods
+└── types.ts      // Type definitions
+
+src/pages/home/
+├── QHome.vue     // Component logic
+└── QHome.sass    // Component styles
+```
+
+### Bad
+```
+src/api/services/users.ts // types and methods mixed
+src/pages/home/QHome.vue // styles inline in component
+```
+
+## Rule
+Creating new page
+
+## Description
+When creating a new page, follow the established process: create component, styles file, route, and register the route.
+
+## Instructions
+- Always create page component in `src/pages/{module}/` directory
+- Always use `Q` prefix for page component: `Q{Name}.vue`
+- Always create separate `.sass` file for page styles
+- Always create route module in `src/router/modules/{module}.ts`
+- Always register route module in `src/router/index.ts`
+- Always use lazy loading for page component in route
+- Always configure `meta.layout` and `meta.auth` in route
+
+## Examples
+
+### Good
+```
+1. Create component: src/pages/example/QExample.vue
+2. Create styles: src/pages/example/QExample.sass
+3. Create route: src/router/modules/example.ts
+4. Register route in src/router/index.ts
+```
+
+### Bad
+```
+// Creating page without proper structure
+src/pages/example.vue // wrong naming and structure
+```
+
+## Rule
+Creating new component
+
+## Description
+When creating a new UI component, create component, styles file, and if needed types file in the correct directory.
+
+## Instructions
+- Always create UI component in `src/shared/ui/{module}/` directory
+- Always use `U` prefix for UI component: `U{Name}.vue`
+- Always create separate `.sass` file for component styles
+- Always create `types.ts` file when component has complex types
+- Always use BEM methodology for CSS classes
+- Always type all props and emits
+- Always make component reusable and independent
+
+## Examples
+
+### Good
+```
+src/shared/ui/button/
+├── UButton.vue
+├── UButton.sass
+└── types.ts (if needed)
+```
+
+### Bad
+```
+src/shared/ui/Button.vue // wrong - missing U prefix and structure
+```
+
+## Rule
+Creating new store
+
+## Description
+When creating a new store, create module directory with `index.ts` for logic and `types.ts` for types.
+
+## Instructions
+- Always create store in `src/stores/modules/{module}/` directory
+- Always create `index.ts` for store logic
+- Always create `types.ts` for store types
+- Always use Composition API syntax
+- Always export store as named export: `export const use{Name}Store`
+- Always register store in `src/stores/index.ts`
+- Always type all state, getters and actions
+
+## Examples
+
+### Good
+```
+src/stores/modules/example/
+├── index.ts
+└── types.ts
+```
+
+### Bad
+```
+src/stores/example.ts // wrong - should be in modules/example/index.ts
+```
+
+## Rule
+Creating new API service
+
+## Description
+When creating a new API service, create module directory with `index.ts` for methods and `types.ts` for types.
+
+## Instructions
+- Always create API service in `src/api/services/{module}/` directory
+- Always create `index.ts` for API methods
+- Always create `types.ts` for API types
+- Always use `apiWrapper` for API methods
+- Always type all API methods
+- Always export service as default from `index.ts`
+- Always register service in `src/api/index.ts`
+
+## Examples
+
+### Good
+```
+src/api/services/example/
+├── index.ts
+└── types.ts
+```
+
+### Bad
+```
+src/api/example.ts // wrong - should be in services/example/
+```
+
+## Rule
+Code organization and modularity
+
+## Description
+Code must be organized modularly with clear separation of concerns. Use modular structure for all parts of the application.
+
+## Instructions
+- Always organize code by functionality/module
+- Always group related files together
+- Always create separate directories for complex modules
+- Always use consistent structure across modules
+- Always place shared code in `src/shared/` directory
+- Never duplicate code - extract to shared when reused
+- Always follow established directory structure patterns
+
+## Examples
+
+### Good
+```
+src/
+├── api/services/users/
+├── pages/users/
+├── stores/modules/users/
+└── router/modules/users.ts
+```
+
+### Bad
+```
+src/
+├── users-api.ts
+├── users-page.vue
+└── users-store.ts // not modular
+```
+
+## Rule
+TypeScript strict typing
+
+## Description
+Always use strict TypeScript typing. Type all data, functions, components, and API requests.
+
+## Instructions
+- Always type all function parameters and return values
+- Always type all variables when type cannot be inferred
+- Always type all props and emits in components
+- Always type all API requests and responses
+- Always type all store state and actions
+- Never use `any` type - use `unknown` instead
+- Always create type definitions for complex data structures
+
+## Examples
+
+### Good
+```typescript
+interface IUser {
+  id: string
+  name: string
+}
+
+function getUser(id: string): Promise<IUser> {
+  return api.get(`/users/${id}`)
+}
+```
+
+### Bad
+```typescript
+function getUser(id: any): Promise<any> {
+  return api.get(`/users/${id}`)
+}
+```
