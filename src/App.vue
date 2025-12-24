@@ -4,9 +4,12 @@ import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useMiniApp, useViewport } from 'vue-tg'
 
+import { useAuth } from '@/shared/composables/useAuth'
+
 const route = useRoute()
 const viewport = useViewport()
 const miniApp = useMiniApp()
+const { initTelegramUser } = useAuth()
 const layoutCache = new Map<string, Component>()
 
 const LayoutComponent = computed<Component>(() => {
@@ -24,6 +27,7 @@ onMounted(() => {
 
   if (miniApp.isReady) {
     viewport.expand()
+    initTelegramUser()
   }
 })
 </script>
