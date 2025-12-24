@@ -16,6 +16,7 @@ interface ImportMetaEnv {
   readonly FIREBASE_PRIVATE_KEY?: string
   readonly JWT_SECRET?: string
   readonly TELEGRAM_BOT_TOKEN?: string
+  readonly VITE_GOOGLE_APPLICATION_CREDENTIALS?: string
 }
 
 interface ImportMeta {

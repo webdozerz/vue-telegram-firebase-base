@@ -8,6 +8,7 @@ interface EnvConfig {
   IS_DEVELOPMENT: boolean
   APP_TITLE: string
   APP_VERSION: string
+  GOOGLE_APPLICATION_CREDENTIALS: string | undefined
 }
 
 function getEnvVar(
@@ -45,6 +46,7 @@ export const env: EnvConfig = {
   IS_DEVELOPMENT: import.meta.env.DEV,
   APP_TITLE: getEnvVar('VITE_APP_TITLE', 'PPHub'),
   APP_VERSION: getEnvVar('VITE_APP_VERSION', '0.0.1'),
+  GOOGLE_APPLICATION_CREDENTIALS: import.meta.env.VITE_GOOGLE_APPLICATION_CREDENTIALS,
 } as const
 
 // Валидация при загрузке (только для production)

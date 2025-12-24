@@ -44,3 +44,5 @@ package-lock.json
 .nitro
 .cache
 .vercel
+
+cert.json
