@@ -32,7 +32,11 @@
     "profile": {
       "title": "My projects",
       "createProject": "Add",
-      "loadingProfile": "Loading profile..."
+      "loadingProfile": "Loading profile...",
+      "username": "Username",
+      "userId": "User ID",
+      "fullName": "Full name",
+      "premium": "Premium"
     },
     "users": {
       "title": "Users",

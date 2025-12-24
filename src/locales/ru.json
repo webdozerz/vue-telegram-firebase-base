@@ -32,7 +32,11 @@
     "profile": {
       "title": "Мои проекты",
       "createProject": "Добавить",
-      "loadingProfile": "Загрузка профиля..."
+      "loadingProfile": "Загрузка профиля...",
+      "username": "Имя пользователя",
+      "userId": "ID пользователя",
+      "fullName": "Полное имя",
+      "premium": "Premium"
     },
     "users": {
       "title": "Пользователи",

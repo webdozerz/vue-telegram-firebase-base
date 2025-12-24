@@ -158,9 +158,17 @@ export declare namespace TelegramWebApps {
      */
     language_code?: string
     /**
-     * URL of the user’s profile photo. The photo can be in .jpeg or .svg formats. Only returned for Web Apps launched from the attachment menu.
+     * URL of the user's profile photo. The photo can be in .jpeg or .svg formats. Only returned for Web Apps launched from the attachment menu.
      */
     photo_url?: string
+    /**
+     * True, if this user is a Telegram Premium user.
+     */
+    is_premium?: boolean
+    /**
+     * True, if this user allows the bot to write messages to them.
+     */
+    allows_write_to_pm?: boolean
   }
 
   interface MainButton {
