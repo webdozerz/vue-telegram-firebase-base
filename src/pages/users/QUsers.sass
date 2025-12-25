@@ -1,2 +1,92 @@
+@use '@/styles/_breakpoints' as *
+
 .q-users
-  color: var(--text-primary)
+  margin-top: var(--spacing-24)
+
+  &__header
+    margin-bottom: var(--spacing-20)
+
+  &__title
+    font-size: var(--font-size-h2)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0
+
+  &__loading,
+  &__empty
+    text-align: center
+    padding: var(--spacing-48)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-m)
+
+  &__list
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-16)
+
+  &__item
+    background: var(--bg-filled)
+    border-radius: var(--radius-m)
+    padding: var(--spacing-20)
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+    display: flex
+    gap: var(--spacing-16)
+    align-items: flex-start
+
+  &__avatar
+    flex-shrink: 0
+    width: 56px
+    height: 56px
+    border-radius: 50%
+    overflow: hidden
+    background: var(--bg-secondary)
+
+  &__avatar-img
+    width: 100%
+    height: 100%
+    object-fit: cover
+
+  &__avatar-placeholder
+    width: 100%
+    height: 100%
+    display: flex
+    align-items: center
+    justify-content: center
+    font-size: var(--font-size-h4)
+    font-weight: var(--font-weight-semibold)
+    background: var(--color-primary)
+    color: white
+
+  &__info
+    flex: 1
+    min-width: 0
+
+  &__name
+    font-size: var(--font-size-h4)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0 0 var(--spacing-8) 0
+
+  &__bio
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    margin: 0 0 var(--spacing-12) 0
+    line-height: var(--line-height-normal)
+
+  &__tech
+    display: flex
+    flex-wrap: wrap
+    gap: var(--spacing-8)
+
+  &__tech-tag
+    margin: 0
+
+  @include B_576
+    margin-top: var(--spacing-16)
+
+    &__item
+      padding: var(--spacing-16)
+
+    &__avatar
+      width: 48px
+      height: 48px
