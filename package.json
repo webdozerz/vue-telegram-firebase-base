@@ -19,7 +19,10 @@
     "prepare": "husky",
     "release": "standard-version",
     "release:minor": "standard-version --release-as minor",
-    "release:major": "standard-version --release-as major"
+    "release:major": "standard-version --release-as major",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules",
+    "firebase:deploy:indexes": "firebase deploy --only firestore:indexes",
+    "firebase:deploy:firestore": "firebase deploy --only firestore"
   },
   "dependencies": {
     "@primeuix/themes": "^1.2.5",

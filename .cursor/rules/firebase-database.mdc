@@ -1,0 +1,630 @@
+---
+description: Firebase Firestore структура, Security Rules, Cloud Functions, маппинг из Supabase
+globs: ["**/firestore/**/*.ts", "**/firestore/**/*.js", "**/functions/**/*.ts", "firestore.rules", "firestore.indexes.json"]
+---
+
+## Rule
+Firestore структура коллекций
+
+## Description
+Firestore коллекции должны соответствовать структуре Supabase таблиц. Использовать иерархическую структуру с subcollections для связанных данных.
+
+## Instructions
+- Always use subcollections для связанных данных: `projects/{projectId}/ratings/{ratingId}`
+- Always store denormalized данные для оптимизации запросов: `authorUsername`, `authorDisplayName` в проектах
+- Always use DocumentReference или string ID для связей между коллекциями
+- Always store counters в родительских документах: `likesCount`, `commentsCount`, `viewsCount`
+- Never create flat структуру когда есть иерархия
+- Always use consistent naming: camelCase для полей, PascalCase для типов
+
+## Examples
+
+### Good
+```typescript
+// Иерархическая структура
+projects/{projectId}
+  - ratings/{ratingId}
+  - likes/{likeId}
+  - comments/{commentId}
+  - views/{viewId}
+
+// Denormalized данные в проекте
+interface IProject {
+  id: string
+  ownerId: string
+  authorUsername: string // denormalized
+  authorDisplayName: string // denormalized
+  likesCount: number // counter
+  commentsCount: number // counter
+}
+```
+
+### Bad
+```typescript
+// Плоская структура без иерархии
+projects/{projectId}
+ratings/{ratingId} // отдельная коллекция без связи
+likes/{likeId} // отдельная коллекция
+```
+
+## Rule
+Маппинг типов данных Supabase → Firestore
+
+## Description
+Все типы данных из Supabase должны быть правильно преобразованы в типы Firestore.
+
+## Instructions
+- Always convert `bigint` to `string` (для больших чисел) или `number` (если помещается)
+- Always convert `uuid` to `string`
+- Always convert `timestamptz` to Firestore `Timestamp`
+- Always convert `json`/`jsonb` to Firestore `map` или array
+- Always convert `text` to `string`
+- Always convert `integer`/`numeric` to `number`
+- Never use JavaScript `Date` для временных меток - использовать `Timestamp`
+- Always use `FieldValue.serverTimestamp()` для `createdAt` и `updatedAt`
+
+## Examples
+
+### Good
+```typescript
+import { Timestamp, FieldValue } from 'firebase/firestore'
+
+interface IUser {
+  id: string // bigint → string
+  telegramId: string // text → string
+  createdAt: Timestamp // timestamptz → Timestamp
+  techStack: string[] // json → array
+}
+
+// При создании документа
+await addDoc(collection(db, 'users'), {
+  ...userData,
+  createdAt: FieldValue.serverTimestamp(),
+  updatedAt: FieldValue.serverTimestamp()
+})
+```
+
+### Bad
+```typescript
+interface IUser {
+  id: number // wrong - bigint может не поместиться
+  createdAt: Date // wrong - должен быть Timestamp
+  techStack: object // wrong - должен быть array или map
+}
+```
+
+## Rule
+Security Rules для коллекций
+
+## Description
+Security Rules должны соответствовать RLS политикам из Supabase. Все правила должны проверять аутентификацию и авторизацию.
+
+## Instructions
+- Always check `request.auth != null` для защищенных операций
+- Always verify ownership через `resource.data.ownerId == request.auth.uid` или `request.auth.token.telegram_id`
+- Always allow read для публичных данных: projects, ratings, comments
+- Always restrict write operations to owners/creators
+- Always validate data structure in Security Rules
+- Always use helper functions для повторяющихся проверок
+- Never allow unrestricted write access
+- Always check data size limits: `request.resource.data.content.size() >= 2`
+
+## Examples
+
+### Good
+```javascript
+// firestore.rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function для проверки владельца
+    function isOwner(userId) {
+      return request.auth != null && 
+        (request.auth.uid == userId || 
+         request.auth.token.telegram_id == userId);
+    }
+    
+    // Projects - публичное чтение, владелец может изменять
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if isOwner(resource.data.ownerId);
+      
+      // Subcollections
+      match /ratings/{ratingId} {
+        allow read: if true;
+        allow create: if request.auth != null && 
+          request.resource.data.userId == request.auth.uid;
+        allow update, delete: if request.auth != null && 
+          resource.data.userId == request.auth.uid;
+      }
+      
+      match /likes/{likeId} {
+        allow read: if true;
+        allow create: if request.auth != null && 
+          request.resource.data.userId == request.auth.uid;
+        allow delete: if request.auth != null && 
+          resource.data.userId == request.auth.uid;
+      }
+      
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.auth != null && 
+          request.resource.data.userId == request.auth.uid &&
+          request.resource.data.content.size() >= 2;
+        allow update, delete: if request.auth != null && 
+          resource.data.userId == request.auth.uid;
+      }
+    }
+    
+    // Users - только свои данные
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow update: if isOwner(userId);
+      allow create: if request.auth != null && 
+        request.resource.data.id == request.auth.uid;
+    }
+  }
+}
+```
+
+### Bad
+```javascript
+// Небезопасные правила
+match /projects/{projectId} {
+  allow read, write: if true; // wrong - нет проверки авторизации
+  allow update: if request.auth != null; // wrong - нет проверки владельца
+}
+```
+
+## Rule
+Cloud Functions для триггеров
+
+## Description
+Триггеры из Supabase должны быть реализованы через Cloud Functions с соответствующими событиями.
+
+## Instructions
+- Always use `onCreate` для INSERT триггеров
+- Always use `onUpdate` для UPDATE триггеров
+- Always use `onDelete` для DELETE триггеров
+- Always use `onWrite` если нужна обработка всех операций
+- Always update denormalized данные в родительских документах
+- Always use transactions для атомарных операций
+- Always handle errors gracefully
+- Never perform heavy operations in triggers - use background functions
+- Always update `updatedAt` через Cloud Function если не используется Security Rules
+
+## Examples
+
+### Good
+```typescript
+// functions/src/index.ts
+import * as functions from 'firebase-functions'
+import * as admin from 'firebase-admin'
+
+admin.initializeApp()
+
+// Обновление updatedAt при изменении комментария
+export const updateCommentUpdatedAt = functions.firestore
+  .document('projects/{projectId}/comments/{commentId}')
+  .onUpdate(async (change, context) => {
+    const before = change.before.data()
+    const after = change.after.data()
+    
+    // Обновляем updatedAt только если изменился контент
+    if (before.content !== after.content) {
+      return change.after.ref.update({
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      })
+    }
+    return null
+  })
+
+// Пересчет рейтингов проекта
+export const updateProjectScores = functions.firestore
+  .document('projects/{projectId}/ratings/{ratingId}')
+  .onWrite(async (change, context) => {
+    const projectId = context.params.projectId
+    const projectRef = admin.firestore().doc(`projects/${projectId}`)
+    
+    return admin.firestore().runTransaction(async (transaction) => {
+      const projectDoc = await transaction.get(projectRef)
+      const project = projectDoc.data()
+      
+      if (!project) return null
+      
+      // Получаем все оценки проекта
+      const ratingsSnapshot = await admin.firestore()
+        .collection(`projects/${projectId}/ratings`)
+        .get()
+      
+      const ratings = ratingsSnapshot.docs.map(doc => doc.data())
+      const scoreCount = ratings.length
+      const scoreAvg = scoreCount > 0
+        ? ratings.reduce((sum, r) => sum + (r.score || 0), 0) / scoreCount
+        : 0
+      
+      transaction.update(projectRef, {
+        scoreCount,
+        scoreAvg: Math.round(scoreAvg * 100) / 100 // округление до 2 знаков
+      })
+      
+      return null
+    })
+  })
+
+// Обновление счетчиков лайков
+export const updateLikesCount = functions.firestore
+  .document('projects/{projectId}/likes/{likeId}')
+  .onWrite(async (change, context) => {
+    const projectId = context.params.projectId
+    const projectRef = admin.firestore().doc(`projects/${projectId}`)
+    const increment = change.before.exists ? -1 : 1
+    
+    return projectRef.update({
+      likesCount: admin.firestore.FieldValue.increment(increment)
+    })
+  })
+```
+
+### Bad
+```typescript
+// Неправильная реализация без транзакций
+export const updateProjectScores = functions.firestore
+  .document('projects/{projectId}/ratings/{ratingId}')
+  .onWrite(async (change, context) => {
+    // Wrong - нет транзакции, возможны race conditions
+    const projectRef = admin.firestore().doc(`projects/${projectId}`)
+    await projectRef.update({ scoreCount: newCount }) // может быть устаревшее значение
+  })
+```
+
+## Rule
+Проверка уникальности в Firestore
+
+## Description
+Firestore не поддерживает UNIQUE constraints, поэтому уникальность должна проверяться через Security Rules и Cloud Functions.
+
+## Instructions
+- Always check uniqueness через Security Rules с использованием `exists()` query
+- Always use Cloud Functions для сложных проверок уникальности
+- Always use composite keys для составной уникальности: `userId_projectId`
+- Always handle race conditions через transactions
+- Never rely only on client-side проверки уникальности
+- Always return clear error messages при нарушении уникальности
+
+## Examples
+
+### Good
+```typescript
+// Cloud Function для проверки уникальности лайка
+export const validateUniqueLike = functions.firestore
+  .document('projects/{projectId}/likes/{likeId}')
+  .onCreate(async (snapshot, context) => {
+    const { projectId } = context.params
+    const { userId } = snapshot.data()
+    
+    // Проверяем существование лайка от этого пользователя
+    const existingLike = await admin.firestore()
+      .collection(`projects/${projectId}/likes`)
+      .where('userId', '==', userId)
+      .limit(1)
+      .get()
+    
+    if (!existingLike.empty && existingLike.docs[0].id !== snapshot.id) {
+      // Удаляем дубликат
+      await snapshot.ref.delete()
+      throw new functions.https.HttpsError(
+        'already-exists',
+        'User has already liked this project'
+      )
+    }
+    
+    return null
+  })
+```
+
+```javascript
+// Security Rules проверка
+match /projects/{projectId}/likes/{likeId} {
+  allow create: if request.auth != null && 
+    request.resource.data.userId == request.auth.uid &&
+    // Проверка через запрос (может быть медленным для больших коллекций)
+    !exists(/databases/$(database)/documents/projects/$(projectId)/likes/$(request.resource.data.userId + '_' + projectId));
+}
+```
+
+### Bad
+```typescript
+// Только клиентская проверка - небезопасно
+const existingLike = await getDocs(
+  query(
+    collection(db, `projects/${projectId}/likes`),
+    where('userId', '==', userId)
+  )
+)
+if (!existingLike.empty) {
+  // Wrong - можно обойти эту проверку
+  throw new Error('Already liked')
+}
+```
+
+## Rule
+Индексы Firestore
+
+## Description
+Создавать составные индексы для всех запросов с фильтрацией и сортировкой.
+
+## Instructions
+- Always create composite indexes для запросов с `where` и `orderBy`
+- Always create indexes для частых запросов заранее
+- Always document indexes в `firestore.indexes.json`
+- Never create indexes для single-field queries (автоматически создаются)
+- Always use descending indexes для сортировки по дате
+- Always test queries before deploying indexes
+
+## Examples
+
+### Good
+```json
+// firestore.indexes.json
+{
+  "indexes": [
+    {
+      "collectionGroup": "ratings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "projectId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "projects",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "scoreAvg", "order": "DESCENDING" },
+        { "fieldPath": "scoreCount", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "comments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "projectId", "order": "ASCENDING" },
+        { "fieldPath": "parentId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
+```
+
+### Bad
+```json
+// Неполные индексы или отсутствие документации
+{
+  "indexes": [] // wrong - нет индексов для запросов
+}
+```
+
+## Rule
+Реализация представлений (Views) через Firestore queries
+
+## Description
+Представления из Supabase должны быть реализованы через Firestore queries или denormalized коллекции.
+
+## Instructions
+- Always use Firestore queries для простых представлений: `recent_projects`, `top_projects`
+- Always consider denormalization для сложных JOIN операций: `projects_with_authors`
+- Always store computed fields для сортировки: `scoreTotal`, `hoursAgo`
+- Always use Cloud Functions для поддержания denormalized данных в актуальном состоянии
+- Never perform multiple queries когда можно использовать один с denormalization
+- Always cache результаты сложных queries если данные не часто меняются
+
+## Examples
+
+### Good
+```typescript
+// Реализация recent_projects через query
+const getRecentProjects = async () => {
+  const sevenDaysAgo = Timestamp.fromDate(
+    new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+  )
+  
+  const snapshot = await getDocs(
+    query(
+      collection(db, 'projects'),
+      where('createdAt', '>=', sevenDaysAgo),
+      orderBy('createdAt', 'desc'),
+      limit(20)
+    )
+  )
+  
+  return snapshot.docs.map(doc => ({
+    ...doc.data(),
+    hoursAgo: Math.floor(
+      (Date.now() - doc.data().createdAt.toMillis()) / (1000 * 60 * 60)
+    )
+  }))
+}
+
+// Реализация top_projects через query с denormalized полем
+const getTopProjects = async () => {
+  const snapshot = await getDocs(
+    query(
+      collection(db, 'projects'),
+      where('scoreCount', '>=', 3),
+      orderBy('scoreTotal', 'desc'),
+      orderBy('scoreCount', 'desc'),
+      limit(10)
+    )
+  )
+  
+  return snapshot.docs.map(doc => doc.data())
+}
+
+// Cloud Function для поддержания scoreTotal
+export const updateScoreTotal = functions.firestore
+  .document('projects/{projectId}')
+  .onUpdate(async (change, context) => {
+    const { scoreAvg, scoreCount } = change.after.data()
+    const scoreTotal = (scoreAvg || 0) * (scoreCount || 0)
+    
+    return change.after.ref.update({ scoreTotal })
+  })
+```
+
+### Bad
+```typescript
+// Неэффективная реализация с множественными запросами
+const getProjectsWithAuthors = async () => {
+  const projects = await getDocs(collection(db, 'projects'))
+  const projectsWithAuthors = await Promise.all(
+    projects.docs.map(async (doc) => {
+      const user = await getDoc(doc(db, `users/${doc.data().ownerId}`))
+      // Wrong - N+1 проблема, много запросов
+      return { ...doc.data(), author: user.data() }
+    })
+  )
+  return projectsWithAuthors
+}
+```
+
+## Rule
+Обработка больших чисел (bigint)
+
+## Description
+PostgreSQL `bigint` может не поместиться в JavaScript `number`, поэтому использовать `string` для ID.
+
+## Instructions
+- Always use `string` для `bigint` полей которые используются как ID
+- Always convert `bigint` to `string` при миграции данных
+- Always use `string` для сравнения и поиска ID
+- Never use `number` для больших чисел которые могут превысить `Number.MAX_SAFE_INTEGER`
+- Always document какие поля являются `bigint` в типах
+
+## Examples
+
+### Good
+```typescript
+interface IProject {
+  id: string // bigint → string
+  ownerId: string // bigint → string
+}
+
+// При работе с ID
+const projectId: string = '1234567890123456789' // string, не number
+await getDoc(doc(db, `projects/${projectId}`))
+```
+
+### Bad
+```typescript
+interface IProject {
+  id: number // wrong - bigint может не поместиться
+}
+
+const projectId: number = 1234567890123456789 // может потерять точность
+```
+
+## Rule
+Валидация данных в Security Rules
+
+## Description
+Все ограничения из Supabase (CHECK constraints, NOT NULL, размеры) должны быть реализованы в Security Rules.
+
+## Instructions
+- Always validate required fields: `request.resource.data.hasAll(['field1', 'field2'])`
+- Always validate field types: `request.resource.data.field is string`
+- Always validate string lengths: `request.resource.data.content.size() >= 2`
+- Always validate number ranges: `request.resource.data.score >= 1 && request.resource.data.score <= 5`
+- Always validate email format если используется: `request.resource.data.email.matches('.*@.*')`
+- Never trust client-side validation alone
+- Always return clear error messages
+
+## Examples
+
+### Good
+```javascript
+match /projects/{projectId}/comments/{commentId} {
+  allow create: if request.auth != null && 
+    request.resource.data.userId == request.auth.uid &&
+    request.resource.data.hasAll(['projectId', 'userId', 'content']) &&
+    request.resource.data.content is string &&
+    request.resource.data.content.size() >= 2 &&
+    request.resource.data.content.size() <= 5000;
+    
+  allow update: if request.auth != null && 
+    resource.data.userId == request.auth.uid &&
+    request.resource.data.content is string &&
+    request.resource.data.content.size() >= 2 &&
+    request.resource.data.content.size() <= 5000;
+}
+```
+
+### Bad
+```javascript
+// Нет валидации
+match /projects/{projectId}/comments/{commentId} {
+  allow create: if request.auth != null; // wrong - нет проверки данных
+}
+```
+
+## Rule
+Миграция данных из Supabase
+
+## Description
+При миграции данных из Supabase в Firestore необходимо правильно преобразовать типы и структуру.
+
+## Instructions
+- Always convert `bigint` ID to `string` при экспорте данных
+- Always convert `timestamptz` to Firestore `Timestamp`
+- Always convert `json`/`jsonb` to Firestore `map` or `array`
+- Always create denormalized данные для оптимизации запросов
+- Always migrate foreign keys как `DocumentReference` или `string` ID
+- Always use batch writes для эффективной миграции
+- Always validate данные после миграции
+- Never migrate sensitive данные без шифрования
+
+## Examples
+
+### Good
+```typescript
+// Скрипт миграции
+import { Timestamp } from 'firebase/firestore'
+import { writeBatch, doc } from 'firebase/firestore'
+
+const migrateProjects = async (supabaseProjects: SupabaseProject[]) => {
+  const batch = writeBatch(db)
+  const batchSize = 500 // Firestore limit
+  
+  for (let i = 0; i < supabaseProjects.length; i += batchSize) {
+    const chunk = supabaseProjects.slice(i, i + batchSize)
+    
+    chunk.forEach((project) => {
+      const projectRef = doc(db, `projects/${project.id.toString()}`)
+      
+      batch.set(projectRef, {
+        id: project.id.toString(), // bigint → string
+        ownerId: project.owner_id.toString(), // bigint → string
+        createdAt: Timestamp.fromDate(new Date(project.created_at)), // timestamptz → Timestamp
+        title: project.title || '',
+        tags: project.tags || [], // jsonb → array
+        // ... остальные поля
+      })
+    })
+    
+    await batch.commit()
+  }
+}
+```
+
+### Bad
+```typescript
+// Неправильная миграция без преобразования типов
+const migrateProjects = async (projects: any[]) => {
+  projects.forEach(async (project) => {
+    await addDoc(collection(db, 'projects'), project) // wrong - типы не преобразованы
+  })
+}
+```

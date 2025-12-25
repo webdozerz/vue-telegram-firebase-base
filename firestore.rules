@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============================================
+    // Вспомогательные функции
+    // ============================================
+    
+    // Проверка аутентификации
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Проверка что пользователь является владельцем
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Проверка что пользователь является автором
+    function isAuthor(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Проверка что projectId соответствует родительскому документу
+    function isValidProjectId(projectId) {
+      return request.resource.data.project_id == projectId;
+    }
+    
+    // Проверка что userId соответствует родительскому документу
+    function isValidUserId(userId) {
+      return request.resource.data.user_id == userId;
+    }
+    
+    // ============================================
+    // Коллекция users
+    // ============================================
+    
+    match /users/{userId} {
+      // Service role может выполнять все операции
+      allow read, write: if isAuthenticated() && 
+                            request.auth.token.role == 'service_role';
+      
+      // Пользователи могут читать свои данные и публичные данные других пользователей
+      allow read: if isAuthenticated();
+      
+      // Создание профиля - только авторизованные пользователи
+      // userId должен соответствовать request.auth.uid (ID документа = ID пользователя в Auth)
+      allow create: if isAuthenticated() && 
+                       userId == request.auth.uid &&
+                       // Валидация обязательных полей
+                       request.resource.data.keys().hasAll(['telegram_id', 'created_at']) &&
+                       request.resource.data.telegram_id is string &&
+                       request.resource.data.created_at is timestamp &&
+                       // user_id должен соответствовать userId
+                       (!('user_id' in request.resource.data) || 
+                        request.resource.data.user_id == userId);
+      
+      // Обновление - только владелец профиля
+      allow update: if isOwner(userId) &&
+                        // Нельзя изменить telegram_id и created_at
+                        request.resource.data.telegram_id == resource.data.telegram_id &&
+                        request.resource.data.created_at == resource.data.created_at;
+      
+      // Удаление - только владелец профиля
+      allow delete: if isOwner(userId);
+      
+      // ============================================
+      // Subcollection: users/{userId}/sessions
+      // ============================================
+      
+      match /sessions/{sessionId} {
+        // Чтение - только владелец сессии
+        allow read: if isAuthenticated() && 
+                       (resource.data.user_id == request.auth.uid ||
+                        userId == request.auth.uid);
+        
+        // Создание сессии - только владелец
+        allow create: if isAuthenticated() && 
+                         userId == request.auth.uid &&
+                         request.resource.data.user_id == request.auth.uid &&
+                         // Валидация обязательных полей
+                         request.resource.data.keys().hasAll(['user_id', 'session_token', 'expires_at']) &&
+                         request.resource.data.user_id is string &&
+                         request.resource.data.session_token is string &&
+                         request.resource.data.expires_at is timestamp;
+        
+        // Обновление сессии - только владелец
+        allow update: if isAuthenticated() && 
+                         userId == request.auth.uid &&
+                         resource.data.user_id == request.auth.uid &&
+                         // Нельзя изменить user_id и session_token
+                         request.resource.data.user_id == resource.data.user_id &&
+                         request.resource.data.session_token == resource.data.session_token;
+        
+        // Удаление сессии - только владелец
+        allow delete: if isAuthenticated() && 
+                         userId == request.auth.uid &&
+                         resource.data.user_id == request.auth.uid;
+      }
+    }
+    
+    // ============================================
+    // Коллекция projects
+    // ============================================
+    
+    match /projects/{projectId} {
+      // Чтение - все авторизованные пользователи могут читать проекты
+      allow read: if isAuthenticated();
+      
+      // Создание проекта - только авторизованные пользователи
+      allow create: if isAuthenticated() &&
+                       request.resource.data.owner_id == request.auth.uid &&
+                       // Валидация обязательных полей
+                       request.resource.data.keys().hasAll(['owner_id', 'created_at']) &&
+                       request.resource.data.owner_id is string &&
+                       request.resource.data.created_at is timestamp &&
+                       // Валидация опциональных полей
+                       (!('title' in request.resource.data) || 
+                        (request.resource.data.title is string && 
+                         request.resource.data.title.size() <= 200)) &&
+                       (!('description' in request.resource.data) || 
+                        request.resource.data.description is string) &&
+                       (!('tags' in request.resource.data) || 
+                        request.resource.data.tags is list) &&
+                       (!('demo_url' in request.resource.data) || 
+                        request.resource.data.demo_url is string) &&
+                       (!('repo_url' in request.resource.data) || 
+                        request.resource.data.repo_url is string) &&
+                       (!('score_avg' in request.resource.data) || 
+                        request.resource.data.score_avg is number) &&
+                       (!('score_count' in request.resource.data) || 
+                        request.resource.data.score_count is int);
+      
+      // Обновление проекта - только владелец
+      allow update: if isAuthenticated() &&
+                      resource.data.owner_id == request.auth.uid &&
+                      // Нельзя изменить owner_id и created_at
+                      request.resource.data.owner_id == resource.data.owner_id &&
+                      request.resource.data.created_at == resource.data.created_at &&
+                      // Валидация полей при обновлении
+                      (!('title' in request.resource.data) || 
+                       (request.resource.data.title is string && 
+                        request.resource.data.title.size() <= 200)) &&
+                      (!('description' in request.resource.data) || 
+                       request.resource.data.description is string) &&
+                      (!('tags' in request.resource.data) || 
+                       request.resource.data.tags is list);
+      
+      // Удаление проекта - только владелец
+      allow delete: if isAuthenticated() &&
+                       resource.data.owner_id == request.auth.uid;
+      
+      // ============================================
+      // Subcollection: projects/{projectId}/ratings
+      // ============================================
+      
+      match /ratings/{ratingId} {
+        // Чтение оценок - все авторизованные пользователи
+        allow read: if isAuthenticated();
+        
+        // Создание оценки - только авторизованные пользователи
+        allow create: if isAuthenticated() &&
+                         isValidProjectId(projectId) &&
+                         request.resource.data.user_id == request.auth.uid &&
+                         request.resource.data.project_id == projectId &&
+                         // Валидация обязательных полей
+                         request.resource.data.keys().hasAll(['project_id', 'user_id', 'created_at']) &&
+                         request.resource.data.project_id is string &&
+                         request.resource.data.user_id is string &&
+                         request.resource.data.created_at is timestamp &&
+                         // Валидация score (предполагаем диапазон 1-5)
+                         (!('score' in request.resource.data) || 
+                          (request.resource.data.score is int &&
+                           request.resource.data.score >= 1 &&
+                           request.resource.data.score <= 5)) &&
+                         (!('comment' in request.resource.data) || 
+                          request.resource.data.comment is string);
+        
+        // Обновление оценки - только автор оценки
+        allow update: if isAuthenticated() &&
+                         resource.data.user_id == request.auth.uid &&
+                         resource.data.project_id == projectId &&
+                         // Нельзя изменить project_id, user_id и created_at
+                         request.resource.data.project_id == resource.data.project_id &&
+                         request.resource.data.user_id == resource.data.user_id &&
+                         request.resource.data.created_at == resource.data.created_at &&
+                         // Валидация score при обновлении
+                         (!('score' in request.resource.data) || 
+                          (request.resource.data.score is int &&
+                           request.resource.data.score >= 1 &&
+                           request.resource.data.score <= 5));
+        
+        // Удаление оценки - только автор оценки
+        allow delete: if isAuthenticated() &&
+                         resource.data.user_id == request.auth.uid;
+      }
+      
+      // ============================================
+      // Subcollection: projects/{projectId}/likes
+      // ============================================
+      
+      match /likes/{likeId} {
+        // Чтение лайков - все авторизованные пользователи
+        allow read: if isAuthenticated();
+        
+        // Создание лайка - только авторизованные пользователи
+        // Проверка уникальности: один пользователь может лайкнуть проект только один раз
+        allow create: if isAuthenticated() &&
+                         isValidProjectId(projectId) &&
+                         request.resource.data.user_id == request.auth.uid &&
+                         request.resource.data.project_id == projectId &&
+                         // Валидация обязательных полей
+                         request.resource.data.keys().hasAll(['project_id', 'user_id', 'created_at']) &&
+                         request.resource.data.project_id is string &&
+                         request.resource.data.user_id is string &&
+                         request.resource.data.created_at is timestamp &&
+                         // Проверка уникальности через запрос (может быть медленным для больших коллекций)
+                         // В идеале это должно быть реализовано через Cloud Function
+                         !exists(/databases/$(database)/documents/projects/$(projectId)/likes/$(request.resource.data.user_id + '_' + projectId));
+        
+        // Обновление лайков запрещено (лайки не изменяются)
+        allow update: if false;
+        
+        // Удаление лайка - только автор лайка
+        allow delete: if isAuthenticated() &&
+                        resource.data.user_id == request.auth.uid;
+      }
+      
+      // ============================================
+      // Subcollection: projects/{projectId}/comments
+      // ============================================
+      
+      match /comments/{commentId} {
+        // Чтение комментариев - все авторизованные пользователи
+        allow read: if isAuthenticated();
+        
+        // Создание комментария - только авторизованные пользователи
+        allow create: if isAuthenticated() &&
+                         isValidProjectId(projectId) &&
+                         request.resource.data.user_id == request.auth.uid &&
+                         request.resource.data.project_id == projectId &&
+                         // Валидация обязательных полей
+                         request.resource.data.keys().hasAll(['project_id', 'user_id', 'content', 'created_at']) &&
+                         request.resource.data.project_id is string &&
+                         request.resource.data.user_id is string &&
+                         request.resource.data.content is string &&
+                         request.resource.data.created_at is timestamp &&
+                         // Валидация content (минимум 2 символа, максимум 5000)
+                         request.resource.data.content.size() >= 2 &&
+                         request.resource.data.content.size() <= 5000 &&
+                         // Валидация parent_id если указан (для вложенных комментариев)
+                         (!('parent_id' in request.resource.data) || 
+                          request.resource.data.parent_id is string);
+        
+        // Обновление комментария - только автор комментария
+        allow update: if isAuthenticated() &&
+                        resource.data.user_id == request.auth.uid &&
+                        resource.data.project_id == projectId &&
+                        // Нельзя изменить project_id, user_id, created_at и parent_id
+                        request.resource.data.project_id == resource.data.project_id &&
+                        request.resource.data.user_id == resource.data.user_id &&
+                        request.resource.data.created_at == resource.data.created_at &&
+                        (!('parent_id' in request.resource.data) || 
+                         request.resource.data.parent_id == resource.data.parent_id) &&
+                        // Валидация content при обновлении
+                        request.resource.data.content is string &&
+                        request.resource.data.content.size() >= 2 &&
+                        request.resource.data.content.size() <= 5000 &&
+                        // updated_at должен обновляться автоматически (через Cloud Function)
+                        (!('updated_at' in request.resource.data) || 
+                         request.resource.data.updated_at is timestamp);
+        
+        // Удаление комментария - только автор комментария
+        allow delete: if isAuthenticated() &&
+                         resource.data.user_id == request.auth.uid;
+      }
+      
+      // ============================================
+      // Subcollection: projects/{projectId}/views
+      // ============================================
+      
+      match /views/{viewId} {
+        // Создание просмотра - все (включая анонимных пользователей)
+        allow create: if isValidProjectId(projectId) &&
+                         request.resource.data.project_id == projectId &&
+                         // Валидация обязательных полей
+                         request.resource.data.keys().hasAll(['project_id', 'viewed_at']) &&
+                         request.resource.data.project_id is string &&
+                         request.resource.data.viewed_at is timestamp &&
+                         // user_id опциональный (для анонимных просмотров)
+                         (!('user_id' in request.resource.data) || 
+                          request.resource.data.user_id is string) &&
+                         (!('ip_hash' in request.resource.data) || 
+                          request.resource.data.ip_hash is string);
+        
+        // Чтение просмотров - только авторизованные пользователи (для аналитики)
+        allow read: if isAuthenticated();
+        
+        // Обновление просмотров запрещено (просмотры не изменяются)
+        allow update: if false;
+        
+        // Удаление просмотров запрещено (просмотры не удаляются)
+        allow delete: if false;
+      }
+    }
+  }
+}
+
