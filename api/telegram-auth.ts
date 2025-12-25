@@ -1,33 +1,61 @@
 /* eslint-disable node/prefer-global/process */
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import * as admin from 'firebase-admin'
+import { getApps } from 'firebase-admin/app'
 import * as crypto from 'node:crypto'
 
 // Инициализация Firebase Admin (только один раз)
-if (!admin.apps || admin.apps.length === 0) {
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n')
+let firebaseAdminInitialized = false
 
-  if (!privateKey || !process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL) {
-    console.error('[TelegramAuth] ❌ Firebase Admin credentials are not properly configured:', {
-      hasPrivateKey: !!privateKey,
-      hasProjectId: !!process.env.FIREBASE_PROJECT_ID,
-      hasClientEmail: !!process.env.FIREBASE_CLIENT_EMAIL,
-    })
+if (getApps().length === 0) {
+  // Пробуем получить credentials из переменной окружения GOOGLE_APPLICATION_CREDENTIALS
+  // (поддерживаем оба варианта: с префиксом VITE_ и без)
+  const credentialsJson = process.env.GOOGLE_APPLICATION_CREDENTIALS
+    || process.env.VITE_GOOGLE_APPLICATION_CREDENTIALS
+
+  if (!credentialsJson) {
+    console.error('[TelegramAuth] ❌ GOOGLE_APPLICATION_CREDENTIALS не установлена')
+    firebaseAdminInitialized = false
   }
   else {
-    console.log('[TelegramAuth] ✅ Инициализация Firebase Admin SDK')
-    admin.initializeApp({
-      credential: admin.credential.cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey,
-      }),
-    })
-    console.log('[TelegramAuth] ✅ Firebase Admin SDK инициализирован:', {
-      projectId: process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    })
+    try {
+      // Парсим JSON из переменной окружения
+      const credentials = JSON.parse(credentialsJson)
+
+      // Обрабатываем private_key (заменяем \\n на \n)
+      if (credentials.private_key) {
+        credentials.private_key = credentials.private_key.replace(/\\n/g, '\n')
+      }
+
+      // Проверяем, что admin.credential существует
+      if (!admin.credential || typeof admin.credential.cert !== 'function') {
+        throw new Error('admin.credential.cert is not available')
+      }
+
+      console.log('[TelegramAuth] ✅ Инициализация Firebase Admin SDK')
+      admin.initializeApp({
+        credential: admin.credential.cert(credentials),
+      })
+      firebaseAdminInitialized = true
+      console.log('[TelegramAuth] ✅ Firebase Admin SDK инициализирован:', {
+        projectId: credentials.project_id,
+        clientEmail: credentials.client_email,
+      })
+    }
+    catch (error) {
+      console.error('[TelegramAuth] ❌ Ошибка при инициализации Firebase Admin SDK:', {
+        error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined,
+        hasCredentialsJson: !!credentialsJson,
+        credentialsJsonLength: credentialsJson?.length,
+      })
+      firebaseAdminInitialized = false
+    }
   }
+}
+else {
+  firebaseAdminInitialized = true
 }
 
 interface TelegramUser {
@@ -223,6 +251,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       })
       return res.status(401).json({ error: 'initData expired' })
     }
+  }
+
+  // Проверяем, что Firebase Admin SDK инициализирован
+  if (!firebaseAdminInitialized || getApps().length === 0) {
+    console.error('[TelegramAuth] ❌ Firebase Admin SDK не инициализирован')
+    return res.status(500).json({ error: 'Firebase Admin SDK not initialized' })
+  }
+
+  // Проверяем, что admin.auth доступен
+  if (!admin.auth || typeof admin.auth !== 'function') {
+    console.error('[TelegramAuth] ❌ admin.auth is not available')
+    return res.status(500).json({ error: 'Firebase Admin Auth not available' })
   }
 
   try {
