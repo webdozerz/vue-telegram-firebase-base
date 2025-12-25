@@ -11,3 +11,9 @@ export async function getTelegramAuthToken(initData: string): Promise<string> {
   })
   return response.data.token
 }
+
+const Auth = {
+  getTelegramAuthToken,
+}
+
+export default Auth

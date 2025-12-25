@@ -11,7 +11,7 @@ const authStore = useAuthStore()
 const { t } = useI18n()
 
 const user = computed(() => authStore.telegramUser)
-const ownerId = computed(() => user.value?.id ? Number(user.value.id) : undefined)
+const ownerId = computed(() => user.value?.id ? String(user.value.id) : undefined)
 
 const { projects, isLoading } = useProjects(ownerId)
 
