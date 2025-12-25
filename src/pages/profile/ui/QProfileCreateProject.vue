@@ -46,14 +46,15 @@ const newTag = ref('')
 
 function addTag() {
   if (newTag.value.trim() && form.values.tags && !form.values.tags.includes(newTag.value.trim())) {
-    form.values.tags.push(newTag.value.trim())
+    form.setFieldValue('tags', [...form.values.tags, newTag.value.trim()])
     newTag.value = ''
   }
 }
 
 function removeTag(index: number) {
   if (form.values.tags) {
-    form.values.tags.splice(index, 1)
+    const newTags = form.values.tags.filter((_, i) => i !== index)
+    form.setFieldValue('tags', newTags)
   }
 }
 
@@ -210,7 +211,6 @@ function handleClose() {
           type="submit"
           :label="t('forms.project.createButton')"
           :loading="isCreating"
-          :disabled="!form.meta.value.valid"
         />
       </div>
     </form>
