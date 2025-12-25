@@ -1,7 +1,7 @@
 /* eslint-disable node/prefer-global/process */
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import * as admin from 'firebase-admin'
-import { getApps } from 'firebase-admin/app'
+import { cert, getApps, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
 import * as crypto from 'node:crypto'
 
 // Инициализация Firebase Admin (только один раз)
@@ -59,14 +59,9 @@ if (getApps().length === 0) {
         credentials.private_key = credentials.private_key.replace(/\\n/g, '\n')
       }
 
-      // Проверяем, что admin.credential существует
-      if (!admin.credential || typeof admin.credential.cert !== 'function') {
-        throw new Error('admin.credential.cert is not available')
-      }
-
       console.log('[TelegramAuth] ✅ Инициализация Firebase Admin SDK')
-      admin.initializeApp({
-        credential: admin.credential.cert(credentials),
+      initializeApp({
+        credential: cert(credentials),
       })
       firebaseAdminInitialized = true
       console.log('[TelegramAuth] ✅ Firebase Admin SDK инициализирован:', {
@@ -291,9 +286,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Firebase Admin SDK not initialized' })
   }
 
-  // Проверяем, что admin.auth доступен
-  if (!admin.auth || typeof admin.auth !== 'function') {
-    console.error('[TelegramAuth] ❌ admin.auth is not available')
+  // Проверяем, что getAuth доступен
+  if (typeof getAuth !== 'function') {
+    console.error('[TelegramAuth] ❌ getAuth is not available')
     return res.status(500).json({ error: 'Firebase Admin Auth not available' })
   }
 
@@ -306,7 +301,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     // Создаем кастомный токен с uid = Telegram user ID (как строка)
-    const customToken = await admin.auth().createCustomToken(String(user.id), {
+    const customToken = await getAuth().createCustomToken(String(user.id), {
       telegram_id: user.id,
       first_name: user.first_name,
       last_name: user.last_name,
