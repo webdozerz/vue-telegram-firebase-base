@@ -68,7 +68,7 @@ function handleSubmit() {
       await createProjectAsync({
         title: values.title,
         description: values.description,
-        tags: values.tags || [],
+        tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
         demo_url: values.demo_url || null,
         repo_url: values.repo_url || null,
         owner_id: ownerId.value,
@@ -135,35 +135,37 @@ function handleClose() {
         <label class="q-profile-create-project__label">
           {{ t('forms.project.tagsLabel') }}
         </label>
-        <div class="q-profile-create-project__tags-input">
+        <InputGroup class="q-profile-create-project__tags-input">
           <InputText
             v-model="newTag"
             :placeholder="t('forms.project.tagPlaceholder')"
             class="q-profile-create-project__input"
             @keydown.enter.prevent="addTag"
           />
-          <Button
-            type="button"
-            :label="t('forms.project.addTag')"
-            icon="pi pi-plus"
-            @click="addTag"
-          />
-        </div>
+          <InputGroupAddon>
+            <Button
+              type="button"
+              :label="t('forms.project.addTag')"
+              icon="pi pi-plus"
+              @click="addTag"
+            />
+          </InputGroupAddon>
+        </InputGroup>
         <div v-if="form.values.tags && form.values.tags.length > 0" class="q-profile-create-project__tags">
-          <Tag
+          <Chip
             v-for="(tag, index) in form.values.tags"
             :key="index"
-            :value="tag"
+            :label="tag || ''"
+            removable
             class="q-profile-create-project__tag"
           >
-            <template #default>
-              {{ tag }}
+            <template #removeicon>
               <i
                 class="pi pi-times q-profile-create-project__tag-remove"
                 @click="removeTag(index)"
               />
             </template>
-          </Tag>
+          </Chip>
         </div>
       </div>
 
