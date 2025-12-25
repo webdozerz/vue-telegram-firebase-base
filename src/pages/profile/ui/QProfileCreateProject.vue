@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { toTypedSchema } from '@vee-validate/yup'
+import { getAuth } from 'firebase/auth'
 import { useField, useForm } from 'vee-validate'
 
 import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
 import { showError } from '@/shared/utils/toast-helper/toastHelper'
-import { useAuthStore } from '@/stores/modules/auth'
 import { createProjectSchema } from '@/validations/schemas/project'
 
 interface Props {
@@ -21,13 +21,13 @@ interface Emits {
 defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const authStore = useAuthStore()
 const { t } = useI18n()
+const auth = getAuth()
 
-const user = computed(() => authStore.telegramUser)
-const ownerId = computed(() => user.value?.id ? Number(user.value.id) : undefined)
+// Используем Firebase Auth UID вместо Telegram ID
+const ownerId = computed(() => auth.currentUser?.uid)
 
-const { createProjectAsync, isCreating } = useProjects(ownerId)
+const { createProjectAsync, isCreating } = useProjects()
 
 const schema = toTypedSchema(createProjectSchema())
 

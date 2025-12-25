@@ -34,7 +34,9 @@ function parseBoolean(value: string, defaultValue: boolean = false): boolean {
 }
 
 export const env: EnvConfig = {
-  API_BASE_URL: getEnvVar('VITE_API_BASE_URL'),
+  // В dev режиме используем пустую строку для относительных путей (Vercel API routes)
+  // В production должен быть установлен полный URL
+  API_BASE_URL: getEnvVar('VITE_API_BASE_URL', import.meta.env.DEV ? '' : ''),
   API_TIMEOUT: Number.parseInt(
     getEnvVar('VITE_API_TIMEOUT', '30000'),
     10,

@@ -1,18 +1,22 @@
 import type { ComputedRef, Ref } from 'vue'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { getAuth } from 'firebase/auth'
 
 import { Projects } from '@/api/services'
 import type { ICreateProject, IUpdateProject } from '@/api/services/projects/types'
 
-export function useProjects(ownerId?: number | Ref<number | undefined> | ComputedRef<number | undefined>) {
+export function useProjects(ownerId?: string | Ref<string | undefined> | ComputedRef<string | undefined>) {
   const queryClient = useQueryClient()
+  const auth = getAuth()
 
+  // Используем Firebase Auth UID, если ownerId не передан
   const ownerIdValue = computed(() => {
-    if (ownerId === undefined) {
-      return undefined
+    if (ownerId !== undefined) {
+      return typeof ownerId === 'string' ? ownerId : ownerId.value
     }
-    return typeof ownerId === 'number' ? ownerId : ownerId.value
+    // Если ownerId не передан, используем текущего пользователя Firebase Auth
+    return auth.currentUser?.uid
   })
 
   const {

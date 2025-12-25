@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import type { User } from 'firebase/auth'
 import { defineStore } from 'pinia'
 
 import { ACCESS_TOKEN_KEY } from '@/shared/constants/tokens'
@@ -12,6 +13,10 @@ export const useAuthStore = defineStore('auth', () => {
   const userEmail = ref<string>('')
 
   const telegramUser = ref<TelegramWebApps.WebAppUser | null>(null)
+
+  const firebaseUser = ref<User | null>(null)
+
+  const isFirebaseAuth = computed(() => !!firebaseUser.value)
 
   function updateTokens(tokens: { accessToken: string }) {
     accessToken.value = tokens.accessToken
@@ -28,13 +33,25 @@ export const useAuthStore = defineStore('auth', () => {
     telegramUser.value = user
   }
 
+  function setFirebaseUser(user: User) {
+    firebaseUser.value = user
+  }
+
+  function clearFirebaseUser() {
+    firebaseUser.value = null
+  }
+
   return {
     accessToken,
     isAuth,
     userEmail,
     telegramUser,
+    firebaseUser,
+    isFirebaseAuth,
     updateTokens,
     clearTokens,
     setTelegramUser,
+    setFirebaseUser,
+    clearFirebaseUser,
   }
 })

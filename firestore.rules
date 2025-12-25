@@ -109,7 +109,7 @@ service cloud.firestore {
       
       // Создание проекта - только авторизованные пользователи
       allow create: if isAuthenticated() &&
-                       request.resource.data.owner_id == request.auth.uid &&
+                       request.resource.data.owner_id == String(request.auth.uid) &&
                        // Валидация обязательных полей
                        request.resource.data.keys().hasAll(['owner_id', 'created_at']) &&
                        request.resource.data.owner_id is string &&
@@ -133,7 +133,7 @@ service cloud.firestore {
       
       // Обновление проекта - только владелец
       allow update: if isAuthenticated() &&
-                      resource.data.owner_id == request.auth.uid &&
+                      resource.data.owner_id == String(request.auth.uid) &&
                       // Нельзя изменить owner_id и created_at
                       request.resource.data.owner_id == resource.data.owner_id &&
                       request.resource.data.created_at == resource.data.created_at &&
@@ -148,7 +148,7 @@ service cloud.firestore {
       
       // Удаление проекта - только владелец
       allow delete: if isAuthenticated() &&
-                       resource.data.owner_id == request.auth.uid;
+                       resource.data.owner_id == String(request.auth.uid);
       
       // ============================================
       // Subcollection: projects/{projectId}/ratings

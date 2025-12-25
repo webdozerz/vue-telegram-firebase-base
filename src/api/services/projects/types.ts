@@ -10,7 +10,7 @@ export interface IProject {
   repo_url?: string | null
   score_avg: number
   score_count: number
-  owner_id: number
+  owner_id: string // Изменено на string для соответствия request.auth.uid
 }
 
 export interface ICreateProject {
@@ -19,7 +19,7 @@ export interface ICreateProject {
   tags: string[]
   demo_url?: string | null
   repo_url?: string | null
-  owner_id: number
+  owner_id: string // Изменено на string для соответствия request.auth.uid
 }
 
 export interface IUpdateProject {

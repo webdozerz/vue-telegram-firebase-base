@@ -10,7 +10,7 @@ import useTelegram from '@/shared/composables/useTelegram'
 const route = useRoute()
 const viewport = useViewport()
 const miniApp = useMiniApp()
-const { initTelegramUser } = useAuth()
+const { initTelegramUser, initTelegramAuth } = useAuth()
 const { nativeTelegram } = useTelegram()
 const layoutCache = new Map<string, Component>()
 
@@ -36,13 +36,16 @@ function initNativeTelegram() {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   miniApp.ready()
 
   if (miniApp.isReady) {
     viewport.expand()
     initTelegramUser()
     initNativeTelegram()
+
+    // Инициализируем Firebase Auth с Telegram
+    await initTelegramAuth()
   }
 })
 </script>

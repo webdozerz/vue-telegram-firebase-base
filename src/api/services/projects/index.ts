@@ -20,7 +20,7 @@ const db = getFirestore(firebaseApp)
 const projectsCollection = collection(db, 'projects')
 
 const Projects = {
-  async getUserProjects(ownerId: number): Promise<IProject[]> {
+  async getUserProjects(ownerId: string): Promise<IProject[]> {
     const q = query(projectsCollection, where('owner_id', '==', ownerId))
     const querySnapshot = await getDocs(q)
     return querySnapshot.docs.map(docSnapshot => ({
