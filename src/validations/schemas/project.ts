@@ -20,13 +20,23 @@ export function createProjectSchema() {
       .default([]),
     demo_url: yup
       .string()
-      .url()
       .nullable()
-      .optional(),
+      .transform(value => value === '' ? null : value)
+      .test('url', t('validation.url'), function (value) {
+        if (!value || value.length === 0) {
+          return true // Пустое значение допустимо для опционального поля
+        }
+        return yup.string().url().isValidSync(value)
+      }),
     repo_url: yup
       .string()
-      .url()
       .nullable()
-      .optional(),
+      .transform(value => value === '' ? null : value)
+      .test('url', t('validation.url'), function (value) {
+        if (!value || value.length === 0) {
+          return true // Пустое значение допустимо для опционального поля
+        }
+        return yup.string().url().isValidSync(value)
+      }),
   })
 }

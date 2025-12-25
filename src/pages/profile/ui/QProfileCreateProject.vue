@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { toTypedSchema } from '@vee-validate/yup'
-import { useForm } from 'vee-validate'
+import { useField, useForm } from 'vee-validate'
 
 import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
@@ -41,6 +41,12 @@ const form = useForm({
     repo_url: '',
   },
 })
+
+// Интеграция полей с vee-validate через useField
+const { value: title, handleChange: handleTitleChange, errorMessage: titleError } = useField<string>('title')
+const { value: description, handleChange: handleDescriptionChange, errorMessage: descriptionError } = useField<string>('description')
+const { value: demoUrl, handleChange: handleDemoUrlChange, errorMessage: demoUrlError } = useField<string | null>('demo_url')
+const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string | null>('repo_url')
 
 const newTag = ref('')
 
@@ -106,13 +112,14 @@ function handleClose() {
           {{ t('forms.project.nameLabel') }}
         </label>
         <InputText
-          v-model="form.values.title"
+          :model-value="title"
           :placeholder="t('forms.project.namePlaceholder')"
           class="q-profile-create-project__input"
-          :class="{ 'p-invalid': form.errors.value.title }"
+          :class="{ 'p-invalid': titleError }"
+          @update:model-value="handleTitleChange"
         />
-        <small v-if="form.errors.value.title" class="q-profile-create-project__error">
-          {{ form.errors.value.title }}
+        <small v-if="titleError" class="q-profile-create-project__error">
+          {{ titleError }}
         </small>
       </div>
 
@@ -121,14 +128,15 @@ function handleClose() {
           {{ t('forms.project.descriptionLabel') }}
         </label>
         <Textarea
-          v-model="form.values.description"
+          :model-value="description"
           :placeholder="t('forms.project.descriptionPlaceholder')"
           :rows="5"
           class="q-profile-create-project__textarea"
-          :class="{ 'p-invalid': form.errors.value.description }"
+          :class="{ 'p-invalid': descriptionError }"
+          @update:model-value="handleDescriptionChange"
         />
-        <small v-if="form.errors.value.description" class="q-profile-create-project__error">
-          {{ form.errors.value.description }}
+        <small v-if="descriptionError" class="q-profile-create-project__error">
+          {{ descriptionError }}
         </small>
       </div>
 
@@ -175,13 +183,14 @@ function handleClose() {
           {{ t('forms.project.demoUrlLabel') }}
         </label>
         <InputText
-          v-model="form.values.demo_url"
+          :model-value="demoUrl"
           placeholder="https://example.com"
           class="q-profile-create-project__input"
-          :class="{ 'p-invalid': form.errors.value.demo_url }"
+          :class="{ 'p-invalid': demoUrlError }"
+          @update:model-value="handleDemoUrlChange"
         />
-        <small v-if="form.errors.value.demo_url" class="q-profile-create-project__error">
-          {{ form.errors.value.demo_url }}
+        <small v-if="demoUrlError" class="q-profile-create-project__error">
+          {{ demoUrlError }}
         </small>
       </div>
 
@@ -190,13 +199,14 @@ function handleClose() {
           {{ t('forms.project.repoUrlLabel') }}
         </label>
         <InputText
-          v-model="form.values.repo_url"
+          :model-value="repoUrl"
           placeholder="https://github.com/user/repo"
           class="q-profile-create-project__input"
-          :class="{ 'p-invalid': form.errors.value.repo_url }"
+          :class="{ 'p-invalid': repoUrlError }"
+          @update:model-value="handleRepoUrlChange"
         />
-        <small v-if="form.errors.value.repo_url" class="q-profile-create-project__error">
-          {{ form.errors.value.repo_url }}
+        <small v-if="repoUrlError" class="q-profile-create-project__error">
+          {{ repoUrlError }}
         </small>
       </div>
 
