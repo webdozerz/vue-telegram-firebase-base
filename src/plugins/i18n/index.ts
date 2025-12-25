@@ -9,7 +9,11 @@ import {
   numberFormats,
 } from './config'
 
-const i18n = createI18n<[MessageSchema], SupportedLocale>({
+const i18n = createI18n<{
+  message: MessageSchema
+  datetime: Record<string, Intl.DateTimeFormatOptions>
+  number: Record<string, Intl.NumberFormatOptions>
+}, SupportedLocale>({
   legacy: false,
   locale: getDefaultLocale(),
   fallbackLocale: 'ru',

@@ -68,7 +68,8 @@
       "validation": {
         "titleMinLength": "Name must contain at least 3 characters",
         "descriptionMinLength": "Description must contain at least 10 characters",
-        "createError": "Error creating project"
+        "createError": "Error creating project",
+        "authError": "You are not authorized. Please refresh the page."
       }
     }
   },
