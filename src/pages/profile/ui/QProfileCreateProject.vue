@@ -84,7 +84,14 @@ function handleSubmit() {
       emit('update:visible', false)
       emit('close')
     }
-    catch {
+    catch (error) {
+      console.error('Error creating project:', {
+        error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined,
+        formData: values,
+        ownerId: ownerId.value,
+      })
       showError(t('forms.project.validation.createError'))
     }
   })()

@@ -42,6 +42,14 @@ export function useProjects(ownerId?: number | Ref<number | undefined> | Compute
         queryClient.invalidateQueries({ queryKey: ['projects', id] })
       }
     },
+    onError: (error, variables) => {
+      console.error('Project creation mutation failed:', {
+        error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        variables,
+        ownerId: ownerIdValue.value,
+      })
+    },
   })
 
   const updateMutation = useMutation({

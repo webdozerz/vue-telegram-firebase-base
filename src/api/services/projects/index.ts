@@ -31,18 +31,29 @@ const Projects = {
   },
 
   async createProject(data: ICreateProject): Promise<IProject> {
-    const docRef = await addDoc(projectsCollection, {
-      ...data,
-      created_at: Timestamp.now(),
-      score_avg: 0,
-      score_count: 0,
-    })
-    const docSnapshot = await getDoc(docRef)
-    return {
-      id: docSnapshot.id,
-      ...docSnapshot.data(),
-      created_at: docSnapshot.data()?.created_at || Timestamp.now(),
-    } as IProject
+    try {
+      const docRef = await addDoc(projectsCollection, {
+        ...data,
+        created_at: Timestamp.now(),
+        score_avg: 0,
+        score_count: 0,
+      })
+      const docSnapshot = await getDoc(docRef)
+      return {
+        id: docSnapshot.id,
+        ...docSnapshot.data(),
+        created_at: docSnapshot.data()?.created_at || Timestamp.now(),
+      } as IProject
+    }
+    catch (error: any) {
+      console.error('Firebase createProject error:', {
+        error,
+        errorCode: error?.code,
+        errorMessage: error?.message,
+        data,
+      })
+      throw error // Re-throw для обработки в mutation
+    }
   },
 
   async updateProject(id: string, data: IUpdateProject): Promise<IProject> {
