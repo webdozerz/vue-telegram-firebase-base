@@ -4,5 +4,11 @@
   "installCommand": "pnpm install",
   "framework": "vite",
   "regions": ["lhr1"],
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
