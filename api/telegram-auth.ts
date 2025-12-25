@@ -4,7 +4,7 @@ import * as admin from 'firebase-admin'
 import * as crypto from 'node:crypto'
 
 // Инициализация Firebase Admin (только один раз)
-if (!admin.apps.length) {
+if (!admin.apps || admin.apps.length === 0) {
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n')
 
   if (!privateKey || !process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL) {
