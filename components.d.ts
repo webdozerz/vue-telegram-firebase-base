@@ -11,14 +11,23 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    Button: typeof import('primevue/button')['default']
+    Chip: typeof import('primevue/chip')['default']
+    Dialog: typeof import('primevue/dialog')['default']
+    InputGroup: typeof import('primevue/inputgroup')['default']
+    InputGroupAddon: typeof import('primevue/inputgroupaddon')['default']
+    InputText: typeof import('primevue/inputtext')['default']
     LayoutMain: typeof import('./src/layouts/LayoutMain.vue')['default']
     QHome: typeof import('./src/pages/home/QHome.vue')['default']
     QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
     QProfileProjectDialog: typeof import('./src/pages/profile/ui/QProfileProjectDialog.vue')['default']
     QProfileProjects: typeof import('./src/pages/profile/ui/QProfileProjects.vue')['default']
+    QProjects: typeof import('./src/pages/projects/QProjects.vue')['default']
     QUsers: typeof import('./src/pages/users/QUsers.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    Tag: typeof import('primevue/tag')['default']
+    Textarea: typeof import('primevue/textarea')['default']
     UBottomNavbar: typeof import('./src/shared/ui/bottom-navbar/UBottomNavbar.vue')['default']
     UProfileCard: typeof import('./src/shared/ui/profile-card/UProfileCard.vue')['default']
   }

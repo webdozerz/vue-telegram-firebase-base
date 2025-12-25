@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  orderBy,
   query,
   Timestamp,
   updateDoc,
@@ -20,6 +21,16 @@ const db = getFirestore(firebaseApp)
 const projectsCollection = collection(db, 'projects')
 
 const Projects = {
+  async getAllProjects(): Promise<IProject[]> {
+    const q = query(projectsCollection, orderBy('created_at', 'desc'))
+    const querySnapshot = await getDocs(q)
+    return querySnapshot.docs.map(docSnapshot => ({
+      id: docSnapshot.id,
+      ...docSnapshot.data(),
+      created_at: docSnapshot.data().created_at || Timestamp.now(),
+    })) as IProject[]
+  },
+
   async getUserProjects(ownerId: string): Promise<IProject[]> {
     const q = query(projectsCollection, where('owner_id', '==', ownerId))
     const querySnapshot = await getDocs(q)

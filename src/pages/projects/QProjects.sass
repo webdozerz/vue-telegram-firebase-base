@@ -1,0 +1,71 @@
+@use '@/styles/_breakpoints' as *
+
+.q-projects
+  margin-top: var(--spacing-24)
+
+  &__header
+    margin-bottom: var(--spacing-20)
+
+  &__title
+    font-size: var(--font-size-h2)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0
+
+  &__loading,
+  &__empty
+    text-align: center
+    padding: var(--spacing-48)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-m)
+
+  &__list
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-16)
+
+  &__item
+    background: var(--bg-filled)
+    border-radius: var(--radius-m)
+    padding: var(--spacing-20)
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+
+  &__item-title
+    font-size: var(--font-size-h4)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0 0 var(--spacing-8) 0
+
+  &__item-description
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    margin: 0 0 var(--spacing-12) 0
+    line-height: var(--line-height-normal)
+
+  &__item-tags
+    display: flex
+    flex-wrap: wrap
+    gap: var(--spacing-8)
+    margin-bottom: var(--spacing-12)
+
+  &__tag
+    margin: 0
+
+  &__item-links
+    display: flex
+    gap: var(--spacing-12)
+
+  &__link
+    font-size: var(--font-size-paragraph-s)
+    color: var(--color-primary)
+    text-decoration: none
+
+    &:hover
+      text-decoration: underline
+
+  @include B_576
+    margin-top: var(--spacing-16)
+
+    &__item
+      padding: var(--spacing-16)
+

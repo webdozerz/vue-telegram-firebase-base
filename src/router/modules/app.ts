@@ -5,8 +5,8 @@ import { ROUTE_PATH_DEFAULT } from '@/shared/constants'
 const routes: RouteRecordRaw[] = [
   {
     path: ROUTE_PATH_DEFAULT,
-    name: 'QHome',
-    component: () => import('@/pages/home/QHome.vue'),
+    name: 'QProjects',
+    component: () => import('@/pages/projects/QProjects.vue'),
     meta: {
       layout: 'LayoutMain',
     },

@@ -6,6 +6,27 @@ import { getAuth } from 'firebase/auth'
 import { Projects } from '@/api/services'
 import type { ICreateProject, IUpdateProject } from '@/api/services/projects/types'
 
+export function useAllProjects() {
+  const {
+    data: projects,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['projects', 'all'],
+    queryFn: () => Projects.getAllProjects(),
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    refetch,
+  }
+}
+
 export function useProjects(ownerId?: string | Ref<string | undefined> | ComputedRef<string | undefined>) {
   const queryClient = useQueryClient()
   const auth = getAuth()
