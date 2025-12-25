@@ -34,9 +34,11 @@ function parseBoolean(value: string, defaultValue: boolean = false): boolean {
 }
 
 export const env: EnvConfig = {
-  // В dev режиме используем пустую строку для относительных путей (Vercel API routes)
-  // В production должен быть установлен полный URL
-  API_BASE_URL: getEnvVar('VITE_API_BASE_URL', import.meta.env.DEV ? '' : ''),
+  // API_BASE_URL: пустая строка для относительных путей (Vercel API routes)
+  // Используется когда фронтенд и API на одном домене (например, Vercel)
+  // Если API на другом домене, установите полный URL: https://api.example.com/api
+  // По умолчанию: '' (относительные пути, работает для Vercel API routes)
+  API_BASE_URL: getEnvVar('VITE_API_BASE_URL', ''),
   API_TIMEOUT: Number.parseInt(
     getEnvVar('VITE_API_TIMEOUT', '30000'),
     10,
@@ -51,7 +53,4 @@ export const env: EnvConfig = {
   GOOGLE_APPLICATION_CREDENTIALS: import.meta.env.VITE_GOOGLE_APPLICATION_CREDENTIALS,
 } as const
 
-// Валидация при загрузке (только для production)
-if (env.IS_PRODUCTION && !env.API_BASE_URL) {
-  throw new Error('API_BASE_URL is required in production')
-}
+// Валидация при загрузке удалена - пустая строка разрешена для относительных путей
