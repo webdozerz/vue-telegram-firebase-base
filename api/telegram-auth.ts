@@ -7,6 +7,30 @@ import * as crypto from 'node:crypto'
 // Инициализация Firebase Admin (только один раз)
 let firebaseAdminInitialized = false
 
+/**
+ * Безопасно парсит JSON из переменной окружения, обрабатывая случаи,
+ * когда значение обернуто в дополнительные кавычки (например, в Vercel)
+ */
+function parseCredentialsJson(jsonString: string): any {
+  try {
+    // Пробуем распарсить напрямую
+    return JSON.parse(jsonString)
+  }
+  catch {
+    // Если не удалось, пытаемся удалить лишние кавычки
+    let cleaned = jsonString.trim()
+
+    // Удаляем одинарные или двойные кавычки в начале и конце
+    if ((cleaned.startsWith('\'') && cleaned.endsWith('\''))
+      || (cleaned.startsWith('"') && cleaned.endsWith('"'))) {
+      cleaned = cleaned.slice(1, -1)
+    }
+
+    // Пробуем распарсить очищенную строку
+    return JSON.parse(cleaned)
+  }
+}
+
 if (getApps().length === 0) {
   // Пробуем получить credentials из переменной окружения GOOGLE_APPLICATION_CREDENTIALS
   // (поддерживаем оба варианта: с префиксом VITE_ и без)
@@ -19,8 +43,16 @@ if (getApps().length === 0) {
   }
   else {
     try {
-      // Парсим JSON из переменной окружения
-      const credentials = JSON.parse(credentialsJson)
+      // Логируем первые символы для отладки
+      console.log('[TelegramAuth] 🔍 Парсинг credentials:', {
+        length: credentialsJson.length,
+        preview: `${credentialsJson.substring(0, 100)}...`,
+        firstChar: credentialsJson[0],
+        lastChar: credentialsJson[credentialsJson.length - 1],
+      })
+
+      // Парсим JSON из переменной окружения с обработкой лишних кавычек
+      const credentials = parseCredentialsJson(credentialsJson)
 
       // Обрабатываем private_key (заменяем \\n на \n)
       if (credentials.private_key) {
