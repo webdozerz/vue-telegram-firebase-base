@@ -1,0 +1,32 @@
+import * as yup from 'yup'
+
+import useI18n from '@/shared/composables/useI18n'
+
+export function createProjectSchema() {
+  const { t } = useI18n()
+
+  return yup.object({
+    title: yup
+      .string()
+      .required(t('validation.required'))
+      .min(3, t('forms.project.validation.titleMinLength')),
+    description: yup
+      .string()
+      .required(t('validation.required'))
+      .min(10, t('forms.project.validation.descriptionMinLength')),
+    tags: yup
+      .array()
+      .of(yup.string())
+      .default([]),
+    demo_url: yup
+      .string()
+      .url()
+      .nullable()
+      .optional(),
+    repo_url: yup
+      .string()
+      .url()
+      .nullable()
+      .optional(),
+  })
+}

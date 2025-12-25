@@ -14,9 +14,12 @@ declare module 'vue' {
     LayoutMain: typeof import('./src/layouts/LayoutMain.vue')['default']
     QHome: typeof import('./src/pages/home/QHome.vue')['default']
     QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
+    QProfileCreateProject: typeof import('./src/pages/profile/ui/QProfileCreateProject.vue')['default']
+    QProfileProjects: typeof import('./src/pages/profile/ui/QProfileProjects.vue')['default']
     QUsers: typeof import('./src/pages/users/QUsers.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     UBottomNavbar: typeof import('./src/shared/ui/bottom-navbar/UBottomNavbar.vue')['default']
+    UProfileCard: typeof import('./src/shared/ui/profile-card/UProfileCard.vue')['default']
   }
 }

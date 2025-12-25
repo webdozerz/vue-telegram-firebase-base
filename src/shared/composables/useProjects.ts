@@ -1,0 +1,83 @@
+import type { ComputedRef, Ref } from 'vue'
+import { computed } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+
+import { Projects } from '@/api/services'
+import type { ICreateProject, IUpdateProject } from '@/api/services/projects/types'
+
+export function useProjects(ownerId?: number | Ref<number | undefined> | ComputedRef<number | undefined>) {
+  const queryClient = useQueryClient()
+
+  const ownerIdValue = computed(() => {
+    if (ownerId === undefined) {
+      return undefined
+    }
+    return typeof ownerId === 'number' ? ownerId : ownerId.value
+  })
+
+  const {
+    data: projects,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['projects', ownerIdValue],
+    queryFn: () => {
+      const id = ownerIdValue.value
+      if (!id) {
+        throw new Error('Owner ID is required')
+      }
+      return Projects.getUserProjects(id)
+    },
+    enabled: computed(() => !!ownerIdValue.value),
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  const createMutation = useMutation({
+    mutationFn: (data: ICreateProject) => Projects.createProject(data),
+    onSuccess: () => {
+      const id = ownerIdValue.value
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: ['projects', id] })
+      }
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string, data: IUpdateProject }) =>
+      Projects.updateProject(id, data),
+    onSuccess: () => {
+      const id = ownerIdValue.value
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: ['projects', id] })
+      }
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => Projects.deleteProject(id),
+    onSuccess: () => {
+      const id = ownerIdValue.value
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: ['projects', id] })
+      }
+    },
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    refetch,
+    createProject: createMutation.mutate,
+    createProjectAsync: createMutation.mutateAsync,
+    isCreating: createMutation.isPending,
+    updateProject: updateMutation.mutate,
+    updateProjectAsync: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
+    deleteProject: deleteMutation.mutate,
+    deleteProjectAsync: deleteMutation.mutateAsync,
+    isDeleting: deleteMutation.isPending,
+  }
+}
