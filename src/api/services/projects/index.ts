@@ -31,26 +31,54 @@ const Projects = {
   },
 
   async createProject(data: ICreateProject): Promise<IProject> {
+    console.log('[Projects] 📤 Firestore: начало создания проекта:', {
+      title: data.title,
+      owner_id: data.owner_id,
+      tagsCount: data.tags?.length || 0,
+      hasDemoUrl: !!data.demo_url,
+      hasRepoUrl: !!data.repo_url,
+    })
+
     try {
-      const docRef = await addDoc(projectsCollection, {
+      const projectData = {
         ...data,
         created_at: Timestamp.now(),
         score_avg: 0,
         score_count: 0,
+      }
+
+      console.log('[Projects] 📋 Firestore: данные для записи:', {
+        ...projectData,
+        created_at: 'Timestamp.now()',
       })
+
+      const docRef = await addDoc(projectsCollection, projectData)
+      console.log('[Projects] ✅ Firestore: документ создан с ID:', docRef.id)
+
       const docSnapshot = await getDoc(docRef)
-      return {
+      const createdProject = {
         id: docSnapshot.id,
         ...docSnapshot.data(),
         created_at: docSnapshot.data()?.created_at || Timestamp.now(),
       } as IProject
+
+      console.log('[Projects] ✅ Firestore: проект успешно создан:', {
+        id: createdProject.id,
+        title: createdProject.title,
+        owner_id: createdProject.owner_id,
+      })
+
+      return createdProject
     }
     catch (error: any) {
-      console.error('Firebase createProject error:', {
+      console.error('[Projects] ❌ Firestore: ошибка при создании проекта:', {
         error,
         errorCode: error?.code,
         errorMessage: error?.message,
+        errorName: error?.name,
+        errorStack: error?.stack,
         data,
+        collectionPath: projectsCollection.path,
       })
       throw error // Re-throw для обработки в mutation
     }

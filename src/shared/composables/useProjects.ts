@@ -39,19 +39,36 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: ICreateProject) => Projects.createProject(data),
-    onSuccess: () => {
+    mutationFn: (data: ICreateProject) => {
+      console.log('[Projects] 🔄 Mutation: создание проекта через useProjects:', {
+        data,
+        ownerId: ownerIdValue.value,
+        currentUser: auth.currentUser?.uid,
+      })
+      return Projects.createProject(data)
+    },
+    onSuccess: (data) => {
+      console.log('[Projects] ✅ Mutation: проект успешно создан:', {
+        projectId: data.id,
+        title: data.title,
+        ownerId: ownerIdValue.value,
+      })
       const id = ownerIdValue.value
       if (id) {
+        console.log('[Projects] 🔄 Инвалидация кэша для ownerId:', id)
         queryClient.invalidateQueries({ queryKey: ['projects', id] })
       }
     },
     onError: (error, variables) => {
-      console.error('Project creation mutation failed:', {
+      console.error('[Projects] ❌ Mutation: ошибка при создании проекта:', {
         error,
         errorMessage: error instanceof Error ? error.message : String(error),
+        errorCode: (error as any)?.code,
+        errorName: error instanceof Error ? error.name : undefined,
+        errorStack: error instanceof Error ? error.stack : undefined,
         variables,
         ownerId: ownerIdValue.value,
+        currentUser: auth.currentUser?.uid,
       })
     },
   })

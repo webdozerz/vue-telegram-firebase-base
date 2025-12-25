@@ -8,15 +8,24 @@ if (!admin.apps.length) {
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n')
 
   if (!privateKey || !process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL) {
-    console.error('Firebase Admin credentials are not properly configured')
+    console.error('[TelegramAuth] ❌ Firebase Admin credentials are not properly configured:', {
+      hasPrivateKey: !!privateKey,
+      hasProjectId: !!process.env.FIREBASE_PROJECT_ID,
+      hasClientEmail: !!process.env.FIREBASE_CLIENT_EMAIL,
+    })
   }
   else {
+    console.log('[TelegramAuth] ✅ Инициализация Firebase Admin SDK')
     admin.initializeApp({
       credential: admin.credential.cert({
         projectId: process.env.FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey,
       }),
+    })
+    console.log('[TelegramAuth] ✅ Firebase Admin SDK инициализирован:', {
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
     })
   }
 }
@@ -37,10 +46,12 @@ interface TelegramUser {
  */
 function verifyTelegramInitData(initData: string, botToken: string): boolean {
   try {
+    console.log('[TelegramAuth] 🔍 Проверка подписи initData...')
     const urlParams = new URLSearchParams(initData)
     const hash = urlParams.get('hash')
 
     if (!hash) {
+      console.warn('[TelegramAuth] ⚠️ Hash не найден в initData')
       return false
     }
 
@@ -48,10 +59,16 @@ function verifyTelegramInitData(initData: string, botToken: string): boolean {
     urlParams.delete('hash')
 
     // Сортируем параметры по ключу
-    const dataCheckString = Array.from(urlParams.entries())
+    const entries = [...urlParams.entries()]
+    const dataCheckString = entries
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([key, value]) => `${key}=${value}`)
       .join('\n')
+
+    console.log('[TelegramAuth] 📋 Data check string создан:', {
+      length: dataCheckString.length,
+      paramsCount: entries.length,
+    })
 
     // Вычисляем секретный ключ
     const secretKey = crypto
@@ -65,10 +82,21 @@ function verifyTelegramInitData(initData: string, botToken: string): boolean {
       .update(dataCheckString)
       .digest('hex')
 
-    return calculatedHash === hash
+    const isValid = calculatedHash === hash
+    console.log('[TelegramAuth]', isValid ? '✅' : '❌', 'Подпись', isValid ? 'валидна' : 'невалидна:', {
+      calculatedHash: `${calculatedHash.substring(0, 16)}...`,
+      receivedHash: `${hash.substring(0, 16)}...`,
+      match: isValid,
+    })
+
+    return isValid
   }
   catch (error) {
-    console.error('Error verifying Telegram initData:', error)
+    console.error('[TelegramAuth] ❌ Ошибка при проверке подписи initData:', {
+      error,
+      errorMessage: error instanceof Error ? error.message : String(error),
+      errorStack: error instanceof Error ? error.stack : undefined,
+    })
     return false
   }
 }
@@ -78,6 +106,7 @@ function verifyTelegramInitData(initData: string, botToken: string): boolean {
  */
 function parseInitData(initData: string): { user: TelegramUser | null, authDate: number | null } {
   try {
+    console.log('[TelegramAuth] 📋 Парсинг initData...')
     const urlParams = new URLSearchParams(initData)
     const userParam = urlParams.get('user')
     const authDateParam = urlParams.get('auth_date')
@@ -85,38 +114,91 @@ function parseInitData(initData: string): { user: TelegramUser | null, authDate:
     let user: TelegramUser | null = null
     if (userParam) {
       user = JSON.parse(decodeURIComponent(userParam)) as TelegramUser
+      console.log('[TelegramAuth] ✅ Данные пользователя извлечены:', {
+        id: user.id,
+        firstName: user.first_name,
+        username: user.username,
+        isPremium: user.is_premium,
+      })
+    }
+    else {
+      console.warn('[TelegramAuth] ⚠️ Параметр user не найден в initData')
     }
 
     const authDate = authDateParam ? Number.parseInt(authDateParam, 10) : null
+    if (authDate) {
+      const now = Math.floor(Date.now() / 1000)
+      const age = now - authDate
+      console.log('[TelegramAuth] 📅 Auth date:', {
+        authDate,
+        now,
+        ageSeconds: age,
+        ageHours: Math.floor(age / 3600),
+        isValid: age < 24 * 60 * 60,
+      })
+    }
+    else {
+      console.warn('[TelegramAuth] ⚠️ Параметр auth_date не найден в initData')
+    }
 
     return { user, authDate }
   }
   catch (error) {
-    console.error('Error parsing initData:', error)
+    console.error('[TelegramAuth] ❌ Ошибка при парсинге initData:', {
+      error,
+      errorMessage: error instanceof Error ? error.message : String(error),
+      errorStack: error instanceof Error ? error.stack : undefined,
+    })
     return { user: null, authDate: null }
   }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  console.log('[TelegramAuth] 🚀 Запрос на авторизацию через Telegram:', {
+    method: req.method,
+    url: req.url,
+    headers: {
+      'content-type': req.headers['content-type'],
+      'user-agent': req.headers['user-agent'],
+    },
+  })
+
   // Только POST запросы
   if (req.method !== 'POST') {
+    console.warn('[TelegramAuth] ⚠️ Неподдерживаемый метод:', req.method)
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
   const { initData } = req.body
 
   if (!initData || typeof initData !== 'string') {
+    console.error('[TelegramAuth] ❌ initData отсутствует или имеет неверный тип:', {
+      hasInitData: !!initData,
+      type: typeof initData,
+      body: req.body,
+    })
     return res.status(400).json({ error: 'initData is required and must be a string' })
   }
 
+  console.log('[TelegramAuth] 📥 Получен initData:', {
+    length: initData.length,
+    preview: `${initData.substring(0, 100)}...`,
+  })
+
   const botToken = process.env.TELEGRAM_BOT_TOKEN
   if (!botToken) {
-    console.error('TELEGRAM_BOT_TOKEN is not set')
+    console.error('[TelegramAuth] ❌ TELEGRAM_BOT_TOKEN не установлен')
     return res.status(500).json({ error: 'Server configuration error' })
   }
 
+  console.log('[TelegramAuth] ✅ Bot token найден:', {
+    tokenLength: botToken.length,
+    tokenPreview: `${botToken.substring(0, 10)}...`,
+  })
+
   // Проверяем подпись
   if (!verifyTelegramInitData(initData, botToken)) {
+    console.error('[TelegramAuth] ❌ Подпись initData невалидна')
     return res.status(401).json({ error: 'Invalid Telegram initData signature' })
   }
 
@@ -124,6 +206,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { user, authDate } = parseInitData(initData)
 
   if (!user || !user.id) {
+    console.error('[TelegramAuth] ❌ Данные пользователя не найдены в initData')
     return res.status(400).json({ error: 'User data not found in initData' })
   }
 
@@ -132,11 +215,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const now = Math.floor(Date.now() / 1000)
     const maxAge = 24 * 60 * 60 // 24 часа
     if (now - authDate > maxAge) {
+      console.warn('[TelegramAuth] ⚠️ initData истек:', {
+        authDate,
+        now,
+        age: now - authDate,
+        maxAge,
+      })
       return res.status(401).json({ error: 'initData expired' })
     }
   }
 
   try {
+    console.log('[TelegramAuth] 🔐 Создание Firebase Custom Token для пользователя:', {
+      telegramId: user.id,
+      uid: String(user.id),
+      firstName: user.first_name,
+      username: user.username,
+    })
+
     // Создаем кастомный токен с uid = Telegram user ID (как строка)
     const customToken = await admin.auth().createCustomToken(String(user.id), {
       telegram_id: user.id,
@@ -147,10 +243,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       is_premium: user.is_premium,
     })
 
+    console.log('[TelegramAuth] ✅ Firebase Custom Token создан успешно:', {
+      tokenLength: customToken.length,
+      tokenPreview: `${customToken.substring(0, 20)}...`,
+    })
+
     return res.status(200).json({ token: customToken })
   }
   catch (error) {
-    console.error('Error creating custom token:', error)
+    console.error('[TelegramAuth] ❌ Ошибка при создании custom token:', {
+      error,
+      errorMessage: error instanceof Error ? error.message : String(error),
+      errorCode: (error as any)?.code,
+      errorStack: error instanceof Error ? error.stack : undefined,
+      userId: user.id,
+    })
     return res.status(500).json({ error: 'Failed to create custom token' })
   }
 }

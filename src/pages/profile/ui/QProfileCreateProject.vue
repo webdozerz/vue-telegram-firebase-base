@@ -66,33 +66,92 @@ function removeTag(index: number) {
 
 function handleSubmit() {
   form.handleSubmit(async (values) => {
-    if (!ownerId.value) {
-      showError(t('forms.project.validation.createError'))
+    console.log('[Project] 🚀 Начало создания проекта...')
+    console.log('[Project] 📋 Данные формы:', {
+      title: values.title,
+      description: values.description,
+      tags: values.tags,
+      demo_url: values.demo_url,
+      repo_url: values.repo_url,
+    })
+
+    // Проверяем авторизацию
+    const currentUser = auth.currentUser
+    if (!currentUser || !ownerId.value) {
+      console.error('[Project] ❌ Пользователь не авторизован:', {
+        hasCurrentUser: !!currentUser,
+        ownerId: ownerId.value,
+        authState: auth.currentUser ? 'authenticated' : 'not authenticated',
+      })
+      showError(t('forms.project.validation.authError') || 'Вы не авторизованы. Пожалуйста, обновите страницу.')
       return
     }
 
+    console.log('[Project] ✅ Пользователь авторизован:', {
+      uid: currentUser.uid,
+      ownerId: ownerId.value,
+    })
+
+    const projectData = {
+      title: values.title,
+      description: values.description,
+      tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
+      demo_url: values.demo_url || null,
+      repo_url: values.repo_url || null,
+      owner_id: ownerId.value,
+    }
+
+    console.log('[Project] 📤 Отправка данных проекта в Firestore:', projectData)
+
     try {
-      await createProjectAsync({
-        title: values.title,
-        description: values.description,
-        tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
-        demo_url: values.demo_url || null,
-        repo_url: values.repo_url || null,
-        owner_id: ownerId.value,
+      const createdProject = await createProjectAsync(projectData)
+      console.log('[Project] ✅ Проект успешно создан:', {
+        id: createdProject.id,
+        title: createdProject.title,
       })
       form.resetForm()
       emit('update:visible', false)
       emit('close')
     }
     catch (error) {
-      console.error('Error creating project:', {
+      console.error('[Project] ❌ Ошибка при создании проекта:', {
         error,
         errorMessage: error instanceof Error ? error.message : String(error),
         errorStack: error instanceof Error ? error.stack : undefined,
+        errorCode: (error as any)?.code,
+        errorName: error instanceof Error ? error.name : undefined,
         formData: values,
         ownerId: ownerId.value,
+        projectData,
       })
-      showError(t('forms.project.validation.createError'))
+
+      // Определяем конкретное сообщение об ошибке
+      let errorMessage = t('forms.project.validation.createError')
+
+      if (error instanceof Error) {
+        const errorCode = (error as any)?.code
+        const errorMsg = error.message.toLowerCase()
+
+        // Firebase ошибки
+        if (errorCode === 'permission-denied' || errorMsg.includes('permission')) {
+          errorMessage = 'Недостаточно прав для создания проекта. Проверьте авторизацию.'
+        }
+        else if (errorCode === 'unauthenticated' || errorMsg.includes('unauthenticated')) {
+          errorMessage = 'Вы не авторизованы. Пожалуйста, обновите страницу.'
+        }
+        else if (errorCode === 'invalid-argument' || errorMsg.includes('invalid')) {
+          errorMessage = 'Некорректные данные проекта. Проверьте заполнение формы.'
+        }
+        else if (errorMsg.includes('network') || errorMsg.includes('fetch')) {
+          errorMessage = 'Ошибка сети. Проверьте подключение к интернету.'
+        }
+        else {
+          // Показываем оригинальное сообщение об ошибке, если оно информативное
+          errorMessage = error.message || errorMessage
+        }
+      }
+
+      showError(errorMessage)
     }
   })()
 }
