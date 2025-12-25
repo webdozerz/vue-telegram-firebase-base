@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { toTypedSchema } from '@vee-validate/yup'
 import { getAuth } from 'firebase/auth'
 import { useField, useForm } from 'vee-validate'
 
+import { Projects } from '@/api/services'
 import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
 import { showError } from '@/shared/utils/toast-helper/toastHelper'
@@ -11,6 +12,8 @@ import { createProjectSchema } from '@/validations/schemas/project'
 
 interface Props {
   visible: boolean
+  mode?: 'create' | 'edit'
+  projectId?: string | undefined
 }
 
 interface Emits {
@@ -18,7 +21,10 @@ interface Emits {
   (e: 'close'): void
 }
 
-defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  mode: 'create',
+})
+
 const emit = defineEmits<Emits>()
 
 const { t } = useI18n()
@@ -27,7 +33,7 @@ const auth = getAuth()
 // Используем Firebase Auth UID вместо Telegram ID
 const ownerId = computed(() => auth.currentUser?.uid)
 
-const { createProjectAsync, isCreating } = useProjects()
+const { createProjectAsync, updateProjectAsync, isCreating, isUpdating } = useProjects()
 
 const schema = toTypedSchema(createProjectSchema())
 
@@ -49,6 +55,50 @@ const { value: demoUrl, handleChange: handleDemoUrlChange, errorMessage: demoUrl
 const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string | null>('repo_url')
 
 const newTag = ref('')
+const isLoadingProject = ref(false)
+
+// Загрузка данных проекта для редактирования
+async function loadProjectData() {
+  if (props.mode === 'edit' && props.projectId) {
+    isLoadingProject.value = true
+    try {
+      const project = await Projects.getProjectById(props.projectId)
+      if (project) {
+        form.setValues({
+          title: project.title,
+          description: project.description,
+          tags: project.tags || [],
+          demo_url: project.demo_url || '',
+          repo_url: project.repo_url || '',
+        })
+      }
+    }
+    catch (error) {
+      console.error('[Project] ❌ Ошибка при загрузке проекта:', error)
+      showError(t('forms.project.validation.loadError') || 'Ошибка при загрузке проекта')
+    }
+    finally {
+      isLoadingProject.value = false
+    }
+  }
+}
+
+// Загружаем данные проекта при открытии диалога в режиме редактирования
+watch(() => props.visible, (newVisible) => {
+  if (newVisible && props.mode === 'edit' && props.projectId) {
+    loadProjectData()
+  }
+  else if (!newVisible) {
+    form.resetForm()
+  }
+})
+
+// Загружаем данные при изменении projectId
+watch(() => props.projectId, () => {
+  if (props.visible && props.mode === 'edit' && props.projectId) {
+    loadProjectData()
+  }
+})
 
 function addTag() {
   if (newTag.value.trim() && form.values.tags && !form.values.tags.includes(newTag.value.trim())) {
@@ -66,7 +116,9 @@ function removeTag(index: number) {
 
 function handleSubmit() {
   form.handleSubmit(async (values) => {
-    console.log('[Project] 🚀 Начало создания проекта...')
+    const isEditMode = props.mode === 'edit' && props.projectId
+
+    console.log(`[Project] 🚀 Начало ${isEditMode ? 'обновления' : 'создания'} проекта...`)
     console.log('[Project] 📋 Данные формы:', {
       title: values.title,
       description: values.description,
@@ -92,29 +144,51 @@ function handleSubmit() {
       ownerId: ownerId.value,
     })
 
-    const projectData = {
-      title: values.title,
-      description: values.description,
-      tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
-      demo_url: values.demo_url || null,
-      repo_url: values.repo_url || null,
-      owner_id: ownerId.value,
-    }
-
-    console.log('[Project] 📤 Отправка данных проекта в Firestore:', projectData)
-
     try {
-      const createdProject = await createProjectAsync(projectData)
-      console.log('[Project] ✅ Проект успешно создан:', {
-        id: createdProject.id,
-        title: createdProject.title,
-      })
+      if (isEditMode) {
+        // Режим редактирования
+        const updateData = {
+          title: values.title,
+          description: values.description,
+          tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
+          demo_url: values.demo_url || null,
+          repo_url: values.repo_url || null,
+        }
+
+        console.log('[Project] 📤 Отправка данных проекта на обновление в Firestore:', updateData)
+
+        const updatedProject = await updateProjectAsync({ id: props.projectId!, data: updateData })
+        console.log('[Project] ✅ Проект успешно обновлен:', {
+          id: updatedProject.id,
+          title: updatedProject.title,
+        })
+      }
+      else {
+        // Режим создания
+        const projectData = {
+          title: values.title,
+          description: values.description,
+          tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
+          demo_url: values.demo_url || null,
+          repo_url: values.repo_url || null,
+          owner_id: ownerId.value,
+        }
+
+        console.log('[Project] 📤 Отправка данных проекта в Firestore:', projectData)
+
+        const createdProject = await createProjectAsync(projectData)
+        console.log('[Project] ✅ Проект успешно создан:', {
+          id: createdProject.id,
+          title: createdProject.title,
+        })
+      }
+
       form.resetForm()
       emit('update:visible', false)
       emit('close')
     }
     catch (error) {
-      console.error('[Project] ❌ Ошибка при создании проекта:', {
+      console.error(`[Project] ❌ Ошибка при ${isEditMode ? 'обновлении' : 'создании'} проекта:`, {
         error,
         errorMessage: error instanceof Error ? error.message : String(error),
         errorStack: error instanceof Error ? error.stack : undefined,
@@ -122,11 +196,12 @@ function handleSubmit() {
         errorName: error instanceof Error ? error.name : undefined,
         formData: values,
         ownerId: ownerId.value,
-        projectData,
       })
 
       // Определяем конкретное сообщение об ошибке
-      let errorMessage = t('forms.project.validation.createError')
+      let errorMessage = isEditMode
+        ? t('forms.project.validation.updateError')
+        : t('forms.project.validation.createError')
 
       if (error instanceof Error) {
         const errorCode = (error as any)?.code
@@ -134,7 +209,7 @@ function handleSubmit() {
 
         // Firebase ошибки
         if (errorCode === 'permission-denied' || errorMsg.includes('permission')) {
-          errorMessage = 'Недостаточно прав для создания проекта. Проверьте авторизацию.'
+          errorMessage = `Недостаточно прав для ${isEditMode ? 'обновления' : 'создания'} проекта. Проверьте авторизацию.`
         }
         else if (errorCode === 'unauthenticated' || errorMsg.includes('unauthenticated')) {
           errorMessage = 'Вы не авторизованы. Пожалуйста, обновите страницу.'
@@ -161,60 +236,73 @@ function handleClose() {
   emit('update:visible', false)
   emit('close')
 }
+
+const dialogTitle = computed(() => {
+  return props.mode === 'edit' ? t('forms.project.editTitle') : t('forms.project.title')
+})
+
+const submitButtonLabel = computed(() => {
+  return props.mode === 'edit' ? t('forms.project.saveButton') : t('forms.project.createButton')
+})
+
+const isSubmitting = computed(() => isCreating.value || isUpdating.value)
 </script>
 
 <template>
   <Dialog
     :visible="visible"
-    :header="t('forms.project.title')"
+    :header="dialogTitle"
     :style="{ width: '90vw', maxWidth: '600px' }"
     :modal="true"
     :closable="true"
     @update:visible="handleClose"
   >
-    <form class="q-profile-create-project" @submit.prevent="handleSubmit">
-      <div class="q-profile-create-project__field">
-        <label class="q-profile-create-project__label">
+    <div v-if="isLoadingProject" class="q-profile-project-dialog__loading">
+      <p>{{ t('common.loading') }}</p>
+    </div>
+    <form v-else class="q-profile-project-dialog" @submit.prevent="handleSubmit">
+      <div class="q-profile-project-dialog__field">
+        <label class="q-profile-project-dialog__label">
           {{ t('forms.project.nameLabel') }}
         </label>
         <InputText
           :model-value="title"
           :placeholder="t('forms.project.namePlaceholder')"
-          class="q-profile-create-project__input"
+          class="q-profile-project-dialog__input"
           :class="{ 'p-invalid': titleError }"
           @update:model-value="handleTitleChange"
         />
-        <small v-if="titleError" class="q-profile-create-project__error">
+        <small v-if="titleError" class="q-profile-project-dialog__error">
           {{ titleError }}
         </small>
       </div>
 
-      <div class="q-profile-create-project__field">
-        <label class="q-profile-create-project__label">
+      <div class="q-profile-project-dialog__field">
+        <label class="q-profile-project-dialog__label">
           {{ t('forms.project.descriptionLabel') }}
         </label>
         <Textarea
           :model-value="description"
           :placeholder="t('forms.project.descriptionPlaceholder')"
           :rows="5"
-          class="q-profile-create-project__textarea"
+          class="q-profile-project-dialog__textarea"
           :class="{ 'p-invalid': descriptionError }"
           @update:model-value="handleDescriptionChange"
         />
-        <small v-if="descriptionError" class="q-profile-create-project__error">
+        <small v-if="descriptionError" class="q-profile-project-dialog__error">
           {{ descriptionError }}
         </small>
       </div>
 
-      <div class="q-profile-create-project__field">
-        <label class="q-profile-create-project__label">
+      <div class="q-profile-project-dialog__field">
+        <label class="q-profile-project-dialog__label">
           {{ t('forms.project.tagsLabel') }}
         </label>
-        <InputGroup class="q-profile-create-project__tags-input">
+        <InputGroup class="q-profile-project-dialog__tags-input">
           <InputText
             v-model="newTag"
             :placeholder="t('forms.project.tagPlaceholder')"
-            class="q-profile-create-project__input"
+            class="q-profile-project-dialog__input"
             @keydown.enter.prevent="addTag"
           />
           <InputGroupAddon>
@@ -226,17 +314,17 @@ function handleClose() {
             />
           </InputGroupAddon>
         </InputGroup>
-        <div v-if="form.values.tags && form.values.tags.length > 0" class="q-profile-create-project__tags">
+        <div v-if="form.values.tags && form.values.tags.length > 0" class="q-profile-project-dialog__tags">
           <Chip
             v-for="(tag, index) in form.values.tags"
             :key="index"
             :label="tag || ''"
             removable
-            class="q-profile-create-project__tag"
+            class="q-profile-project-dialog__tag"
           >
             <template #removeicon>
               <i
-                class="pi pi-times q-profile-create-project__tag-remove"
+                class="pi pi-times q-profile-project-dialog__tag-remove"
                 @click="removeTag(index)"
               />
             </template>
@@ -244,39 +332,39 @@ function handleClose() {
         </div>
       </div>
 
-      <div class="q-profile-create-project__field">
-        <label class="q-profile-create-project__label">
+      <div class="q-profile-project-dialog__field">
+        <label class="q-profile-project-dialog__label">
           {{ t('forms.project.demoUrlLabel') }}
         </label>
         <InputText
           :model-value="demoUrl"
           placeholder="https://example.com"
-          class="q-profile-create-project__input"
+          class="q-profile-project-dialog__input"
           :class="{ 'p-invalid': demoUrlError }"
           @update:model-value="handleDemoUrlChange"
         />
-        <small v-if="demoUrlError" class="q-profile-create-project__error">
+        <small v-if="demoUrlError" class="q-profile-project-dialog__error">
           {{ demoUrlError }}
         </small>
       </div>
 
-      <div class="q-profile-create-project__field">
-        <label class="q-profile-create-project__label">
+      <div class="q-profile-project-dialog__field">
+        <label class="q-profile-project-dialog__label">
           {{ t('forms.project.repoUrlLabel') }}
         </label>
         <InputText
           :model-value="repoUrl"
           placeholder="https://github.com/user/repo"
-          class="q-profile-create-project__input"
+          class="q-profile-project-dialog__input"
           :class="{ 'p-invalid': repoUrlError }"
           @update:model-value="handleRepoUrlChange"
         />
-        <small v-if="repoUrlError" class="q-profile-create-project__error">
+        <small v-if="repoUrlError" class="q-profile-project-dialog__error">
           {{ repoUrlError }}
         </small>
       </div>
 
-      <div class="q-profile-create-project__actions">
+      <div class="q-profile-project-dialog__actions">
         <Button
           type="button"
           :label="t('common.cancel')"
@@ -285,8 +373,8 @@ function handleClose() {
         />
         <Button
           type="submit"
-          :label="t('forms.project.createButton')"
-          :loading="isCreating"
+          :label="submitButtonLabel"
+          :loading="isSubmitting"
         />
       </div>
     </form>
@@ -294,5 +382,5 @@ function handleClose() {
 </template>
 
 <style lang="sass" scoped>
-@use './QProfileCreateProject'
+@use './QProfileProjectDialog'
 </style>

@@ -30,6 +30,19 @@ const Projects = {
     })) as IProject[]
   },
 
+  async getProjectById(id: string): Promise<IProject | null> {
+    const projectRef = doc(projectsCollection, id)
+    const docSnapshot = await getDoc(projectRef)
+    if (!docSnapshot.exists()) {
+      return null
+    }
+    return {
+      id: docSnapshot.id,
+      ...docSnapshot.data(),
+      created_at: docSnapshot.data()?.created_at || Timestamp.now(),
+    } as IProject
+  },
+
   async createProject(data: ICreateProject): Promise<IProject> {
     console.log('[Projects] 📤 Firestore: начало создания проекта:', {
       title: data.title,

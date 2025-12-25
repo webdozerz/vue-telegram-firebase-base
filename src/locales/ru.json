@@ -55,6 +55,7 @@
   "forms": {
     "project": {
       "title": "Добавить проект",
+      "editTitle": "Редактировать проект",
       "nameLabel": "Название проекта",
       "namePlaceholder": "Введите название проекта",
       "descriptionLabel": "Описание",
@@ -65,10 +66,13 @@
       "demoUrlLabel": "URL демо (опционально)",
       "repoUrlLabel": "URL репозитория (опционально)",
       "createButton": "Добавить",
+      "saveButton": "Сохранить",
       "validation": {
         "titleMinLength": "Название должно содержать минимум 3 символа",
         "descriptionMinLength": "Описание должно содержать минимум 10 символов",
         "createError": "Ошибка при создании проекта",
+        "updateError": "Ошибка при обновлении проекта",
+        "loadError": "Ошибка при загрузке проекта",
         "authError": "Вы не авторизованы. Пожалуйста, обновите страницу."
       }
     }

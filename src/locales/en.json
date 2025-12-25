@@ -55,6 +55,7 @@
   "forms": {
     "project": {
       "title": "Add project",
+      "editTitle": "Edit project",
       "nameLabel": "Project name",
       "namePlaceholder": "Enter project name",
       "descriptionLabel": "Description",
@@ -65,10 +66,13 @@
       "demoUrlLabel": "Demo URL (optional)",
       "repoUrlLabel": "Repository URL (optional)",
       "createButton": "Add",
+      "saveButton": "Save",
       "validation": {
         "titleMinLength": "Name must contain at least 3 characters",
         "descriptionMinLength": "Description must contain at least 10 characters",
         "createError": "Error creating project",
+        "updateError": "Error updating project",
+        "loadError": "Error loading project",
         "authError": "You are not authorized. Please refresh the page."
       }
     }

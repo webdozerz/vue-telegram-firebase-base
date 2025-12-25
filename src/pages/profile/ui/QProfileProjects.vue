@@ -5,7 +5,7 @@ import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
 import { useAuthStore } from '@/stores/modules/auth'
 
-import QProfileCreateProject from './QProfileCreateProject.vue'
+import QProfileProjectDialog from './QProfileProjectDialog.vue'
 
 const authStore = useAuthStore()
 const { t } = useI18n()
@@ -16,13 +16,27 @@ const ownerId = computed(() => user.value?.id ? String(user.value.id) : undefine
 const { projects, isLoading } = useProjects(ownerId)
 
 const isCreateDialogVisible = ref(false)
+const editingProjectId = ref<string | undefined>(undefined)
+const isEditDialogVisible = ref(false)
 
 function openCreateDialog() {
+  editingProjectId.value = undefined
   isCreateDialogVisible.value = true
 }
 
 function closeCreateDialog() {
   isCreateDialogVisible.value = false
+  editingProjectId.value = undefined
+}
+
+function openEditDialog(projectId: string) {
+  editingProjectId.value = projectId
+  isEditDialogVisible.value = true
+}
+
+function closeEditDialog() {
+  isEditDialogVisible.value = false
+  editingProjectId.value = undefined
 }
 </script>
 
@@ -49,9 +63,19 @@ function closeCreateDialog() {
         :key="project.id"
         class="q-profile-projects__item"
       >
-        <h3 class="q-profile-projects__item-title">
-          {{ project.title }}
-        </h3>
+        <div class="q-profile-projects__item-title-wrapper">
+          <h3 class="q-profile-projects__item-title">
+            {{ project.title }}
+          </h3>
+          <Button
+            icon="pi pi-pencil"
+            severity="secondary"
+            text
+            rounded
+            class="q-profile-projects__edit-button"
+            @click="openEditDialog(project.id)"
+          />
+        </div>
         <p class="q-profile-projects__item-description">
           {{ project.description }}
         </p>
@@ -90,9 +114,16 @@ function closeCreateDialog() {
       <p>{{ t('project.notFound') }}</p>
     </div>
 
-    <QProfileCreateProject
+    <QProfileProjectDialog
       v-model:visible="isCreateDialogVisible"
+      mode="create"
       @close="closeCreateDialog"
+    />
+    <QProfileProjectDialog
+      v-model:visible="isEditDialogVisible"
+      mode="edit"
+      :project-id="editingProjectId"
+      @close="closeEditDialog"
     />
   </div>
 </template>
