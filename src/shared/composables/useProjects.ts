@@ -79,6 +79,9 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
         console.log('[Projects] 🔄 Инвалидация кэша для ownerId:', id)
         queryClient.invalidateQueries({ queryKey: ['projects', id] })
       }
+      // Инвалидируем кэш пользователей, так как projects_count мог измениться
+      console.log('[Projects] 🔄 Инвалидация кэша пользователей после создания проекта')
+      queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
     },
     onError: (error, variables) => {
       console.error('[Projects] ❌ Mutation: ошибка при создании проекта:', {
