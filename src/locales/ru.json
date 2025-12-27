@@ -85,11 +85,7 @@
   "user": {
     "notFound": "Пользователи не найдены",
     "memberSince": "Участник с",
-    "projectsCount": "{{count}} проектов",
-    "projectsCount_one": "{{count}} проект",
-    "projectsCount_few": "{{count}} проекта",
-    "projectsCount_many": "{{count}} проектов",
-    "projectsCount_other": "{{count}} проектов"
+    "projectsCount": "Проектов"
   },
   "validation": {
     "required": "Обязательное поле",
