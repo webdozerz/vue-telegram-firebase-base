@@ -60,6 +60,8 @@
       "namePlaceholder": "Enter project name",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Describe your project...",
+      "languageLabel": "Programming language",
+      "languagePlaceholder": "Select programming language",
       "tagsLabel": "Tags",
       "tagPlaceholder": "Add tag",
       "addTag": "Add",

@@ -5,6 +5,7 @@ export interface IProject {
   created_at: Timestamp | Date
   title: string
   description: string
+  language: string
   tags: string[]
   demo_url?: string | null
   repo_url?: string | null
@@ -16,6 +17,7 @@ export interface IProject {
 export interface ICreateProject {
   title: string
   description: string
+  language: string
   tags: string[]
   demo_url?: string | null
   repo_url?: string | null
@@ -25,6 +27,7 @@ export interface ICreateProject {
 export interface IUpdateProject {
   title?: string
   description?: string
+  language?: string
   tags?: string[]
   demo_url?: string | null
   repo_url?: string | null

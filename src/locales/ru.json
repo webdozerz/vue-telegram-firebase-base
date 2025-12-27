@@ -60,6 +60,8 @@
       "namePlaceholder": "Введите название проекта",
       "descriptionLabel": "Описание",
       "descriptionPlaceholder": "Опишите ваш проект...",
+      "languageLabel": "Язык программирования",
+      "languagePlaceholder": "Выберите язык программирования",
       "tagsLabel": "Теги",
       "tagPlaceholder": "Добавить тег",
       "addTag": "Добавить",

@@ -43,6 +43,7 @@ function sanitizeProjectData(projectData: any, docId: string): IProject {
     id: docId,
     title: projectData.title || '',
     description: projectData.description || '',
+    language: projectData.language || '',
     tags: Array.isArray(projectData.tags) ? projectData.tags : [],
     demo_url: projectData.demo_url ?? null,
     repo_url: projectData.repo_url ?? null,

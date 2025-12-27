@@ -14,6 +14,9 @@ export function createProjectSchema() {
       .string()
       .required(t('validation.required'))
       .min(10, t('forms.project.validation.descriptionMinLength')),
+    language: yup
+      .string()
+      .required(t('validation.required')),
     tags: yup
       .array()
       .of(yup.string())

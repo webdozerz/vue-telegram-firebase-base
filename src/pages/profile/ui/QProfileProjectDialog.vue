@@ -7,6 +7,7 @@ import { useField, useForm } from 'vee-validate'
 import { Projects } from '@/api/services'
 import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
+import { programmingLanguages } from '@/shared/constants/programmingLanguages'
 import { showError } from '@/shared/utils/toast-helper/toastHelper'
 import { createProjectSchema } from '@/validations/schemas/project'
 
@@ -42,6 +43,7 @@ const form = useForm({
   initialValues: {
     title: '',
     description: '',
+    language: '',
     tags: [] as string[],
     demo_url: '',
     repo_url: '',
@@ -51,6 +53,7 @@ const form = useForm({
 // Интеграция полей с vee-validate через useField
 const { value: title, handleChange: handleTitleChange, errorMessage: titleError } = useField<string>('title')
 const { value: description, handleChange: handleDescriptionChange, errorMessage: descriptionError } = useField<string>('description')
+const { value: language, handleChange: handleLanguageChange, errorMessage: languageError } = useField<string>('language')
 const { value: demoUrl, handleChange: handleDemoUrlChange, errorMessage: demoUrlError } = useField<string | null>('demo_url')
 const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string | null>('repo_url')
 
@@ -67,6 +70,7 @@ async function loadProjectData() {
         form.setValues({
           title: project.title,
           description: project.description,
+          language: project.language || '',
           tags: project.tags || [],
           demo_url: project.demo_url || '',
           repo_url: project.repo_url || '',
@@ -122,6 +126,7 @@ function handleSubmit() {
     console.log('[Project] 📋 Данные формы:', {
       title: values.title,
       description: values.description,
+      language: values.language,
       tags: values.tags,
       demo_url: values.demo_url,
       repo_url: values.repo_url,
@@ -150,6 +155,7 @@ function handleSubmit() {
         const updateData = {
           title: values.title,
           description: values.description,
+          language: values.language,
           tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
           demo_url: values.demo_url || null,
           repo_url: values.repo_url || null,
@@ -168,6 +174,7 @@ function handleSubmit() {
         const projectData = {
           title: values.title,
           description: values.description,
+          language: values.language,
           tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
           demo_url: values.demo_url || null,
           repo_url: values.repo_url || null,
@@ -246,6 +253,14 @@ const submitButtonLabel = computed(() => {
 })
 
 const isSubmitting = computed(() => isCreating.value || isUpdating.value)
+
+// Список языков программирования для дропдауна
+const languageOptions = computed(() => {
+  return programmingLanguages.map((lang: string) => ({
+    label: lang,
+    value: lang,
+  }))
+})
 </script>
 
 <template>
@@ -291,6 +306,25 @@ const isSubmitting = computed(() => isCreating.value || isUpdating.value)
         />
         <small v-if="descriptionError" class="q-profile-project-dialog__error">
           {{ descriptionError }}
+        </small>
+      </div>
+
+      <div class="q-profile-project-dialog__field">
+        <label class="q-profile-project-dialog__label">
+          {{ t('forms.project.languageLabel') }}
+        </label>
+        <Dropdown
+          :model-value="language"
+          :options="languageOptions"
+          option-label="label"
+          option-value="value"
+          :placeholder="t('forms.project.languagePlaceholder')"
+          class="q-profile-project-dialog__dropdown"
+          :class="{ 'p-invalid': languageError }"
+          @update:model-value="handleLanguageChange"
+        />
+        <small v-if="languageError" class="q-profile-project-dialog__error">
+          {{ languageError }}
         </small>
       </div>
 

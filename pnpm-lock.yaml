@@ -47,6 +47,9 @@ importers:
       primevue:
         specifier: 4.3.9
         version: 4.3.9(vue@3.5.26(typescript@5.8.3))
+      programming-languages:
+        specifier: ^0.0.3
+        version: 0.0.3
       vee-validate:
         specifier: ^4.15.1
         version: 4.15.1(vue@3.5.26(typescript@5.8.3))
@@ -4455,6 +4458,10 @@ packages:
 
   process-nextick-args@2.0.1:
     resolution: {integrity: sha512-3ouUOpQhtgrbOa17J7+uxOTpITYWaGP7/AhoR3+A+/1e9skrzelGi/dXzEYyvbxubEF6Wn2ypscTKiKJFFn1ag==}
+
+  programming-languages@0.0.3:
+    resolution: {integrity: sha512-7Vyz+s/u2eSXZ0yF05CPwH98A0lRiVNj+hkxSISzJIcgzKlIf+rhi83vMc8cR+AFaaCAJzqSEFuQckQKBT37iw==}
+    engines: {node: '>=0.10.0'}
 
   property-expr@2.0.6:
     resolution: {integrity: sha512-SVtmxhRE/CGkn3eZY1T6pC8Nln6Fr/lu1mKSgRud0eC73whjGfoAogbn78LkD8aFL0zz3bAFerKSnOl7NlErBA==}
@@ -10337,6 +10344,8 @@ snapshots:
       - vue
 
   process-nextick-args@2.0.1: {}
+
+  programming-languages@0.0.3: {}
 
   property-expr@2.0.6: {}
 
