@@ -28,28 +28,33 @@ const { users, isLoading } = useAllUsers()
           <img
             v-if="user.avatar_url"
             :src="user.avatar_url"
-            :alt="user.display_name || user.username || t('common.user')"
             class="q-users__avatar-img"
           >
-          <div v-else class="q-users__avatar-placeholder">
-            {{ ((user.display_name || user.username || t('common.user')) || 'U')[0]?.toUpperCase() }}
-          </div>
         </div>
         <div class="q-users__info">
-          <h3 class="q-users__name">
-            {{ user.display_name || user.username || t('common.user') }}
+          <h3
+            v-if="user.username"
+            class="q-users__name"
+          >
+            {{ user.username }}
           </h3>
           <p v-if="user.bio" class="q-users__bio">
             {{ user.bio }}
           </p>
-          <p v-if="user.projects_count !== undefined && user.projects_count !== null" class="q-users__projects-count">
+          <p
+            v-if="Number(user?.projects_count) > 0"
+            class="q-users__projects-count"
+          >
             {{ t('user.projectsCount', { count: user.projects_count }) }}
           </p>
-          <div v-if="user.tech_stack && Array.isArray(user.tech_stack) && user.tech_stack.length > 0" class="q-users__tech">
+          <div
+            v-if="user.tech_stack && Array.isArray(user.tech_stack) && user.tech_stack.length > 0"
+            class="q-users__tech"
+          >
             <Tag
-              v-for="tech in user.tech_stack"
-              :key="tech"
-              :value="tech"
+              v-for="(item, i) in user.tech_stack"
+              :key="i"
+              :value="item"
               class="q-users__tech-tag"
             />
           </div>
