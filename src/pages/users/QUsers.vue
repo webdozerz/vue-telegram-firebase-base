@@ -19,7 +19,8 @@ const { users, isLoading } = useAllUsers()
     </div>
 
     <div v-else-if="users && users.length > 0" class="q-users__list">
-      <div
+      {{ users }}
+      <!-- <div
         v-for="user in users"
         :key="user.id"
         class="q-users__item"
@@ -54,7 +55,7 @@ const { users, isLoading } = useAllUsers()
             />
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
 
     <div v-else class="q-users__empty">
