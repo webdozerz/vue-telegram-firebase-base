@@ -5,6 +5,16 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "telegram_id",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
           "fieldPath": "projects_count",
           "order": "ASCENDING"
         },

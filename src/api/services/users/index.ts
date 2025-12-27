@@ -1,6 +1,6 @@
 import {
+  addDoc,
   collection,
-  doc,
   getDoc,
   getDocs,
   getFirestore,
@@ -88,23 +88,55 @@ const Users = {
     })
 
     try {
-      const userRef = doc(usersCollection, userId)
+      // Ищем пользователя по telegram_id, так как документы могут иметь другой ID
+      const userQuery = query(
+        usersCollection,
+        where('telegram_id', '==', userId),
+      )
 
-      // Получаем текущее значение projects_count до обновления
-      const userDocBefore = await getDoc(userRef)
-      if (!userDocBefore.exists()) {
-        console.error('[Users] ❌ incrementProjectsCount: пользователь не найден:', {
+      const userQuerySnapshot = await getDocs(userQuery)
+      let userDocSnapshot = userQuerySnapshot.docs[0] || null
+
+      // Если пользователь не найден, создаем новый документ
+      if (!userDocSnapshot) {
+        console.log('[Users] 📝 incrementProjectsCount: пользователь не найден, создаем новый документ:', {
           userId,
-          userRefPath: userRef.path,
         })
-        throw new Error(`User with id ${userId} not found`)
+
+        const newUserData = {
+          telegram_id: userId,
+          created_at: Timestamp.now(),
+          projects_count: 0,
+        }
+
+        const newUserRef = await addDoc(usersCollection, newUserData)
+        console.log('[Users] ✅ incrementProjectsCount: новый пользователь создан:', {
+          userId,
+          documentId: newUserRef.id,
+        })
+
+        // Получаем созданный документ
+        const newUserDoc = await getDoc(newUserRef)
+        if (newUserDoc.exists()) {
+          userDocSnapshot = newUserDoc
+        }
+        else {
+          throw new Error(`Failed to create user with telegram_id ${userId}`)
+        }
       }
 
-      const currentCount = userDocBefore.data()?.projects_count ?? 0
+      if (!userDocSnapshot) {
+        throw new Error(`User with telegram_id ${userId} not found and could not be created`)
+      }
+
+      const userRef = userDocSnapshot.ref
+      const userData = userDocSnapshot.data()
+      const currentCount = userData?.projects_count ?? 0
       const expectedNewCount = currentCount + delta
 
       console.log('[Users] 📊 incrementProjectsCount: текущее состояние:', {
         userId,
+        documentId: userDocSnapshot.id,
         currentProjectsCount: currentCount,
         delta,
         expectedNewCount,
@@ -117,6 +149,7 @@ const Users = {
 
       console.log('[Users] ✅ incrementProjectsCount: обновление отправлено в Firestore:', {
         userId,
+        documentId: userDocSnapshot.id,
         delta,
         currentCount,
         expectedNewCount,
@@ -128,6 +161,7 @@ const Users = {
         const newCount = userDocAfter.data()?.projects_count ?? 0
         console.log('[Users] ✅ incrementProjectsCount: счетчик успешно обновлен:', {
           userId,
+          documentId: userDocSnapshot.id,
           oldCount: currentCount,
           newCount,
           delta,
@@ -137,6 +171,7 @@ const Users = {
       else {
         console.warn('[Users] ⚠️ incrementProjectsCount: не удалось получить документ после обновления:', {
           userId,
+          documentId: userDocSnapshot.id,
         })
       }
     }
