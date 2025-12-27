@@ -313,7 +313,8 @@ const languageOptions = computed(() => {
         <label class="q-profile-project-dialog__label">
           {{ t('forms.project.languageLabel') }}
         </label>
-        <Dropdown
+        <Select
+          filter
           :model-value="language"
           :options="languageOptions"
           option-label="label"
