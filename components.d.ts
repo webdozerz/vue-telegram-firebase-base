@@ -18,7 +18,6 @@ declare module 'vue' {
     InputGroupAddon: typeof import('primevue/inputgroupaddon')['default']
     InputText: typeof import('primevue/inputtext')['default']
     LayoutMain: typeof import('./src/layouts/LayoutMain.vue')['default']
-    QHome: typeof import('./src/pages/home/QHome.vue')['default']
     QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
     QProfileProjectDialog: typeof import('./src/pages/profile/ui/QProfileProjectDialog.vue')['default']
     QProfileProjects: typeof import('./src/pages/profile/ui/QProfileProjects.vue')['default']

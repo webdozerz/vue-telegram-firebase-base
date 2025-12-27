@@ -5,11 +5,33 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "created_at",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "projects_count",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "_name__",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
           "fieldPath": "projects_count",
           "order": "ASCENDING"
         },
         {
           "fieldPath": "created_at",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "_name__",
           "order": "DESCENDING"
         }
       ]
