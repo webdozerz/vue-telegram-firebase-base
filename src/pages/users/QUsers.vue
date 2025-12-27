@@ -19,8 +19,7 @@ const { users, isLoading } = useAllUsers()
     </div>
 
     <div v-else-if="users && users.length > 0" class="q-users__list">
-      {{ users }}
-      <!-- <div
+      <div
         v-for="user in users"
         :key="user.id"
         class="q-users__item"
@@ -33,7 +32,7 @@ const { users, isLoading } = useAllUsers()
             class="q-users__avatar-img"
           >
           <div v-else class="q-users__avatar-placeholder">
-            {{ (user.display_name || user.username || t('common.user'))[0]?.toUpperCase() }}
+            {{ ((user.display_name || user.username || t('common.user')) || 'U')[0]?.toUpperCase() }}
           </div>
         </div>
         <div class="q-users__info">
@@ -46,7 +45,7 @@ const { users, isLoading } = useAllUsers()
           <p v-if="user.projects_count !== undefined && user.projects_count !== null" class="q-users__projects-count">
             {{ t('user.projectsCount', { count: user.projects_count }) }}
           </p>
-          <div v-if="user.tech_stack && user.tech_stack.length > 0" class="q-users__tech">
+          <div v-if="user.tech_stack && Array.isArray(user.tech_stack) && user.tech_stack.length > 0" class="q-users__tech">
             <Tag
               v-for="tech in user.tech_stack"
               :key="tech"
@@ -55,7 +54,7 @@ const { users, isLoading } = useAllUsers()
             />
           </div>
         </div>
-      </div> -->
+      </div>
     </div>
 
     <div v-else class="q-users__empty">
