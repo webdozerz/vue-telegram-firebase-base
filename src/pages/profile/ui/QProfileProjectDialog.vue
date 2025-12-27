@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { toTypedSchema } from '@vee-validate/yup'
 import { getAuth } from 'firebase/auth'
+import Select from 'primevue/select'
 import { useField, useForm } from 'vee-validate'
 
 import { Projects } from '@/api/services'
@@ -56,6 +57,12 @@ const { value: description, handleChange: handleDescriptionChange, errorMessage:
 const { value: language, handleChange: handleLanguageChange, errorMessage: languageError } = useField<string>('language')
 const { value: demoUrl, handleChange: handleDemoUrlChange, errorMessage: demoUrlError } = useField<string | null>('demo_url')
 const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string | null>('repo_url')
+
+// Computed для Select с поддержкой v-model и vee-validate
+const languageModel = computed({
+  get: () => language.value,
+  set: value => handleLanguageChange(value),
+})
 
 const newTag = ref('')
 const isLoadingProject = ref(false)
@@ -314,22 +321,20 @@ const languageOptions = computed(() => {
           {{ t('forms.project.languageLabel') }}
         </label>
         <Select
+          v-model="languageModel"
           filter
-          :model-value="language"
           :options="languageOptions"
           option-label="label"
           option-value="value"
           :placeholder="t('forms.project.languagePlaceholder')"
+          append-to="body"
           class="q-profile-project-dialog__dropdown"
           :class="{ 'p-invalid': languageError }"
-          @update:model-value="handleLanguageChange"
         />
         <small v-if="languageError" class="q-profile-project-dialog__error">
           {{ languageError }}
         </small>
       </div>
-      {{ language }}
-      {{ languageOptions }}
 
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
