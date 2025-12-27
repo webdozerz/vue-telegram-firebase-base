@@ -56,7 +56,9 @@ service cloud.firestore {
                         request.resource.data.user_id == userId);
       
       // Обновление - только владелец профиля
-      allow update: if isOwner(userId) &&
+      // Разрешаем обновление если: userId совпадает с auth.uid ИЛИ auth.uid совпадает с telegram_id
+      allow update: if (isOwner(userId) || 
+                        (isAuthenticated() && request.auth.uid == resource.data.telegram_id)) &&
                         // Нельзя изменить telegram_id и created_at
                         request.resource.data.telegram_id == resource.data.telegram_id &&
                         request.resource.data.created_at == resource.data.created_at &&
