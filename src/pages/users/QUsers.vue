@@ -42,22 +42,10 @@ const { users, isLoading } = useAllUsers()
             {{ user.bio }}
           </p>
           <p
-            v-if="Number(user?.projects_count) > 0"
             class="q-users__projects-count"
           >
             {{ t('user.projectsCount', { count: user.projects_count }) }}
           </p>
-          <div
-            v-if="user.tech_stack && Array.isArray(user.tech_stack) && user.tech_stack.length > 0"
-            class="q-users__tech"
-          >
-            <Tag
-              v-for="(item, i) in user.tech_stack"
-              :key="i"
-              :value="item"
-              class="q-users__tech-tag"
-            />
-          </div>
         </div>
       </div>
     </div>
