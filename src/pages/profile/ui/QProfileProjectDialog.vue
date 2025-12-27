@@ -328,6 +328,8 @@ const languageOptions = computed(() => {
           {{ languageError }}
         </small>
       </div>
+      {{ language }}
+      {{ languageOptions }}
 
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
