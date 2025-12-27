@@ -52,10 +52,19 @@ const Users = {
           projectsCount,
         })
 
+        // Преобразуем Timestamp в Date для сериализации в JSON
+        const createdAt = userData.created_at
+          ? (userData.created_at instanceof Timestamp
+              ? userData.created_at.toDate()
+              : userData.created_at instanceof Date
+                ? userData.created_at
+                : new Date())
+          : new Date()
+
         return {
           id: docSnapshot.id,
           ...userData,
-          created_at: userData.created_at || Timestamp.now(),
+          created_at: createdAt,
         }
       }) as IUser[]
 

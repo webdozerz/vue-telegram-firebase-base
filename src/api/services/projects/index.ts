@@ -25,21 +25,45 @@ const Projects = {
   async getAllProjects(): Promise<IProject[]> {
     const q = query(projectsCollection, orderBy('created_at', 'desc'))
     const querySnapshot = await getDocs(q)
-    return querySnapshot.docs.map(docSnapshot => ({
-      id: docSnapshot.id,
-      ...docSnapshot.data(),
-      created_at: docSnapshot.data().created_at || Timestamp.now(),
-    })) as IProject[]
+    return querySnapshot.docs.map((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      // Преобразуем Timestamp в Date для сериализации в JSON
+      const createdAt = projectData.created_at
+        ? (projectData.created_at instanceof Timestamp
+            ? projectData.created_at.toDate()
+            : projectData.created_at instanceof Date
+              ? projectData.created_at
+              : new Date())
+        : new Date()
+
+      return {
+        id: docSnapshot.id,
+        ...projectData,
+        created_at: createdAt,
+      }
+    }) as IProject[]
   },
 
   async getUserProjects(ownerId: string): Promise<IProject[]> {
     const q = query(projectsCollection, where('owner_id', '==', ownerId))
     const querySnapshot = await getDocs(q)
-    return querySnapshot.docs.map(docSnapshot => ({
-      id: docSnapshot.id,
-      ...docSnapshot.data(),
-      created_at: docSnapshot.data().created_at || Timestamp.now(),
-    })) as IProject[]
+    return querySnapshot.docs.map((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      // Преобразуем Timestamp в Date для сериализации в JSON
+      const createdAt = projectData.created_at
+        ? (projectData.created_at instanceof Timestamp
+            ? projectData.created_at.toDate()
+            : projectData.created_at instanceof Date
+              ? projectData.created_at
+              : new Date())
+        : new Date()
+
+      return {
+        id: docSnapshot.id,
+        ...projectData,
+        created_at: createdAt,
+      }
+    }) as IProject[]
   },
 
   async getProjectById(id: string): Promise<IProject | null> {
@@ -48,10 +72,20 @@ const Projects = {
     if (!docSnapshot.exists()) {
       return null
     }
+    const projectData = docSnapshot.data()
+    // Преобразуем Timestamp в Date для сериализации в JSON
+    const createdAt = projectData.created_at
+      ? (projectData.created_at instanceof Timestamp
+          ? projectData.created_at.toDate()
+          : projectData.created_at instanceof Date
+            ? projectData.created_at
+            : new Date())
+      : new Date()
+
     return {
       id: docSnapshot.id,
-      ...docSnapshot.data(),
-      created_at: docSnapshot.data()?.created_at || Timestamp.now(),
+      ...projectData,
+      created_at: createdAt,
     } as IProject
   },
 
@@ -81,10 +115,20 @@ const Projects = {
       console.log('[Projects] ✅ Firestore: документ создан с ID:', docRef.id)
 
       const docSnapshot = await getDoc(docRef)
+      const snapshotData = docSnapshot.data()
+      // Преобразуем Timestamp в Date для сериализации в JSON
+      const createdAt = snapshotData?.created_at
+        ? (snapshotData.created_at instanceof Timestamp
+            ? snapshotData.created_at.toDate()
+            : snapshotData.created_at instanceof Date
+              ? snapshotData.created_at
+              : new Date())
+        : new Date()
+
       const createdProject = {
         id: docSnapshot.id,
-        ...docSnapshot.data(),
-        created_at: docSnapshot.data()?.created_at || Timestamp.now(),
+        ...snapshotData,
+        created_at: createdAt,
       } as IProject
 
       console.log('[Projects] ✅ Firestore: проект успешно создан:', {
@@ -128,10 +172,20 @@ const Projects = {
     const projectRef = doc(projectsCollection, id)
     await updateDoc(projectRef, data as any)
     const docSnapshot = await getDoc(projectRef)
+    const projectData = docSnapshot.data()
+    // Преобразуем Timestamp в Date для сериализации в JSON
+    const createdAt = projectData?.created_at
+      ? (projectData.created_at instanceof Timestamp
+          ? projectData.created_at.toDate()
+          : projectData.created_at instanceof Date
+            ? projectData.created_at
+            : new Date())
+      : new Date()
+
     return {
       id: docSnapshot.id,
-      ...docSnapshot.data(),
-      created_at: docSnapshot.data()?.created_at || Timestamp.now(),
+      ...projectData,
+      created_at: createdAt,
     } as IProject
   },
 
