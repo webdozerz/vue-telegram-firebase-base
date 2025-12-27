@@ -1,4 +1,5 @@
 import type { App } from 'vue'
+import type { Composer } from 'vue-i18n'
 import type { ToastServiceMethods } from 'primevue/toastservice'
 
 import { i18n } from '@/plugins/i18n'
@@ -39,8 +40,9 @@ export const showToastMessage = (
 
   // Пытаемся перевести сообщение через i18n, если ключ найден
   // Если ключ не найден - используем сообщение как есть без предупреждения
-  const translatedMessage = i18n.global.te(message)
-    ? i18n.global.t(message)
+  const global = i18n.global as unknown as Composer
+  const translatedMessage = global.te(message)
+    ? global.t(message)
     : message
 
   toastService.add({

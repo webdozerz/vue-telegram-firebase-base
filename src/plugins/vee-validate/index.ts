@@ -1,4 +1,5 @@
 import type { App } from 'vue'
+import type { Composer } from 'vue-i18n'
 import { configure } from 'vee-validate'
 import * as yup from 'yup'
 
@@ -13,7 +14,7 @@ export default {
       validateOnModelUpdate: true,
     })
 
-    const t = i18n.global.t
+    const t = (i18n.global as unknown as Composer).t
 
     yup.setLocale({
       mixed: {
