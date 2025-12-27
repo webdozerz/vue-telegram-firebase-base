@@ -21,26 +21,46 @@ import type { ICreateProject, IProject, IUpdateProject } from './types'
 const db = getFirestore(firebaseApp)
 const projectsCollection = collection(db, 'projects')
 
+/**
+ * Преобразует Timestamp в Date для сериализации в JSON
+ */
+function convertTimestampToDate(timestamp: Timestamp | Date | any): Date {
+  if (!timestamp)
+    return new Date()
+  if (timestamp instanceof Timestamp)
+    return timestamp.toDate()
+  if (timestamp instanceof Date)
+    return timestamp
+  return new Date()
+}
+
+/**
+ * Очищает данные проекта от несериализуемых объектов Firestore
+ * и явно извлекает только необходимые поля
+ */
+function sanitizeProjectData(projectData: any, docId: string): IProject {
+  return {
+    id: docId,
+    title: projectData.title || '',
+    description: projectData.description || '',
+    tags: Array.isArray(projectData.tags) ? projectData.tags : [],
+    demo_url: projectData.demo_url ?? null,
+    repo_url: projectData.repo_url ?? null,
+    score_avg: typeof projectData.score_avg === 'number' ? projectData.score_avg : 0,
+    score_count: typeof projectData.score_count === 'number' ? projectData.score_count : 0,
+    owner_id: projectData.owner_id || '',
+    created_at: convertTimestampToDate(projectData.created_at),
+  }
+}
+
 const Projects = {
   async getAllProjects(): Promise<IProject[]> {
     const q = query(projectsCollection, orderBy('created_at', 'desc'))
     const querySnapshot = await getDocs(q)
     return querySnapshot.docs.map((docSnapshot) => {
       const projectData = docSnapshot.data()
-      // Преобразуем Timestamp в Date для сериализации в JSON
-      const createdAt = projectData.created_at
-        ? (projectData.created_at instanceof Timestamp
-            ? projectData.created_at.toDate()
-            : projectData.created_at instanceof Date
-              ? projectData.created_at
-              : new Date())
-        : new Date()
-
-      return {
-        id: docSnapshot.id,
-        ...projectData,
-        created_at: createdAt,
-      }
+      // Используем sanitizeProjectData для явного извлечения полей без несериализуемых объектов
+      return sanitizeProjectData(projectData, docSnapshot.id)
     }) as IProject[]
   },
 
@@ -49,20 +69,8 @@ const Projects = {
     const querySnapshot = await getDocs(q)
     return querySnapshot.docs.map((docSnapshot) => {
       const projectData = docSnapshot.data()
-      // Преобразуем Timestamp в Date для сериализации в JSON
-      const createdAt = projectData.created_at
-        ? (projectData.created_at instanceof Timestamp
-            ? projectData.created_at.toDate()
-            : projectData.created_at instanceof Date
-              ? projectData.created_at
-              : new Date())
-        : new Date()
-
-      return {
-        id: docSnapshot.id,
-        ...projectData,
-        created_at: createdAt,
-      }
+      // Используем sanitizeProjectData для явного извлечения полей без несериализуемых объектов
+      return sanitizeProjectData(projectData, docSnapshot.id)
     }) as IProject[]
   },
 
@@ -73,20 +81,8 @@ const Projects = {
       return null
     }
     const projectData = docSnapshot.data()
-    // Преобразуем Timestamp в Date для сериализации в JSON
-    const createdAt = projectData.created_at
-      ? (projectData.created_at instanceof Timestamp
-          ? projectData.created_at.toDate()
-          : projectData.created_at instanceof Date
-            ? projectData.created_at
-            : new Date())
-      : new Date()
-
-    return {
-      id: docSnapshot.id,
-      ...projectData,
-      created_at: createdAt,
-    } as IProject
+    // Используем sanitizeProjectData для явного извлечения полей без несериализуемых объектов
+    return sanitizeProjectData(projectData, docSnapshot.id)
   },
 
   async createProject(data: ICreateProject): Promise<IProject> {
@@ -116,20 +112,8 @@ const Projects = {
 
       const docSnapshot = await getDoc(docRef)
       const snapshotData = docSnapshot.data()
-      // Преобразуем Timestamp в Date для сериализации в JSON
-      const createdAt = snapshotData?.created_at
-        ? (snapshotData.created_at instanceof Timestamp
-            ? snapshotData.created_at.toDate()
-            : snapshotData.created_at instanceof Date
-              ? snapshotData.created_at
-              : new Date())
-        : new Date()
-
-      const createdProject = {
-        id: docSnapshot.id,
-        ...snapshotData,
-        created_at: createdAt,
-      } as IProject
+      // Используем sanitizeProjectData для явного извлечения полей без несериализуемых объектов
+      const createdProject = sanitizeProjectData(snapshotData, docSnapshot.id)
 
       console.log('[Projects] ✅ Firestore: проект успешно создан:', {
         id: createdProject.id,
@@ -173,20 +157,8 @@ const Projects = {
     await updateDoc(projectRef, data as any)
     const docSnapshot = await getDoc(projectRef)
     const projectData = docSnapshot.data()
-    // Преобразуем Timestamp в Date для сериализации в JSON
-    const createdAt = projectData?.created_at
-      ? (projectData.created_at instanceof Timestamp
-          ? projectData.created_at.toDate()
-          : projectData.created_at instanceof Date
-            ? projectData.created_at
-            : new Date())
-      : new Date()
-
-    return {
-      id: docSnapshot.id,
-      ...projectData,
-      created_at: createdAt,
-    } as IProject
+    // Используем sanitizeProjectData для явного извлечения полей без несериализуемых объектов
+    return sanitizeProjectData(projectData, docSnapshot.id)
   },
 
   async deleteProject(id: string): Promise<void> {

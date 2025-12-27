@@ -20,6 +20,37 @@ import type { IUser } from './types'
 const db = getFirestore(firebaseApp)
 const usersCollection = collection(db, 'users')
 
+/**
+ * Преобразует Timestamp в Date для сериализации в JSON
+ */
+function convertTimestampToDate(timestamp: Timestamp | Date | any): Date {
+  if (!timestamp)
+    return new Date()
+  if (timestamp instanceof Timestamp)
+    return timestamp.toDate()
+  if (timestamp instanceof Date)
+    return timestamp
+  return new Date()
+}
+
+/**
+ * Очищает данные пользователя от несериализуемых объектов Firestore
+ * и явно извлекает только необходимые поля
+ */
+function sanitizeUserData(userData: any, docId: string): IUser {
+  return {
+    id: docId,
+    telegram_id: userData.telegram_id || '',
+    username: userData.username ?? null,
+    display_name: userData.display_name ?? null,
+    avatar_url: userData.avatar_url ?? null,
+    bio: userData.bio ?? null,
+    tech_stack: userData.tech_stack ?? null,
+    projects_count: userData.projects_count ?? 0,
+    created_at: convertTimestampToDate(userData.created_at),
+  }
+}
+
 const Users = {
   async getAllUsers(): Promise<IUser[]> {
     console.log('[Users] 🔄 getAllUsers: начало запроса пользователей с проектами')
@@ -52,20 +83,8 @@ const Users = {
           projectsCount,
         })
 
-        // Преобразуем Timestamp в Date для сериализации в JSON
-        const createdAt = userData.created_at
-          ? (userData.created_at instanceof Timestamp
-              ? userData.created_at.toDate()
-              : userData.created_at instanceof Date
-                ? userData.created_at
-                : new Date())
-          : new Date()
-
-        return {
-          id: docSnapshot.id,
-          ...userData,
-          created_at: createdAt,
-        }
+        // Используем sanitizeUserData для явного извлечения полей без несериализуемых объектов
+        return sanitizeUserData(userData, docSnapshot.id)
       }) as IUser[]
 
       console.log('[Users] ✅ getAllUsers: запрос завершен успешно:', {
