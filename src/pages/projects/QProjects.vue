@@ -46,7 +46,7 @@ const { projects, isLoading } = useAllProjects()
             rel="noopener noreferrer"
             class="q-projects__link"
           >
-            Demo
+            {{ $t('project.demo') }}
           </a>
           <a
             v-if="project.repo_url"
@@ -55,7 +55,7 @@ const { projects, isLoading } = useAllProjects()
             rel="noopener noreferrer"
             class="q-projects__link"
           >
-            Repository
+            {{ $t('project.repository') }}
           </a>
         </div>
       </div>

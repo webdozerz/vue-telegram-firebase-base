@@ -80,7 +80,9 @@
   "project": {
     "notFound": "Проекты не найдены",
     "projects": "Проекты",
-    "errorLoadingTags": "Ошибка загрузки тегов:"
+    "errorLoadingTags": "Ошибка загрузки тегов:",
+    "demo": "Демо",
+    "repository": "Исходный код"
   },
   "user": {
     "notFound": "Пользователи не найдены",
