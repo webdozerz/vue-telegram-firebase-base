@@ -89,29 +89,69 @@ const Users = {
     })
 
     try {
-      // Используем doc() с userId напрямую, так как userId = telegram_id = request.auth.uid
-      // Это обеспечивает соответствие ID документа правилам безопасности
-      const userRef = doc(usersCollection, userId)
-      const userDocSnapshot = await getDoc(userRef)
+      // Сначала ищем документ по ID = telegram_id
+      let userRef = doc(usersCollection, userId)
+      let userDocSnapshot = await getDoc(userRef)
+      let actualDocumentId = userId
 
-      // Если пользователь не найден, создаем новый документ с ID = userId
+      // Если документ не найден по ID, ищем по полю telegram_id
       if (!userDocSnapshot.exists()) {
-        console.log('[Users] 📝 incrementProjectsCount: пользователь не найден, создаем новый документ:', {
+        console.log('[Users] 🔍 incrementProjectsCount: документ не найден по ID, ищем по полю telegram_id:', {
           userId,
           documentId: userId,
         })
 
-        const newUserData = {
-          telegram_id: userId,
-          created_at: Timestamp.now(),
-          projects_count: 0,
+        const q = query(
+          usersCollection,
+          where('telegram_id', '==', userId),
+        )
+
+        const querySnapshot = await getDocs(q)
+
+        if (!querySnapshot.empty) {
+          // Найден пользователь по запросу
+          const foundDoc = querySnapshot.docs[0]!
+          actualDocumentId = foundDoc.id
+          userRef = doc(usersCollection, actualDocumentId)
+          userDocSnapshot = await getDoc(userRef)
+
+          console.log('[Users] ✅ incrementProjectsCount: пользователь найден по запросу telegram_id:', {
+            userId,
+            foundDocumentId: actualDocumentId,
+            telegramId: foundDoc.data()?.telegram_id,
+          })
+
+          // Если найдено несколько документов (не должно быть, но логируем)
+          if (querySnapshot.docs.length > 1) {
+            console.warn('[Users] ⚠️ incrementProjectsCount: найдено несколько документов с одинаковым telegram_id:', {
+              userId,
+              count: querySnapshot.docs.length,
+              documentIds: querySnapshot.docs.map(d => d.id),
+            })
+          }
         }
+        else {
+          // Пользователь не найден вообще, создаем новый документ с ID = telegram_id
+          console.log('[Users] 📝 incrementProjectsCount: пользователь не найден, создаем новый документ:', {
+            userId,
+            documentId: userId,
+          })
 
-        await setDoc(userRef, newUserData)
-        console.log('[Users] ✅ incrementProjectsCount: новый пользователь создан:', {
-          userId,
-          documentId: userId,
-        })
+          const newUserData = {
+            telegram_id: userId,
+            created_at: Timestamp.now(),
+            projects_count: 0,
+          }
+
+          await setDoc(userRef, newUserData)
+          console.log('[Users] ✅ incrementProjectsCount: новый пользователь создан:', {
+            userId,
+            documentId: userId,
+          })
+
+          // Обновляем snapshot после создания
+          userDocSnapshot = await getDoc(userRef)
+        }
       }
 
       const userData = userDocSnapshot.exists() ? userDocSnapshot.data() : { projects_count: 0 }
@@ -120,7 +160,7 @@ const Users = {
 
       console.log('[Users] 📊 incrementProjectsCount: текущее состояние:', {
         userId,
-        documentId: userId,
+        documentId: actualDocumentId,
         currentProjectsCount: currentCount,
         delta,
         expectedNewCount,
@@ -133,7 +173,7 @@ const Users = {
 
       console.log('[Users] ✅ incrementProjectsCount: обновление отправлено в Firestore:', {
         userId,
-        documentId: userId,
+        documentId: actualDocumentId,
         delta,
         currentCount,
         expectedNewCount,
@@ -145,7 +185,7 @@ const Users = {
         const newCount = userDocAfter.data()?.projects_count ?? 0
         console.log('[Users] ✅ incrementProjectsCount: счетчик успешно обновлен:', {
           userId,
-          documentId: userId,
+          documentId: actualDocumentId,
           oldCount: currentCount,
           newCount,
           delta,
@@ -155,7 +195,7 @@ const Users = {
       else {
         console.warn('[Users] ⚠️ incrementProjectsCount: не удалось получить документ после обновления:', {
           userId,
-          documentId: userId,
+          documentId: actualDocumentId,
         })
       }
     }
