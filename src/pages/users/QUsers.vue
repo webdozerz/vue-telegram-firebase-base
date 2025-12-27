@@ -20,8 +20,8 @@ const { users, isLoading } = useAllUsers()
 
     <div v-else-if="users && users.length > 0" class="q-users__list">
       <div
-        v-for="user in users"
-        :key="user.id"
+        v-for="(user, index) in users"
+        :key="index"
         class="q-users__item"
       >
         <div class="q-users__avatar">
@@ -31,7 +31,7 @@ const { users, isLoading } = useAllUsers()
             class="q-users__avatar-img"
           >
         </div>
-        <div class="q-users__info">
+        <!-- <div class="q-users__info">
           <h3
             v-if="user.username"
             class="q-users__name"
@@ -46,7 +46,7 @@ const { users, isLoading } = useAllUsers()
           >
             {{ t('user.projectsCount', { count: user.projects_count }) }}
           </p>
-        </div>
+        </div> -->
       </div>
     </div>
 
