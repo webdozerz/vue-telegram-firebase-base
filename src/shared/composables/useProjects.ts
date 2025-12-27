@@ -79,6 +79,9 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
         console.log('[Projects] 🔄 Инвалидация кэша для ownerId:', id)
         queryClient.invalidateQueries({ queryKey: ['projects', id] })
       }
+      // Инвалидируем общий список проектов
+      console.log('[Projects] 🔄 Инвалидация общего списка проектов после создания проекта')
+      queryClient.invalidateQueries({ queryKey: ['projects', 'all'] })
       // Инвалидируем кэш пользователей, так как projects_count мог измениться
       console.log('[Projects] 🔄 Инвалидация кэша пользователей после создания проекта')
       queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
@@ -115,6 +118,10 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
       if (id) {
         queryClient.invalidateQueries({ queryKey: ['projects', id] })
       }
+      // Инвалидируем общий список проектов
+      queryClient.invalidateQueries({ queryKey: ['projects', 'all'] })
+      // Инвалидируем кэш пользователей, так как projects_count мог измениться
+      queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
     },
   })
 
