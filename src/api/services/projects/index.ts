@@ -13,6 +13,7 @@ import {
   where,
 } from 'firebase/firestore'
 
+import Users from '@/api/services/users'
 import { firebaseApp } from '@/config/firebase'
 
 import type { ICreateProject, IProject, IUpdateProject } from './types'
@@ -92,6 +93,21 @@ const Projects = {
         owner_id: createdProject.owner_id,
       })
 
+      // Обновляем счетчик проектов пользователя
+      try {
+        await Users.incrementProjectsCount(data.owner_id, 1)
+        console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', data.owner_id)
+      }
+      catch (counterError: any) {
+        // Логируем ошибку, но не блокируем создание проекта
+        console.error('[Projects] ⚠️ Ошибка при обновлении счетчика проектов:', {
+          error: counterError,
+          errorCode: counterError?.code,
+          errorMessage: counterError?.message,
+          ownerId: data.owner_id,
+        })
+      }
+
       return createdProject
     }
     catch (error: any) {
@@ -121,7 +137,32 @@ const Projects = {
 
   async deleteProject(id: string): Promise<void> {
     const projectRef = doc(projectsCollection, id)
+
+    // Получаем owner_id перед удалением
+    const projectSnapshot = await getDoc(projectRef)
+    if (!projectSnapshot.exists()) {
+      throw new Error(`Project with id ${id} not found`)
+    }
+
+    const ownerId = projectSnapshot.data().owner_id as string
+
+    // Удаляем проект
     await deleteDoc(projectRef)
+
+    // Обновляем счетчик проектов пользователя
+    try {
+      await Users.incrementProjectsCount(ownerId, -1)
+      console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', ownerId)
+    }
+    catch (counterError: any) {
+      // Логируем ошибку, но не блокируем удаление проекта
+      console.error('[Projects] ⚠️ Ошибка при обновлении счетчика проектов:', {
+        error: counterError,
+        errorCode: counterError?.code,
+        errorMessage: counterError?.message,
+        ownerId,
+      })
+    }
   },
 }
 

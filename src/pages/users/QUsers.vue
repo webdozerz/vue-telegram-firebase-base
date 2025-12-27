@@ -42,6 +42,9 @@ const { users, isLoading } = useAllUsers()
           <p v-if="user.bio" class="q-users__bio">
             {{ user.bio }}
           </p>
+          <p v-if="user.projects_count !== undefined && user.projects_count !== null" class="q-users__projects-count">
+            {{ t('user.projectsCount', { count: user.projects_count }) }}
+          </p>
           <div v-if="user.tech_stack && user.tech_stack.length > 0" class="q-users__tech">
             <Tag
               v-for="tech in user.tech_stack"

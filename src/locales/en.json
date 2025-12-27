@@ -84,7 +84,10 @@
   },
   "user": {
     "notFound": "Users not found",
-    "memberSince": "Member since"
+    "memberSince": "Member since",
+    "projectsCount": "{{count}} projects",
+    "projectsCount_one": "{{count}} project",
+    "projectsCount_other": "{{count}} projects"
   },
   "validation": {
     "required": "Required field",

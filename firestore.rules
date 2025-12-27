@@ -59,7 +59,11 @@ service cloud.firestore {
       allow update: if isOwner(userId) &&
                         // Нельзя изменить telegram_id и created_at
                         request.resource.data.telegram_id == resource.data.telegram_id &&
-                        request.resource.data.created_at == resource.data.created_at;
+                        request.resource.data.created_at == resource.data.created_at &&
+                        // Валидация projects_count если обновляется
+                        (!('projects_count' in request.resource.data) || 
+                         (request.resource.data.projects_count is int &&
+                          request.resource.data.projects_count >= 0));
       
       // Удаление - только владелец профиля
       allow delete: if isOwner(userId);

@@ -9,4 +9,5 @@ export interface IUser {
   avatar_url?: string | null
   bio?: string | null
   tech_stack?: string[] | null
+  projects_count?: number
 }
