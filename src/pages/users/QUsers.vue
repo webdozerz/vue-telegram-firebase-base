@@ -31,22 +31,19 @@ const { users, isLoading } = useAllUsers()
             class="q-users__avatar-img"
           >
         </div>
-        <!-- <div class="q-users__info">
+        <div class="q-users__info">
           <h3
             v-if="user.username"
             class="q-users__name"
           >
             {{ user.username }}
           </h3>
-          <p v-if="user.bio" class="q-users__bio">
-            {{ user.bio }}
-          </p>
-          <p
+          <!-- <p
             class="q-users__projects-count"
           >
             {{ t('user.projectsCount', { count: user.projects_count }) }}
-          </p>
-        </div> -->
+          </p> -->
+        </div>
       </div>
     </div>
 
