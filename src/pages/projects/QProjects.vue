@@ -1,8 +1,15 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
+
 import { useAllProjects } from '@/shared/composables/useProjects'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
+const router = useRouter()
 const { projects, isLoading } = useAllProjects()
+
+const goToProject = (projectId: string) => {
+  router.push(`/projects/${projectId}`)
+}
 </script>
 
 <template>
@@ -22,6 +29,7 @@ const { projects, isLoading } = useAllProjects()
         v-for="project in projects"
         :key="project.id"
         class="q-projects__item"
+        @click="goToProject(project.id)"
       >
         <h3 class="q-projects__item-title">
           {{ project.title }}
@@ -35,7 +43,7 @@ const { projects, isLoading } = useAllProjects()
             class="q-projects__language-badge"
           />
         </div>
-        <div class="q-projects__item-links">
+        <div class="q-projects__item-links" @click.stop>
           <a
             v-if="project.demo_url"
             :href="project.demo_url"

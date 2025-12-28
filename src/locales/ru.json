@@ -84,7 +84,22 @@
     "projects": "Проекты",
     "errorLoadingTags": "Ошибка загрузки тегов:",
     "demo": "Демо",
-    "repository": "Исходный код"
+    "repository": "Исходный код",
+    "detail": {
+      "title": "Детали проекта",
+      "notFound": "Проект не найден",
+      "loading": "Загрузка проекта...",
+      "back": "Назад к проектам",
+      "rating": "Рейтинг",
+      "ratingCount": "оценок",
+      "createdAt": "Создан",
+      "owner": "Автор",
+      "ownerProjects": "Проектов у автора",
+      "description": "Описание",
+      "language": "Язык программирования",
+      "links": "Ссылки",
+      "errorLoading": "Ошибка при загрузке проекта"
+    }
   },
   "user": {
     "notFound": "Пользователи не найдены",

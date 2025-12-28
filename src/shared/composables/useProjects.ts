@@ -27,6 +27,36 @@ export function useAllProjects() {
   }
 }
 
+export function useProject(id: string | Ref<string> | ComputedRef<string>) {
+  const projectId = computed(() => typeof id === 'string' ? id : id.value)
+
+  const {
+    data: project,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['projects', projectId],
+    queryFn: () => {
+      const projectIdValue = projectId.value
+      if (!projectIdValue) {
+        throw new Error('Project ID is required')
+      }
+      return Projects.getProjectById(projectIdValue)
+    },
+    enabled: computed(() => !!projectId.value),
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  return {
+    project,
+    isLoading,
+    error,
+    refetch,
+  }
+}
+
 export function useProjects(ownerId?: string | Ref<string | undefined> | ComputedRef<string | undefined>) {
   const queryClient = useQueryClient()
   const auth = getAuth()

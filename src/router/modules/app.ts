@@ -12,6 +12,14 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/projects/:id',
+    name: 'QProjectDetail',
+    component: () => import('@/pages/projects/QProjectDetail.vue'),
+    meta: {
+      layout: 'LayoutMain',
+    },
+  },
+  {
     path: '/users',
     name: 'QUsers',
     component: () => import('@/pages/users/QUsers.vue'),

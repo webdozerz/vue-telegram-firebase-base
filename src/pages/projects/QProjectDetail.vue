@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+
+import { useProject } from '@/shared/composables/useProjects'
+import { useUser } from '@/shared/composables/useUsers'
+
+const route = useRoute()
+const router = useRouter()
+const { d } = useI18n()
+
+const projectId = computed(() => route.params.id as string)
+
+const { project, isLoading: isProjectLoading, error: projectError } = useProject(projectId)
+
+const ownerId = computed(() => project.value?.owner_id ?? undefined)
+
+const { user: owner, isLoading: isOwnerLoading } = useUser(ownerId)
+
+const formattedDate = computed(() => {
+  if (!project.value?.created_at)
+    return ''
+  let date: Date
+  const createdAt = project.value.created_at
+  if (createdAt instanceof Date) {
+    date = createdAt
+  }
+  else if (typeof createdAt === 'string' || typeof createdAt === 'number') {
+    date = new Date(createdAt)
+  }
+  else if (createdAt && typeof createdAt === 'object' && 'toDate' in createdAt) {
+    // Firestore Timestamp
+    date = (createdAt as any).toDate()
+  }
+  else {
+    date = new Date()
+  }
+  return d(date, 'medium')
+})
+
+const goBack = () => {
+  router.push('/')
+}
+
+const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
+</script>
+
+<template>
+  <div class="q-project-detail">
+    <div class="q-project-detail__header">
+      <Button
+        icon="pi pi-arrow-left"
+        :label="$t('project.detail.back')"
+        text
+        @click="goBack"
+      />
+    </div>
+
+    <div v-if="isLoading" class="q-project-detail__loading">
+      <p>{{ $t('project.detail.loading') }}</p>
+    </div>
+
+    <div v-else-if="projectError" class="q-project-detail__error">
+      <p>{{ $t('project.detail.errorLoading') }}</p>
+    </div>
+
+    <div v-else-if="!project" class="q-project-detail__not-found">
+      <p>{{ $t('project.detail.notFound') }}</p>
+    </div>
+
+    <div v-else class="q-project-detail__content">
+      <div class="q-project-detail__main">
+        <h1 class="q-project-detail__title">
+          {{ project.title }}
+        </h1>
+
+        <div v-if="project.language" class="q-project-detail__language">
+          <Tag
+            :value="project.language"
+            class="q-project-detail__language-badge"
+          />
+        </div>
+
+        <div class="q-project-detail__meta">
+          <div class="q-project-detail__meta-item">
+            <span class="q-project-detail__meta-label">
+              {{ $t('project.detail.rating') }}:
+            </span>
+            <span class="q-project-detail__meta-value">
+              {{ project.score_avg.toFixed(1) }}
+              <span class="q-project-detail__meta-subtext">
+                ({{ project.score_count }} {{ $t('project.detail.ratingCount') }})
+              </span>
+            </span>
+          </div>
+
+          <div v-if="formattedDate" class="q-project-detail__meta-item">
+            <span class="q-project-detail__meta-label">
+              {{ $t('project.detail.createdAt') }}:
+            </span>
+            <span class="q-project-detail__meta-value">
+              {{ formattedDate }}
+            </span>
+          </div>
+        </div>
+
+        <div v-if="project.description" class="q-project-detail__description">
+          <h2 class="q-project-detail__section-title">
+            {{ $t('project.detail.description') }}
+          </h2>
+          <p class="q-project-detail__description-text">
+            {{ project.description }}
+          </p>
+        </div>
+
+        <div
+          v-if="project.demo_url || project.repo_url"
+          class="q-project-detail__links"
+        >
+          <h2 class="q-project-detail__section-title">
+            {{ $t('project.detail.links') }}
+          </h2>
+          <div class="q-project-detail__links-list">
+            <a
+              v-if="project.demo_url"
+              :href="project.demo_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="q-project-detail__link"
+            >
+              <i class="pi pi-external-link" />
+              {{ $t('project.demo') }}
+            </a>
+            <a
+              v-if="project.repo_url"
+              :href="project.repo_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="q-project-detail__link"
+            >
+              <i class="pi pi-github" />
+              {{ $t('project.repository') }}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="owner" class="q-project-detail__owner">
+        <h2 class="q-project-detail__section-title">
+          {{ $t('project.detail.owner') }}
+        </h2>
+        <div class="q-project-detail__owner-card">
+          <div v-if="owner.avatar_url" class="q-project-detail__owner-avatar">
+            <img
+              :src="owner.avatar_url"
+              :alt="owner.display_name || owner.username || ''"
+              class="q-project-detail__owner-avatar-img"
+            >
+          </div>
+          <div v-else class="q-project-detail__owner-avatar-placeholder">
+            {{ (owner?.display_name || owner?.username || 'U')[0]?.toUpperCase() || 'U' }}
+          </div>
+          <div class="q-project-detail__owner-info">
+            <h3 class="q-project-detail__owner-name">
+              {{ owner.display_name || owner.username || $t('common.unknownAuthor') }}
+            </h3>
+            <p
+              v-if="owner.username"
+              class="q-project-detail__owner-username"
+            >
+              @{{ owner.username }}
+            </p>
+            <p
+              v-if="owner.projects_count !== undefined"
+              class="q-project-detail__owner-projects"
+            >
+              {{ $t('project.detail.ownerProjects') }}: {{ owner.projects_count }}
+            </p>
+            <p
+              v-if="owner.bio"
+              class="q-project-detail__owner-bio"
+            >
+              {{ owner.bio }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="sass" scoped>
+@use './QProjectDetail'
+</style>

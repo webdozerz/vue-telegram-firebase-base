@@ -21,6 +21,7 @@ declare module 'vue' {
     QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
     QProfileProjectDialog: typeof import('./src/pages/profile/ui/QProfileProjectDialog.vue')['default']
     QProfileProjects: typeof import('./src/pages/profile/ui/QProfileProjects.vue')['default']
+    QProjectDetail: typeof import('./src/pages/projects/QProjectDetail.vue')['default']
     QProjects: typeof import('./src/pages/projects/QProjects.vue')['default']
     QUsers: typeof import('./src/pages/users/QUsers.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
