@@ -99,6 +99,7 @@
     "toRefs": "readonly",
     "toValue": "readonly",
     "triggerRef": "readonly",
+    "truncateText": "readonly",
     "unref": "readonly",
     "useAllProjects": "readonly",
     "useAllUsers": "readonly",

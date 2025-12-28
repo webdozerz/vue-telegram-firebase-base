@@ -65,8 +65,8 @@
       "tagsLabel": "Теги",
       "tagPlaceholder": "Добавить тег",
       "addTag": "Добавить",
-      "demoUrlLabel": "URL демо (опционально)",
-      "repoUrlLabel": "URL репозитория (опционально)",
+      "demoUrlLabel": "Ссылка на демо",
+      "repoUrlLabel": "Ссылка на исходный код",
       "createButton": "Добавить",
       "saveButton": "Сохранить",
       "validation": {

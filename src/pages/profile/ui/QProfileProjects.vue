@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { useProjects } from '@/shared/composables/useProjects'
+import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 import { useAuthStore } from '@/stores/modules/auth'
 
 import QProfileProjectDialog from './QProfileProjectDialog.vue'
@@ -75,7 +76,7 @@ function closeEditDialog() {
           />
         </div>
         <p class="q-profile-projects__item-description">
-          {{ project.description }}
+          {{ truncateText(project.description, 100) }}
         </p>
         <div v-if="project.language" class="q-profile-projects__item-language">
           <Tag

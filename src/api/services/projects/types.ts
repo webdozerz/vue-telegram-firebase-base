@@ -18,7 +18,7 @@ export interface ICreateProject {
   description: string
   language: string
   demo_url?: string | null
-  repo_url?: string | null
+  repo_url: string
   owner_id: string // Изменено на string для соответствия request.auth.uid
 }
 
@@ -27,5 +27,5 @@ export interface IUpdateProject {
   description?: string
   language?: string
   demo_url?: string | null
-  repo_url?: string | null
+  repo_url: string
 }

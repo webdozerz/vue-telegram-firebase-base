@@ -29,13 +29,7 @@ export function createProjectSchema() {
       }),
     repo_url: yup
       .string()
-      .nullable()
-      .transform(value => value === '' ? null : value)
-      .test('url', t('validation.url'), function (value) {
-        if (!value || value.length === 0) {
-          return true // Пустое значение допустимо для опционального поля
-        }
-        return yup.string().url().isValidSync(value)
-      }),
+      .required(t('validation.required'))
+      .url(t('validation.url')),
   })
 }

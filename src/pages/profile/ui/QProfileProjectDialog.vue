@@ -55,7 +55,7 @@ const { value: title, handleChange: handleTitleChange, errorMessage: titleError 
 const { value: description, handleChange: handleDescriptionChange, errorMessage: descriptionError } = useField<string>('description')
 const { value: language, handleChange: handleLanguageChange, errorMessage: languageError } = useField<string>('language')
 const { value: demoUrl, handleChange: handleDemoUrlChange, errorMessage: demoUrlError } = useField<string | null>('demo_url')
-const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string | null>('repo_url')
+const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string>('repo_url')
 
 // Computed для Select с поддержкой v-model и vee-validate
 const languageModel = computed({
@@ -146,7 +146,7 @@ function handleSubmit() {
           description: values.description,
           language: values.language,
           demo_url: values.demo_url || null,
-          repo_url: values.repo_url || null,
+          repo_url: values.repo_url,
         }
 
         console.log('[Project] 📤 Отправка данных проекта на обновление в Firestore:', updateData)
@@ -164,7 +164,7 @@ function handleSubmit() {
           description: values.description,
           language: values.language,
           demo_url: values.demo_url || null,
-          repo_url: values.repo_url || null,
+          repo_url: values.repo_url,
           owner_id: ownerId.value,
         }
 

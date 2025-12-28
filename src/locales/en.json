@@ -65,8 +65,8 @@
       "tagsLabel": "Tags",
       "tagPlaceholder": "Add tag",
       "addTag": "Add",
-      "demoUrlLabel": "Demo URL (optional)",
-      "repoUrlLabel": "Repository URL (optional)",
+      "demoUrlLabel": "Demo link",
+      "repoUrlLabel": "Source code link",
       "createButton": "Add",
       "saveButton": "Save",
       "validation": {

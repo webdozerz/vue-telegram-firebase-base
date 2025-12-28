@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAllProjects } from '@/shared/composables/useProjects'
+import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const { projects, isLoading } = useAllProjects()
 </script>
@@ -26,7 +27,7 @@ const { projects, isLoading } = useAllProjects()
           {{ project.title }}
         </h3>
         <p class="q-projects__item-description">
-          {{ project.description }}
+          {{ truncateText(project.description, 100) }}
         </p>
         <div v-if="project.language" class="q-projects__item-language">
           <Tag
