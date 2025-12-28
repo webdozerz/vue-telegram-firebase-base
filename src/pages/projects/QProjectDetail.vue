@@ -43,6 +43,10 @@ const goBack = () => {
   router.push('/')
 }
 
+const goToUser = (userId: string) => {
+  router.push(`/users/${userId}`)
+}
+
 const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
 </script>
 
@@ -150,7 +154,10 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
         <h2 class="q-project-detail__section-title">
           {{ $t('project.detail.owner') }}
         </h2>
-        <div class="q-project-detail__owner-card">
+        <div
+          class="q-project-detail__owner-card"
+          @click="goToUser(owner.id)"
+        >
           <div v-if="owner.avatar_url" class="q-project-detail__owner-avatar">
             <img
               :src="owner.avatar_url"

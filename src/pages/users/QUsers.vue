@@ -1,7 +1,14 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
+
 import { useAllUsers } from '@/shared/composables/useUsers'
 
+const router = useRouter()
 const { users, isLoading } = useAllUsers()
+
+const goToUser = (userId: string) => {
+  router.push(`/users/${userId}`)
+}
 </script>
 
 <template>
@@ -21,6 +28,7 @@ const { users, isLoading } = useAllUsers()
         v-for="(user, index) in users"
         :key="index"
         class="q-users__item"
+        @click="goToUser(user.id)"
       >
         <div class="q-users__avatar">
           <img

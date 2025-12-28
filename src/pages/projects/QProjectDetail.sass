@@ -117,6 +117,15 @@
     display: flex
     gap: var(--spacing-16)
     align-items: flex-start
+    cursor: pointer
+    transition: background-color 0.2s ease, transform 0.1s ease
+    padding: var(--spacing-12)
+    border-radius: var(--radius-s)
+    margin-top: var(--spacing-8)
+
+    &:hover
+      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent)
+      transform: translateY(-2px)
 
   &__owner-avatar,
   &__owner-avatar-placeholder

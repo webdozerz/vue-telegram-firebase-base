@@ -1,0 +1,218 @@
+@use '@/styles/_breakpoints' as *
+
+.q-user-detail
+  margin-top: var(--spacing-24)
+
+  &__header
+    margin-bottom: var(--spacing-20)
+
+  &__loading,
+  &__error,
+  &__not-found
+    text-align: center
+    padding: var(--spacing-48)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-m)
+
+  &__content
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-32)
+
+  &__main
+    background: var(--bg-filled)
+    border-radius: var(--radius-m)
+    padding: var(--spacing-24)
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+
+  &__profile
+    display: flex
+    gap: var(--spacing-20)
+    align-items: flex-start
+    margin-bottom: var(--spacing-24)
+    padding-bottom: var(--spacing-24)
+    border-bottom: 1px solid var(--border-tertiary)
+
+  &__avatar,
+  &__avatar-placeholder
+    width: 80px
+    height: 80px
+    border-radius: var(--radius-full)
+    flex-shrink: 0
+    overflow: hidden
+    background: var(--bg-disabled)
+    display: flex
+    align-items: center
+    justify-content: center
+
+  &__avatar-img
+    width: 100%
+    height: 100%
+    object-fit: cover
+
+  &__avatar-placeholder
+    font-size: var(--font-size-h2)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-secondary)
+
+  &__info
+    flex: 1
+    min-width: 0
+
+  &__name
+    font-size: var(--font-size-h2)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0 0 var(--spacing-8) 0
+
+  &__username
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    margin: 0 0 var(--spacing-8) 0
+
+  &__member-since
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
+    margin: 0
+
+  &__section-title
+    font-size: var(--font-size-h4)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0 0 var(--spacing-12) 0
+
+  &__bio
+    margin-bottom: var(--spacing-24)
+
+  &__bio-text
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-primary)
+    line-height: var(--line-height-relaxed)
+    margin: 0
+    white-space: pre-wrap
+
+  &__tech
+    margin-bottom: var(--spacing-24)
+
+  &__tech-list
+    display: flex
+    flex-wrap: wrap
+    gap: var(--spacing-8)
+
+  &__tech-tag
+    margin: 0
+
+  &__meta
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-12)
+    padding-top: var(--spacing-24)
+    border-top: 1px solid var(--border-tertiary)
+
+  &__meta-item
+    display: flex
+    align-items: baseline
+    gap: var(--spacing-8)
+    flex-wrap: wrap
+
+  &__meta-label
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
+    font-weight: var(--font-weight-medium)
+
+  &__meta-value
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-primary)
+
+  &__projects
+    background: var(--bg-filled)
+    border-radius: var(--radius-m)
+    padding: var(--spacing-24)
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+
+  &__projects-list
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-16)
+
+  &__project-item
+    padding: var(--spacing-16)
+    background: var(--bg-secondary)
+    border-radius: var(--radius-s)
+    cursor: pointer
+    transition: background-color 0.2s ease, transform 0.1s ease
+
+    &:hover
+      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent)
+      transform: translateY(-2px)
+
+  &__project-title
+    font-size: var(--font-size-h4)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0 0 var(--spacing-8) 0
+
+  &__project-description
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    margin: 0 0 var(--spacing-12) 0
+    line-height: var(--line-height-normal)
+
+  &__project-language
+    margin-bottom: var(--spacing-12)
+
+  &__project-language-badge
+    margin: 0
+
+  &__project-links
+    display: flex
+    gap: var(--spacing-12)
+    flex-wrap: wrap
+
+  &__project-link
+    display: inline-flex
+    align-items: center
+    gap: var(--spacing-8)
+    font-size: var(--font-size-paragraph-s)
+    color: var(--color-primary)
+    text-decoration: none
+    padding: var(--spacing-4) var(--spacing-8)
+    border-radius: var(--radius-xs)
+    transition: background-color 0.2s ease
+
+    &:hover
+      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent)
+      text-decoration: none
+
+  &__no-projects
+    text-align: center
+    padding: var(--spacing-48)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-m)
+
+  @include B_576
+    margin-top: var(--spacing-16)
+
+    &__main,
+    &__projects
+      padding: var(--spacing-16)
+
+    &__profile
+      flex-direction: column
+      align-items: center
+      text-align: center
+
+    &__info
+      width: 100%
+
+    &__name
+      font-size: var(--font-size-h3)
+
+    &__avatar,
+    &__avatar-placeholder
+      width: 64px
+      height: 64px
+
+    &__avatar-placeholder
+      font-size: var(--font-size-h3)
+

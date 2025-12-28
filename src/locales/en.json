@@ -104,7 +104,19 @@
   "user": {
     "notFound": "Users not found",
     "memberSince": "Member since",
-    "projectsCount": "Projects"
+    "projectsCount": "Projects",
+    "detail": {
+      "title": "User Profile",
+      "back": "Back",
+      "loading": "Loading user...",
+      "errorLoading": "Error loading user",
+      "notFound": "User not found",
+      "projects": "Projects",
+      "noProjects": "User has no projects yet",
+      "memberSince": "Member since",
+      "techStack": "Technologies",
+      "about": "About"
+    }
   },
   "validation": {
     "required": "Required field",
