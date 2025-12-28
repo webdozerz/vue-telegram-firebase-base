@@ -110,6 +110,7 @@
     "useI18n": "readonly",
     "useId": "readonly",
     "useLink": "readonly",
+    "useLocalDevAuth": "readonly",
     "useModel": "readonly",
     "useProjects": "readonly",
     "useRoute": "readonly",

@@ -15,6 +15,91 @@
 pnpm install
 ```
 
+### Настройка переменных окружения
+
+Создайте файл `.env.local` в корне проекта со следующими переменными:
+
+```env
+# Firebase Configuration
+# Получите эти значения из Firebase Console -> Project Settings -> General -> Your apps
+VITE_FIREBASE_API_KEY=your-firebase-api-key
+VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=your-messaging-sender-id
+VITE_FIREBASE_APP_ID=your-app-id
+
+# API Configuration
+# Для локальной разработки с Vercel API routes оставьте пустым
+VITE_API_BASE_URL=
+
+# API Timeout (в миллисекундах)
+VITE_API_TIMEOUT=30000
+
+# Enable credentials для CORS запросов
+VITE_ENABLE_CREDENTIALS=true
+
+# Application Info
+VITE_APP_TITLE=PPHub
+VITE_APP_VERSION=0.0.1
+```
+
+## Локальное тестирование
+
+Проект использует Telegram WebApp API для аутентификации. Для локального тестирования без реального Telegram окружения используется мок Telegram WebApp API.
+
+### Способ 1: Передача initData через URL
+
+1. Запустите dev сервер:
+```sh
+pnpm dev
+```
+
+2. Откройте браузер с initData в query параметрах:
+```
+http://localhost:5173?initData=query_id=AAHz_RMUAAAAAPP9ExStgpMk&user=%7B%22id%22%3A336854515...&auth_date=1766889198&hash=...
+```
+
+initData будет автоматически сохранен в localStorage для повторного использования.
+
+### Способ 2: Использование localStorage
+
+1. Откройте консоль браузера (F12)
+2. Выполните:
+```javascript
+localStorage.setItem('telegram_webapp_initdata', 'ваш_initData_raw_здесь')
+```
+3. Обновите страницу
+
+### Способ 3: Использование готового Firebase токена
+
+Если у вас уже есть валидный Firebase Custom Token, вы можете использовать его напрямую:
+
+1. Откройте консоль браузера (F12)
+2. Выполните:
+```javascript
+localStorage.setItem('firebase_custom_token', 'ваш_firebase_custom_token_здесь')
+```
+3. Обновите страницу
+
+Приложение автоматически попытается использовать сохраненный токен при следующей загрузке.
+
+### Как получить initData для тестирования
+
+initData можно получить из реального Telegram WebApp:
+1. Откройте ваше приложение в Telegram
+2. В консоли браузера выполните: `window.Telegram.WebApp.initData`
+3. Скопируйте полученное значение
+
+### Отладка
+
+При локальной разработке в консоли браузера будут отображаться логи:
+- `[TelegramMock]` - логи мока Telegram WebApp
+- `[LocalDevAuth]` - логи локальной аутентификации
+- `[Auth]` - логи процесса аутентификации
+
+Если initData не найден, вы увидите подсказку в консоли о том, как его установить.
+
 ## Команды разработки
 
 ### Запуск dev сервера

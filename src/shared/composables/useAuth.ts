@@ -3,10 +3,13 @@ import type { User } from 'firebase/auth'
 // eslint-disable-next-line perfectionist/sort-named-imports
 import { getAuth, onAuthStateChanged, signInWithCustomToken, signOut as firebaseSignOut } from 'firebase/auth'
 
+import { Users } from '@/api/services'
 import { getTelegramAuthToken } from '@/api/services/auth'
 import { firebaseApp } from '@/config/firebase'
 import { useAuthStore } from '@/stores/modules/auth'
+import type { TelegramWebApps } from '@/types/telegram'
 
+import useLocalDevAuth from './useLocalDevAuth'
 import useTelegram from './useTelegram'
 
 const auth = getAuth(firebaseApp)
@@ -17,6 +20,7 @@ const FIREBASE_TOKEN_KEY = 'firebase_custom_token'
 
 /**
  * Получает initData из Telegram WebApp через useTelegram composable
+ * С fallback на локальную разработку (query параметры, localStorage)
  */
 function getInitDataFromTelegram(): string | null {
   try {
@@ -32,19 +36,109 @@ function getInitDataFromTelegram(): string | null {
       return initData
     }
 
-    console.warn('[Auth] ⚠️ InitData не найден в Telegram WebApp')
+    console.warn('[Auth] ⚠️ InitData не найден в Telegram WebApp, пробуем локальный fallback...')
+
+    // Fallback для локальной разработки
+    const localDevAuth = useLocalDevAuth()
+    const fallbackInitData = localDevAuth.getInitData()
+
+    if (fallbackInitData) {
+      console.log('[Auth] ✅ InitData получен из локального fallback (query/localStorage):', {
+        hasInitData: !!fallbackInitData,
+        initDataLength: fallbackInitData.length,
+        preview: `${fallbackInitData.substring(0, 50)}...`,
+      })
+      return fallbackInitData
+    }
+
+    console.warn('[Auth] ⚠️ InitData не найден ни в Telegram WebApp, ни в локальном fallback')
     return null
   }
   catch (error) {
     console.error('[Auth] ❌ Ошибка при получении initData из Telegram:', error)
+
+    // Пробуем fallback даже при ошибке
+    try {
+      const localDevAuth = useLocalDevAuth()
+      const fallbackInitData = localDevAuth.getInitData()
+      if (fallbackInitData) {
+        console.log('[Auth] ✅ InitData получен из локального fallback после ошибки')
+        return fallbackInitData
+      }
+    }
+    catch (fallbackError) {
+      console.error('[Auth] ❌ Ошибка при использовании локального fallback:', fallbackError)
+    }
+
     return null
   }
 }
 
 /**
- * Инициализирует Telegram пользователя из данных WebApp
+ * Преобразует данные пользователя из Firestore в формат TelegramWebApps.WebAppUser
  */
-function initTelegramUser() {
+function convertFirestoreUserToTelegramUser(firestoreUser: any, telegramId: string): TelegramWebApps.WebAppUser {
+  // Преобразуем telegramId в число, если это возможно
+  let telegramIdNumber: number | undefined
+  try {
+    const parsed = Number.parseInt(telegramId, 10)
+    if (!Number.isNaN(parsed)) {
+      telegramIdNumber = parsed
+    }
+  }
+  catch (error) {
+    console.warn('[Auth] ⚠️ Не удалось преобразовать telegramId в число:', {
+      telegramId,
+      error,
+    })
+  }
+
+  return {
+    id: telegramIdNumber,
+    first_name: firestoreUser.display_name || firestoreUser.username || 'Пользователь',
+    last_name: undefined,
+    username: firestoreUser.username || undefined,
+    photo_url: firestoreUser.avatar_url || undefined,
+    is_premium: false,
+  }
+}
+
+/**
+ * Загружает данные пользователя из Firestore по Firebase UID
+ */
+async function loadTelegramUserFromFirestore(firebaseUid: string): Promise<void> {
+  try {
+    console.log('[Auth] 🔄 Попытка загрузить данные пользователя из Firestore:', {
+      firebaseUid,
+    })
+
+    const authStore = useAuthStore()
+    const userData = await Users.getUserById(firebaseUid)
+
+    if (userData && userData.telegram_id) {
+      const telegramUser = convertFirestoreUserToTelegramUser(userData, userData.telegram_id)
+      console.log('[Auth] ✅ Данные пользователя загружены из Firestore:', {
+        id: telegramUser.id,
+        firstName: telegramUser.first_name,
+        username: telegramUser.username,
+      })
+      authStore.setTelegramUser(telegramUser)
+      telegramUserInitialized = true
+    }
+    else {
+      console.warn('[Auth] ⚠️ Данные пользователя не найдены в Firestore или отсутствует telegram_id')
+    }
+  }
+  catch (error) {
+    console.error('[Auth] ❌ Ошибка при загрузке данных пользователя из Firestore:', error)
+  }
+}
+
+/**
+ * Инициализирует Telegram пользователя из данных WebApp
+ * Если данные недоступны, пытается загрузить из Firestore
+ */
+async function initTelegramUser(firebaseUid?: string): Promise<void> {
   if (telegramUserInitialized) {
     console.log('[Auth] Telegram пользователь уже инициализирован')
     return
@@ -57,7 +151,7 @@ function initTelegramUser() {
 
     const user = telegram.initDataUnsafe.value?.user
     if (user) {
-      console.log('[Auth] ✅ Telegram пользователь найден:', {
+      console.log('[Auth] ✅ Telegram пользователь найден в initDataUnsafe:', {
         id: user.id,
         firstName: user.first_name,
         username: user.username,
@@ -65,9 +159,15 @@ function initTelegramUser() {
       })
       authStore.setTelegramUser(user)
       telegramUserInitialized = true
+      return
     }
-    else {
-      console.warn('[Auth] ⚠️ Telegram пользователь не найден в initDataUnsafe')
+
+    console.warn('[Auth] ⚠️ Telegram пользователь не найден в initDataUnsafe')
+
+    // Если есть Firebase UID, пытаемся загрузить данные из Firestore
+    if (firebaseUid) {
+      console.log('[Auth] 🔄 Пытаемся загрузить данные пользователя из Firestore...')
+      await loadTelegramUserFromFirestore(firebaseUid)
     }
   }
   catch (error) {
@@ -127,25 +227,34 @@ async function initTelegramAuth(): Promise<void> {
     return
   }
 
-  // Инициализируем Telegram пользователя
-  initTelegramUser()
-
   // Проверяем, есть ли уже аутентифицированный пользователь
   const currentUser = auth.currentUser
   if (currentUser) {
     console.log('[Auth] ✅ Пользователь уже авторизован:', {
       uid: currentUser.uid,
     })
+    // Инициализируем Telegram пользователя с Firebase UID
+    await initTelegramUser(currentUser.uid)
     authInitialized = true
     return
   }
 
+  // Инициализируем Telegram пользователя без Firebase UID (еще не авторизован)
+  await initTelegramUser()
+
   console.log('[Auth] ℹ️ Текущий пользователь не авторизован, начинаем процесс авторизации...')
 
-  // Получаем initData из Telegram WebApp
+  // Получаем initData из Telegram WebApp (с fallback на локальную разработку)
   const initData = getInitDataFromTelegram()
   if (!initData) {
-    console.warn('[Auth] ⚠️ Telegram initData не найден, авторизация невозможна')
+    const localDevAuth = useLocalDevAuth()
+    if (localDevAuth.isLocalDev.value) {
+      console.warn('[Auth] ⚠️ Telegram initData не найден в локальном режиме разработки.')
+      console.warn('[Auth] 💡 Подсказка: Добавьте ?initData=<ваш_initData> в URL или установите через localStorage.setItem("telegram_webapp_initdata", "<ваш_initData>")')
+    }
+    else {
+      console.warn('[Auth] ⚠️ Telegram initData не найден, авторизация невозможна')
+    }
     return
   }
 
@@ -214,10 +323,17 @@ export function useAuth() {
         uid: user.uid,
       })
       authStore.setFirebaseUser(user)
+      // Пытаемся инициализировать Telegram пользователя после успешной авторизации
+      if (!telegramUserInitialized) {
+        console.log('[Auth] 🔄 Пытаемся инициализировать Telegram пользователя после авторизации...')
+        // Используем void для вызова асинхронной функции без ожидания
+        void initTelegramUser(user.uid)
+      }
     }
     else {
       console.log('[Auth] ℹ️ Пользователь не авторизован, очищаем store')
       authStore.clearFirebaseUser()
+      telegramUserInitialized = false
     }
   })
 

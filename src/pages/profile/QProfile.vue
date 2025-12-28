@@ -12,13 +12,13 @@ const user = computed(() => authStore.telegramUser)
 
 <template>
   <div class="q-profile">
-    <UProfileCard
+    <!-- <UProfileCard
       v-if="user"
       :user="user"
     />
     <div v-else class="q-profile__empty">
       <p>{{ $t('pages.profile.loadingProfile') }}</p>
-    </div>
+    </div> -->
     <QProfileProjects v-if="user" />
   </div>
 </template>

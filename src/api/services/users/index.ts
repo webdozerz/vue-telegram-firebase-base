@@ -52,6 +52,73 @@ function sanitizeUserData(userData: any, docId: string): IUser {
 }
 
 const Users = {
+  async getUserById(userId: string): Promise<IUser | null> {
+    console.log('[Users] 🔄 getUserById: начало запроса пользователя:', {
+      userId,
+    })
+
+    try {
+      // Сначала пытаемся найти по ID документа
+      const userRef = doc(usersCollection, userId)
+      let userDocSnapshot = await getDoc(userRef)
+
+      // Если документ не найден по ID, ищем по полю telegram_id
+      if (!userDocSnapshot.exists()) {
+        console.log('[Users] 🔍 getUserById: документ не найден по ID, ищем по полю telegram_id:', {
+          userId,
+        })
+
+        const q = query(
+          usersCollection,
+          where('telegram_id', '==', userId),
+        )
+
+        const querySnapshot = await getDocs(q)
+
+        if (!querySnapshot.empty) {
+          const foundDoc = querySnapshot.docs[0]!
+          userDocSnapshot = foundDoc
+
+          console.log('[Users] ✅ getUserById: пользователь найден по запросу telegram_id:', {
+            userId,
+            foundDocumentId: foundDoc.id,
+            telegramId: foundDoc.data()?.telegram_id,
+          })
+        }
+      }
+
+      if (userDocSnapshot.exists()) {
+        const userData = userDocSnapshot.data()
+        const sanitizedUser = sanitizeUserData(userData, userDocSnapshot.id)
+
+        console.log('[Users] ✅ getUserById: пользователь найден:', {
+          id: sanitizedUser.id,
+          telegramId: sanitizedUser.telegram_id,
+          displayName: sanitizedUser.display_name || sanitizedUser.username || 'N/A',
+        })
+
+        return sanitizedUser
+      }
+
+      console.log('[Users] ⚠️ getUserById: пользователь не найден:', {
+        userId,
+      })
+
+      return null
+    }
+    catch (error: any) {
+      console.error('[Users] ❌ getUserById: ошибка при получении пользователя:', {
+        error,
+        errorCode: error?.code,
+        errorMessage: error?.message,
+        errorName: error?.name,
+        errorStack: error?.stack,
+        userId,
+      })
+      throw error
+    }
+  },
+
   async getAllUsers(): Promise<IUser[]> {
     console.log('[Users] 🔄 getAllUsers: начало запроса пользователей с проектами')
 

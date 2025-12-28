@@ -7,6 +7,9 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- Telegram WebApp Mock для локальной разработки -->
+    <!-- Загружается перед официальным скриптом, чтобы мок мог переопределить Telegram WebApp если его нет -->
+    <script src="/telegram-web-app-mock.js"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
