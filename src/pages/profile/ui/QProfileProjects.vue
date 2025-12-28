@@ -17,10 +17,10 @@ const isCreateDialogVisible = ref(false)
 // const editingProjectId = ref<string | undefined>(undefined)
 // const isEditDialogVisible = ref(false)
 
-function openCreateDialog() {
-  // editingProjectId.value = undefined
-  isCreateDialogVisible.value = true
-}
+// function openCreateDialog() {
+//   // editingProjectId.value = undefined
+//   isCreateDialogVisible.value = true
+// }
 
 function closeCreateDialog() {
   isCreateDialogVisible.value = false
@@ -44,11 +44,11 @@ function closeCreateDialog() {
       <!-- <h2 class="q-profile-projects__title">
         {{ $t('pages.profile.title') }}
       </h2> -->
-      <Button
+      <!-- <Button
         :label="$t('pages.profile.createProject')"
         icon="pi pi-plus"
         @click="openCreateDialog"
-      />
+      /> -->
     </div>
 
     <!-- <div v-if="isLoading" class="q-profile-projects__loading">
@@ -111,7 +111,7 @@ function closeCreateDialog() {
     </div> -->
 
     <QProfileProjectDialog
-      v-model:visible="isCreateDialogVisible"
+      :visible="true"
       mode="create"
       @close="closeCreateDialog"
     />
