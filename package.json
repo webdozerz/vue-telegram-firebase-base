@@ -23,7 +23,8 @@
     "firebase:deploy:rules": "firebase deploy --only firestore:rules",
     "firebase:deploy:indexes": "firebase deploy --only firestore:indexes",
     "firebase:deploy:firestore": "firebase deploy --only firestore",
-    "migrate:projects-count": "tsx src/scripts/migrate-projects-count.ts"
+    "migrate:projects-count": "tsx src/scripts/migrate-projects-count.ts",
+    "test:create-project": "tsx src/scripts/test-create-project.ts"
   },
   "dependencies": {
     "@primeuix/themes": "^1.2.5",

@@ -93,8 +93,8 @@
   },
   "validation": {
     "required": "Required field",
-    "min": "Minimum number of characters: {{min}}",
-    "max": "Maximum number of characters: {{max}}",
+    "min": "Minimum number of characters: {min}",
+    "max": "Maximum number of characters: {max}",
     "url": "Invalid URL"
   }
 }

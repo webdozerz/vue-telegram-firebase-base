@@ -1,57 +1,57 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-// import { computed } from 'vue'
-// import { useProjects } from '@/shared/composables/useProjects'
-// import { useAuthStore } from '@/stores/modules/auth'
+import { useProjects } from '@/shared/composables/useProjects'
+import { useAuthStore } from '@/stores/modules/auth'
+
 import QProfileProjectDialog from './QProfileProjectDialog.vue'
 
-// const authStore = useAuthStore()
+const authStore = useAuthStore()
 
-// const user = computed(() => authStore.telegramUser)
-// const ownerId = computed(() => user.value?.id ? String(user.value.id) : undefined)
+const user = computed(() => authStore.telegramUser)
+const ownerId = computed(() => user.value?.id ? String(user.value.id) : undefined)
 
-// const { projects, isLoading } = useProjects(ownerId)
+const { projects, isLoading } = useProjects(ownerId)
 
 const isCreateDialogVisible = ref(false)
-// const editingProjectId = ref<string | undefined>(undefined)
-// const isEditDialogVisible = ref(false)
+const editingProjectId = ref<string | undefined>(undefined)
+const isEditDialogVisible = ref(false)
 
-// function openCreateDialog() {
-//   // editingProjectId.value = undefined
-//   isCreateDialogVisible.value = true
-// }
+function openCreateDialog() {
+  editingProjectId.value = undefined
+  isCreateDialogVisible.value = true
+}
 
 function closeCreateDialog() {
   isCreateDialogVisible.value = false
-  // editingProjectId.value = undefined
+  editingProjectId.value = undefined
 }
 
-// function openEditDialog(projectId: string) {
-//   editingProjectId.value = projectId
-//   isEditDialogVisible.value = true
-// }
+function openEditDialog(projectId: string) {
+  editingProjectId.value = projectId
+  isEditDialogVisible.value = true
+}
 
-// function closeEditDialog() {
-//   isEditDialogVisible.value = false
-//   editingProjectId.value = undefined
-// }
+function closeEditDialog() {
+  isEditDialogVisible.value = false
+  editingProjectId.value = undefined
+}
 </script>
 
 <template>
   <div class="q-profile-projects">
     <div class="q-profile-projects__header">
-      <!-- <h2 class="q-profile-projects__title">
+      <h2 class="q-profile-projects__title">
         {{ $t('pages.profile.title') }}
-      </h2> -->
-      <!-- <Button
+      </h2>
+      <Button
         :label="$t('pages.profile.createProject')"
         icon="pi pi-plus"
         @click="openCreateDialog"
-      /> -->
+      />
     </div>
 
-    <!-- <div v-if="isLoading" class="q-profile-projects__loading">
+    <div v-if="isLoading" class="q-profile-projects__loading">
       <p>{{ $t('common.loading') }}</p>
     </div>
 
@@ -108,19 +108,19 @@ function closeCreateDialog() {
 
     <div v-else class="q-profile-projects__empty">
       <p>{{ $t('project.notFound') }}</p>
-    </div> -->
+    </div>
 
     <QProfileProjectDialog
-      :visible="true"
+      v-model:visible="isCreateDialogVisible"
       mode="create"
       @close="closeCreateDialog"
     />
-    <!-- <QProfileProjectDialog
+    <QProfileProjectDialog
       v-model:visible="isEditDialogVisible"
       mode="edit"
       :project-id="editingProjectId"
       @close="closeEditDialog"
-    /> -->
+    />
   </div>
 </template>
 
