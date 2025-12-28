@@ -27,10 +27,10 @@ function closeCreateDialog() {
   editingProjectId.value = undefined
 }
 
-// function openEditDialog(projectId: string) {
-//   editingProjectId.value = projectId
-//   isEditDialogVisible.value = true
-// }
+function openEditDialog(projectId: string) {
+  editingProjectId.value = projectId
+  isEditDialogVisible.value = true
+}
 
 function closeEditDialog() {
   isEditDialogVisible.value = false
@@ -61,8 +61,7 @@ function closeEditDialog() {
         :key="index"
         class="q-profile-projects__item"
       >
-        {{ project }}
-        <!-- <div class="q-profile-projects__item-title-wrapper">
+        <div class="q-profile-projects__item-title-wrapper">
           <h3 class="q-profile-projects__item-title">
             {{ project.title }}
           </h3>
@@ -103,7 +102,7 @@ function closeEditDialog() {
           >
             {{ $t('project.repository') }}
           </a>
-        </div> -->
+        </div>
       </div>
     </div>
 
