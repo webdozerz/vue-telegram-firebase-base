@@ -30,12 +30,10 @@ const { projects, isLoading } = useAllProjects()
         <p class="q-projects__item-description">
           {{ project.description }}
         </p>
-        <div v-if="project.tags && project.tags.length > 0" class="q-projects__item-tags">
+        <div v-if="project.language" class="q-projects__item-language">
           <Tag
-            v-for="tag in project.tags"
-            :key="tag"
-            :value="tag"
-            class="q-projects__tag"
+            :value="project.language"
+            class="q-projects__language-badge"
           />
         </div>
         <div class="q-projects__item-links">

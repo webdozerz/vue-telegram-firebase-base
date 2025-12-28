@@ -44,7 +44,6 @@ function sanitizeProjectData(projectData: any, docId: string): IProject {
     title: projectData.title || '',
     description: projectData.description || '',
     language: projectData.language || '',
-    tags: Array.isArray(projectData.tags) ? projectData.tags : [],
     demo_url: projectData.demo_url ?? null,
     repo_url: projectData.repo_url ?? null,
     score_avg: typeof projectData.score_avg === 'number' ? projectData.score_avg : 0,
@@ -90,7 +89,6 @@ const Projects = {
     console.log('[Projects] 📤 Firestore: начало создания проекта:', {
       title: data.title,
       owner_id: data.owner_id,
-      tagsCount: data.tags?.length || 0,
       hasDemoUrl: !!data.demo_url,
       hasRepoUrl: !!data.repo_url,
     })

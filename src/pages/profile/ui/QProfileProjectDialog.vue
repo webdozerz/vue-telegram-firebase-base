@@ -45,7 +45,6 @@ const form = useForm({
     title: '',
     description: '',
     language: '',
-    tags: [] as string[],
     demo_url: '',
     repo_url: '',
   },
@@ -64,7 +63,6 @@ const languageModel = computed({
   set: value => handleLanguageChange(value),
 })
 
-const newTag = ref('')
 const isLoadingProject = ref(false)
 
 // Загрузка данных проекта для редактирования
@@ -78,7 +76,6 @@ async function loadProjectData() {
           title: project.title,
           description: project.description,
           language: project.language || '',
-          tags: project.tags || [],
           demo_url: project.demo_url || '',
           repo_url: project.repo_url || '',
         })
@@ -111,20 +108,6 @@ watch(() => props.projectId, () => {
   }
 })
 
-function addTag() {
-  if (newTag.value.trim() && form.values.tags && !form.values.tags.includes(newTag.value.trim())) {
-    form.setFieldValue('tags', [...form.values.tags, newTag.value.trim()])
-    newTag.value = ''
-  }
-}
-
-function removeTag(index: number) {
-  if (form.values.tags) {
-    const newTags = form.values.tags.filter((_, i) => i !== index)
-    form.setFieldValue('tags', newTags)
-  }
-}
-
 function handleSubmit() {
   form.handleSubmit(async (values) => {
     const isEditMode = props.mode === 'edit' && props.projectId
@@ -134,7 +117,6 @@ function handleSubmit() {
       title: values.title,
       description: values.description,
       language: values.language,
-      tags: values.tags,
       demo_url: values.demo_url,
       repo_url: values.repo_url,
     })
@@ -163,7 +145,6 @@ function handleSubmit() {
           title: values.title,
           description: values.description,
           language: values.language,
-          tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
           demo_url: values.demo_url || null,
           repo_url: values.repo_url || null,
         }
@@ -182,7 +163,6 @@ function handleSubmit() {
           title: values.title,
           description: values.description,
           language: values.language,
-          tags: (values.tags || []).filter((tag): tag is string => Boolean(tag)),
           demo_url: values.demo_url || null,
           repo_url: values.repo_url || null,
           owner_id: ownerId.value,
@@ -334,44 +314,6 @@ const languageOptions = computed(() => {
         <small v-if="languageError" class="q-profile-project-dialog__error">
           {{ languageError }}
         </small>
-      </div>
-
-      <div class="q-profile-project-dialog__field">
-        <label class="q-profile-project-dialog__label">
-          {{ t('forms.project.tagsLabel') }}
-        </label>
-        <InputGroup class="q-profile-project-dialog__tags-input">
-          <InputText
-            v-model="newTag"
-            :placeholder="t('forms.project.tagPlaceholder')"
-            class="q-profile-project-dialog__input"
-            @keydown.enter.prevent="addTag"
-          />
-          <InputGroupAddon>
-            <Button
-              type="button"
-              :label="t('forms.project.addTag')"
-              icon="pi pi-plus"
-              @click="addTag"
-            />
-          </InputGroupAddon>
-        </InputGroup>
-        <div v-if="form.values.tags && form.values.tags.length > 0" class="q-profile-project-dialog__tags">
-          <Chip
-            v-for="(tag, index) in form.values.tags"
-            :key="index"
-            :label="tag || ''"
-            removable
-            class="q-profile-project-dialog__tag"
-          >
-            <template #removeicon>
-              <i
-                class="pi pi-times q-profile-project-dialog__tag-remove"
-                @click="removeTag(index)"
-              />
-            </template>
-          </Chip>
-        </div>
       </div>
 
       <div class="q-profile-project-dialog__field">

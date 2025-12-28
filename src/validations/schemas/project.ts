@@ -13,14 +13,11 @@ export function createProjectSchema() {
     description: yup
       .string()
       .required(t('validation.required'))
-      .min(10, t('forms.project.validation.descriptionMinLength')),
+      .min(10, t('forms.project.validation.descriptionMinLength'))
+      .max(300, t('validation.max', { field: 'description', max: 300 })),
     language: yup
       .string()
       .required(t('validation.required')),
-    tags: yup
-      .array()
-      .of(yup.string())
-      .default([]),
     demo_url: yup
       .string()
       .nullable()

@@ -79,12 +79,10 @@ function closeEditDialog() {
         <p class="q-profile-projects__item-description">
           {{ project.description }}
         </p>
-        <div v-if="project.tags && project.tags.length > 0" class="q-profile-projects__item-tags">
+        <div v-if="project.language" class="q-profile-projects__item-language">
           <Tag
-            v-for="tag in project.tags"
-            :key="tag"
-            :value="tag"
-            class="q-profile-projects__tag"
+            :value="project.language"
+            class="q-profile-projects__language-badge"
           />
         </div>
         <div class="q-profile-projects__item-links">

@@ -6,7 +6,6 @@ export interface IProject {
   title: string
   description: string
   language: string
-  tags: string[]
   demo_url?: string | null
   repo_url?: string | null
   score_avg: number
@@ -18,7 +17,6 @@ export interface ICreateProject {
   title: string
   description: string
   language: string
-  tags: string[]
   demo_url?: string | null
   repo_url?: string | null
   owner_id: string // Изменено на string для соответствия request.auth.uid
@@ -28,7 +26,6 @@ export interface IUpdateProject {
   title?: string
   description?: string
   language?: string
-  tags?: string[]
   demo_url?: string | null
   repo_url?: string | null
 }

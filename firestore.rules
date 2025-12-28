@@ -128,8 +128,6 @@ service cloud.firestore {
                          request.resource.data.title.size() <= 200)) &&
                        (!('description' in request.resource.data) || 
                         request.resource.data.description is string) &&
-                       (!('tags' in request.resource.data) || 
-                        request.resource.data.tags is list) &&
                        (!('demo_url' in request.resource.data) || 
                         request.resource.data.demo_url == null ||
                         request.resource.data.demo_url is string) &&
@@ -156,8 +154,6 @@ service cloud.firestore {
                       (!('language' in request.resource.data) || 
                        (request.resource.data.language is string &&
                         request.resource.data.language.size() > 0)) &&
-                      (!('tags' in request.resource.data) || 
-                       request.resource.data.tags is list) &&
                       (!('demo_url' in request.resource.data) || 
                        request.resource.data.demo_url == null ||
                        request.resource.data.demo_url is string) &&
