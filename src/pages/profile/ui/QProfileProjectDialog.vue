@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { toTypedSchema } from '@vee-validate/yup'
 import { getAuth } from 'firebase/auth'
 import Select from 'primevue/select'
 import { useField, useForm } from 'vee-validate'
 
 import { Projects } from '@/api/services'
-import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
 import { programmingLanguages } from '@/shared/constants/programmingLanguages'
 import { showError } from '@/shared/utils/toast-helper/toastHelper'
@@ -260,16 +260,16 @@ const languageOptions = computed(() => {
     @update:visible="handleClose"
   >
     <div v-if="isLoadingProject" class="q-profile-project-dialog__loading">
-      <p>{{ t('common.loading') }}</p>
+      <p>{{ $t('common.loading') }}</p>
     </div>
     <form v-else class="q-profile-project-dialog" @submit.prevent="handleSubmit">
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
-          {{ t('forms.project.nameLabel') }}
+          {{ $t('forms.project.nameLabel') }}
         </label>
         <InputText
           :model-value="title"
-          :placeholder="t('forms.project.namePlaceholder')"
+          :placeholder="$t('forms.project.namePlaceholder')"
           class="q-profile-project-dialog__input"
           :class="{ 'p-invalid': titleError }"
           @update:model-value="handleTitleChange"
@@ -281,11 +281,11 @@ const languageOptions = computed(() => {
 
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
-          {{ t('forms.project.descriptionLabel') }}
+          {{ $t('forms.project.descriptionLabel') }}
         </label>
         <Textarea
           :model-value="description"
-          :placeholder="t('forms.project.descriptionPlaceholder')"
+          :placeholder="$t('forms.project.descriptionPlaceholder')"
           :rows="5"
           class="q-profile-project-dialog__textarea"
           :class="{ 'p-invalid': descriptionError }"
@@ -298,7 +298,7 @@ const languageOptions = computed(() => {
 
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
-          {{ t('forms.project.languageLabel') }}
+          {{ $t('forms.project.languageLabel') }}
         </label>
         <Select
           v-model="languageModel"
@@ -306,7 +306,7 @@ const languageOptions = computed(() => {
           :options="languageOptions"
           option-label="label"
           option-value="value"
-          :placeholder="t('forms.project.languagePlaceholder')"
+          :placeholder="$t('forms.project.languagePlaceholder')"
           append-to="body"
           class="q-profile-project-dialog__dropdown"
           :class="{ 'p-invalid': languageError }"
@@ -318,7 +318,7 @@ const languageOptions = computed(() => {
 
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
-          {{ t('forms.project.demoUrlLabel') }}
+          {{ $t('forms.project.demoUrlLabel') }}
         </label>
         <InputText
           :model-value="demoUrl"
@@ -334,7 +334,7 @@ const languageOptions = computed(() => {
 
       <div class="q-profile-project-dialog__field">
         <label class="q-profile-project-dialog__label">
-          {{ t('forms.project.repoUrlLabel') }}
+          {{ $t('forms.project.repoUrlLabel') }}
         </label>
         <InputText
           :model-value="repoUrl"
@@ -351,7 +351,7 @@ const languageOptions = computed(() => {
       <div class="q-profile-project-dialog__actions">
         <Button
           type="button"
-          :label="t('common.cancel')"
+          :label="$t('common.cancel')"
           severity="secondary"
           @click="handleClose"
         />

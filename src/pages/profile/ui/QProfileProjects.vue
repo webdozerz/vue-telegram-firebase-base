@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import useI18n from '@/shared/composables/useI18n'
 import { useProjects } from '@/shared/composables/useProjects'
 import { useAuthStore } from '@/stores/modules/auth'
 
 import QProfileProjectDialog from './QProfileProjectDialog.vue'
 
 const authStore = useAuthStore()
-const { t } = useI18n()
 
 const user = computed(() => authStore.telegramUser)
 const ownerId = computed(() => user.value?.id ? String(user.value.id) : undefined)
@@ -44,17 +42,17 @@ function closeEditDialog() {
   <div class="q-profile-projects">
     <div class="q-profile-projects__header">
       <h2 class="q-profile-projects__title">
-        {{ t('pages.profile.title') }}
+        {{ $t('pages.profile.title') }}
       </h2>
       <Button
-        :label="t('pages.profile.createProject')"
+        :label="$t('pages.profile.createProject')"
         icon="pi pi-plus"
         @click="openCreateDialog"
       />
     </div>
 
     <div v-if="isLoading" class="q-profile-projects__loading">
-      <p>{{ t('common.loading') }}</p>
+      <p>{{ $t('common.loading') }}</p>
     </div>
 
     <div v-else-if="projects && projects.length > 0" class="q-profile-projects__list">
@@ -93,7 +91,7 @@ function closeEditDialog() {
             rel="noopener noreferrer"
             class="q-profile-projects__link"
           >
-            Demo
+            {{ $t('project.demo') }}
           </a>
           <a
             v-if="project.repo_url"
@@ -102,14 +100,14 @@ function closeEditDialog() {
             rel="noopener noreferrer"
             class="q-profile-projects__link"
           >
-            Repository
+            {{ $t('project.repository') }}
           </a>
         </div>
       </div>
     </div>
 
     <div v-else class="q-profile-projects__empty">
-      <p>{{ t('project.notFound') }}</p>
+      <p>{{ $t('project.notFound') }}</p>
     </div>
 
     <QProfileProjectDialog

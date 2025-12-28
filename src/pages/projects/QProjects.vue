@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import useI18n from '@/shared/composables/useI18n'
 import { useAllProjects } from '@/shared/composables/useProjects'
 
-const { t } = useI18n()
 const { projects, isLoading } = useAllProjects()
 </script>
 
@@ -10,12 +8,12 @@ const { projects, isLoading } = useAllProjects()
   <div class="q-projects">
     <div class="q-projects__header">
       <h1 class="q-projects__title">
-        {{ t('navigation.projects') }}
+        {{ $t('navigation.projects') }}
       </h1>
     </div>
 
     <div v-if="isLoading" class="q-projects__loading">
-      <p>{{ t('common.loading') }}</p>
+      <p>{{ $t('common.loading') }}</p>
     </div>
 
     <div v-else-if="projects && projects.length > 0" class="q-projects__list">
@@ -60,7 +58,7 @@ const { projects, isLoading } = useAllProjects()
     </div>
 
     <div v-else class="q-projects__empty">
-      <p>{{ t('project.notFound') }}</p>
+      <p>{{ $t('project.notFound') }}</p>
     </div>
   </div>
 </template>
