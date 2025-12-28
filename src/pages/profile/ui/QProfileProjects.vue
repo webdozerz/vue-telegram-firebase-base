@@ -27,10 +27,10 @@ function closeCreateDialog() {
   editingProjectId.value = undefined
 }
 
-function openEditDialog(projectId: string) {
-  editingProjectId.value = projectId
-  isEditDialogVisible.value = true
-}
+// function openEditDialog(projectId: string) {
+//   editingProjectId.value = projectId
+//   isEditDialogVisible.value = true
+// }
 
 function closeEditDialog() {
   isEditDialogVisible.value = false
@@ -57,11 +57,12 @@ function closeEditDialog() {
 
     <div v-else-if="projects && projects.length > 0" class="q-profile-projects__list">
       <div
-        v-for="project in projects"
-        :key="project.id"
+        v-for="(project, index) in projects"
+        :key="index"
         class="q-profile-projects__item"
       >
-        <div class="q-profile-projects__item-title-wrapper">
+        {{ project }}
+        <!-- <div class="q-profile-projects__item-title-wrapper">
           <h3 class="q-profile-projects__item-title">
             {{ project.title }}
           </h3>
@@ -77,12 +78,12 @@ function closeEditDialog() {
         <p class="q-profile-projects__item-description">
           {{ project.description }}
         </p>
-        <!-- <div v-if="project.language" class="q-profile-projects__item-language">
+        <div v-if="project.language" class="q-profile-projects__item-language">
           <Tag
             :value="project.language"
             class="q-profile-projects__language-badge"
           />
-        </div> -->
+        </div>
         <div class="q-profile-projects__item-links">
           <a
             v-if="project.demo_url"
@@ -102,7 +103,7 @@ function closeEditDialog() {
           >
             {{ $t('project.repository') }}
           </a>
-        </div>
+        </div> -->
       </div>
     </div>
 
