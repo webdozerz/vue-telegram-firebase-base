@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import useI18n from '@/shared/composables/useI18n'
 import type { TelegramWebApps } from '@/types/telegram'
 
 interface Props {
@@ -9,7 +8,6 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { t } = useI18n()
 
 const fullName = computed(() => {
   const parts = [props.user.first_name]
@@ -47,7 +45,7 @@ const initials = computed(() => {
           </h2>
           <span v-if="user.is_premium" class="u-profile-card__badge">
             <i class="pi pi-star-fill" />
-            {{ t('pages.profile.premium') }}
+            {{ $t('pages.profile.premium') }}
           </span>
         </div>
         <p v-if="user.username" class="u-profile-card__username">
@@ -57,7 +55,7 @@ const initials = computed(() => {
     </div>
     <div class="u-profile-card__details">
       <div class="u-profile-card__detail-item">
-        <span class="u-profile-card__detail-label">{{ t('pages.profile.userId') }}:</span>
+        <span class="u-profile-card__detail-label">{{ $t('pages.profile.userId') }}:</span>
         <span class="u-profile-card__detail-value">{{ user.id }}</span>
       </div>
     </div>

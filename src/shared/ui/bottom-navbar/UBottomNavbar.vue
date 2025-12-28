@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 
-import useI18n from '@/shared/composables/useI18n'
-
 const route = useRoute()
-const { t } = useI18n()
 
 const navItems = [
   {
@@ -42,7 +39,7 @@ const isActive = (path: string) => {
       :class="{ 'nav-item_active': isActive(item.path) }"
     >
       <i :class="`pi ${item.icon}`" />
-      <span>{{ t(`navigation.${item.key}`) }}</span>
+      <span>{{ $t(`navigation.${item.key}`) }}</span>
     </router-link>
   </nav>
 </template>

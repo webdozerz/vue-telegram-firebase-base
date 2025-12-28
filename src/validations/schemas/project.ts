@@ -1,6 +1,5 @@
+import { useI18n } from 'vue-i18n'
 import * as yup from 'yup'
-
-import useI18n from '@/shared/composables/useI18n'
 
 export function createProjectSchema() {
   const { t } = useI18n()
