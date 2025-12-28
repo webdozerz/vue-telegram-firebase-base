@@ -93,12 +93,14 @@ function convertFirestoreUserToTelegramUser(firestoreUser: any, telegramId: stri
     })
   }
 
+  const username = firestoreUser.username || undefined
+  const photoUrl = firestoreUser.avatar_url || undefined
+
   return {
-    id: telegramIdNumber,
+    ...(telegramIdNumber !== undefined && { id: telegramIdNumber }),
     first_name: firestoreUser.display_name || firestoreUser.username || 'Пользователь',
-    last_name: undefined,
-    username: firestoreUser.username || undefined,
-    photo_url: firestoreUser.avatar_url || undefined,
+    ...(username !== undefined && { username }),
+    ...(photoUrl !== undefined && { photo_url: photoUrl }),
     is_premium: false,
   }
 }
