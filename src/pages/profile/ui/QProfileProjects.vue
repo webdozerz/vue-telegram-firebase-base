@@ -92,7 +92,7 @@ function closeEditDialog() {
             <span class="q-profile-projects__rating-value">
               <template v-if="project.score_count > 0">
                 {{ project.score_count }}
-                <i class="pi pi-star q-profile-projects__rating-star" />
+                <i class="pi pi-star-fill q-profile-projects__rating-star" />
               </template>
               <template v-else>
                 <span class="q-profile-projects__rating-empty">

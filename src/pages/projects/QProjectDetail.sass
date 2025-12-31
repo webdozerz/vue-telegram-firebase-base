@@ -37,6 +37,62 @@
   &__language-badge
     margin: 0
 
+  &__rating-section
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: var(--spacing-16)
+    margin-bottom: var(--spacing-24)
+    padding: var(--spacing-20)
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent)
+    border-radius: var(--radius-m)
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent)
+
+  &__rating-display
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-4)
+    flex: 1
+
+  &__rating-value
+    display: flex
+    align-items: center
+    gap: var(--spacing-8)
+
+  &__rating-number
+    font-size: var(--font-size-h2)
+    font-weight: var(--font-weight-bold)
+    color: var(--text-primary)
+    line-height: 1
+
+  &__rating-icon
+    font-size: var(--font-size-h3)
+    color: var(--color-primary)
+    filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-primary) 40%, transparent))
+
+  &__rating-empty
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    font-style: italic
+
+  &__rating-label
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
+    font-weight: var(--font-weight-medium)
+    text-transform: uppercase
+    letter-spacing: 0.5px
+
+  &__rating-action
+    flex-shrink: 0
+
+  &__rating-button
+    min-width: 140px
+    transition: all 0.2s ease
+    font-weight: var(--font-weight-medium)
+
+    &:disabled
+      cursor: not-allowed
+
   &__meta
     display: flex
     flex-direction: column
@@ -59,39 +115,6 @@
   &__meta-value
     font-size: var(--font-size-paragraph-m)
     color: var(--text-primary)
-
-  &__rating-star
-    font-size: var(--font-size-paragraph-m)
-    color: var(--color-primary)
-    margin-left: var(--spacing-4)
-
-  &__meta-subtext
-    font-size: var(--font-size-paragraph-s)
-    color: var(--text-secondary)
-    margin-left: var(--spacing-4)
-
-  &__rating-button
-    margin-left: var(--spacing-8)
-    color: var(--text-secondary)
-    transition: color 0.2s ease, transform 0.1s ease
-
-    &:hover:not(:disabled)
-      color: var(--color-primary)
-      transform: scale(1.1)
-
-    &:active:not(:disabled)
-      transform: scale(0.95)
-
-    &--rated
-      color: var(--color-warning)
-
-      &:hover:not(:disabled)
-        color: var(--color-warning)
-        opacity: 0.8
-
-    &:disabled
-      opacity: 0.5
-      cursor: not-allowed
 
   &__section-title
     font-size: var(--font-size-h4)
@@ -212,6 +235,17 @@
 
     &__title
       font-size: var(--font-size-h3)
+
+    &__rating-section
+      flex-direction: column
+      align-items: stretch
+      gap: var(--spacing-12)
+
+    &__rating-action
+      width: 100%
+
+    &__rating-button
+      width: 100%
 
     &__meta
       flex-direction: column

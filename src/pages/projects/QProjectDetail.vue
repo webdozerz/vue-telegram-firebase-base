@@ -98,28 +98,32 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
           />
         </div>
 
-        <div class="q-project-detail__meta">
-          <div class="q-project-detail__meta-item">
-            <span class="q-project-detail__meta-label">
-              {{ $t('project.detail.rating') }}:
-            </span>
-            <span class="q-project-detail__meta-value">
+        <div class="q-project-detail__rating-section">
+          <div class="q-project-detail__rating-display">
+            <div class="q-project-detail__rating-value">
               <template v-if="project.score_count > 0">
-                {{ project.score_count }}
-                <i class="pi pi-star q-project-detail__rating-star" />
+                <span class="q-project-detail__rating-number">{{ project.score_count }}</span>
+                <i class="pi pi-star-fill q-project-detail__rating-icon" />
               </template>
               <template v-else>
-                <span class="q-project-detail__meta-subtext">
+                <span class="q-project-detail__rating-empty">
                   {{ $t('project.detail.noRatings') }}
                 </span>
               </template>
+            </div>
+            <span class="q-project-detail__rating-label">
+              {{ $t('project.detail.rating') }}
             </span>
+          </div>
+
+          <div class="q-project-detail__rating-action">
             <Button
-              v-if="canRate"
               :icon="hasRated ? 'pi pi-star-fill' : 'pi pi-star'"
+              :label="hasRated ? $t('project.detail.rated') : $t('project.detail.rate')"
               :disabled="isOwner || (!canRate && !hasRated) || isRatingPending"
               :loading="isRatingPending"
-              text
+              :severity="hasRated ? 'warning' : 'secondary'"
+              outlined
               rounded
               :aria-label="hasRated ? $t('project.detail.rated') : $t('project.detail.rate')"
               :title="isOwner ? $t('project.detail.cannotRateOwn') : (hasRated ? $t('project.detail.rated') : $t('project.detail.rate'))"
@@ -128,7 +132,9 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
               @click="handleRatingClick"
             />
           </div>
+        </div>
 
+        <div class="q-project-detail__meta">
           <div v-if="formattedDate" class="q-project-detail__meta-item">
             <span class="q-project-detail__meta-label">
               {{ $t('project.detail.createdAt') }}:

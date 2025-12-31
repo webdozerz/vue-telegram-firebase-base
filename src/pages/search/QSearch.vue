@@ -166,7 +166,7 @@ onUnmounted(() => {
                 <span class="q-search__rating-value">
                   {{ project.score_count }}
                 </span>
-                <i class="pi pi-star q-search__rating-star" />
+                <i class="pi pi-star-fill q-search__rating-star" />
               </template>
               <template v-else>
                 <span class="q-search__rating-empty">
