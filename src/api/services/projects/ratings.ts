@@ -105,12 +105,10 @@ async function createRating(projectId: string, userId: string): Promise<IRating>
 
     // Обновляем счетчики проекта
     const currentScoreCount = (projectData.score_count as number) || 0
-    const currentScoreAvg = (projectData.score_avg as number) || 0
     const newScoreCount = currentScoreCount + 1
 
-    // Пересчитываем средний рейтинг
-    // Формула: (old_avg * old_count + new_score) / new_count
-    const newScoreAvg = (currentScoreAvg * currentScoreCount + 1) / newScoreCount
+    // Рейтинг = количество оценок (как счетчик лайков)
+    const newScoreAvg = newScoreCount
 
     transaction.update(projectRef, {
       score_count: newScoreCount,
@@ -147,15 +145,12 @@ async function deleteRating(projectId: string, userId: string): Promise<void> {
       throw new Error('Rating data not found')
     }
 
-    const score = (ratingData.score as number) || 1
-
     // Удаляем оценку
     transaction.delete(ratingRef)
 
     // Обновляем счетчики проекта
     const projectData = projectDoc.data()
     const currentScoreCount = (projectData.score_count as number) || 0
-    const currentScoreAvg = (projectData.score_avg as number) || 0
 
     if (currentScoreCount <= 1) {
       // Если это последняя оценка, сбрасываем счетчики
@@ -165,10 +160,9 @@ async function deleteRating(projectId: string, userId: string): Promise<void> {
       })
     }
     else {
-      // Пересчитываем средний рейтинг
-      // Формула: (old_avg * old_count - old_score) / (old_count - 1)
+      // Рейтинг = количество оценок (как счетчик лайков)
       const newScoreCount = currentScoreCount - 1
-      const newScoreAvg = (currentScoreAvg * currentScoreCount - score) / newScoreCount
+      const newScoreAvg = newScoreCount
 
       transaction.update(projectRef, {
         score_count: newScoreCount,

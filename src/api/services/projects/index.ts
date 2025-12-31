@@ -71,10 +71,10 @@ const Projects = {
 
   async getTopProjectsByRating(): Promise<IProject[]> {
     // Получаем проекты с сортировкой по рейтингу
-    // Используем только orderBy по score_avg, чтобы избежать необходимости в составном индексе
+    // Используем orderBy по score_count (рейтинг = количество оценок)
     const q = query(
       projectsCollection,
-      orderBy('score_avg', 'desc'),
+      orderBy('score_count', 'desc'),
       limit(50), // Получаем больше записей, чтобы отфильтровать те, у которых нет оценок
     )
     const querySnapshot = await getDocs(q)
@@ -86,11 +86,8 @@ const Projects = {
       .filter(project => project.score_count > 0) // Фильтруем проекты с оценками
       .slice(0, 10) // Берем только топ-10
 
-    // Дополнительная сортировка: сначала по score_avg, затем по score_count
+    // Сортировка по score_count (рейтинг = количество оценок)
     return projects.sort((a, b) => {
-      if (b.score_avg !== a.score_avg) {
-        return b.score_avg - a.score_avg
-      }
       return b.score_count - a.score_count
     })
   },

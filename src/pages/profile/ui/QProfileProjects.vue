@@ -91,7 +91,7 @@ function closeEditDialog() {
             </span>
             <span class="q-profile-projects__rating-value">
               <template v-if="project.score_count > 0">
-                {{ project.score_avg.toFixed(0) }}
+                {{ project.score_count }}
                 <span class="q-profile-projects__rating-count">
                   ({{ project.score_count }} {{ $t('project.detail.ratingCount') }})
                 </span>

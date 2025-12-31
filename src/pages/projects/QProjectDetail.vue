@@ -105,7 +105,7 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
             </span>
             <span class="q-project-detail__meta-value">
               <template v-if="project.score_count > 0">
-                {{ project.score_avg.toFixed(0) }}
+                {{ project.score_count }}
                 <span class="q-project-detail__meta-subtext">
                   ({{ project.score_count }} {{ $t('project.detail.ratingCount') }})
                 </span>

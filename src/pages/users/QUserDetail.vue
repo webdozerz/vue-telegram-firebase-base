@@ -160,7 +160,7 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
               <div class="q-user-detail__project-rating">
                 <template v-if="project.score_count > 0">
                   <span class="q-user-detail__rating-value">
-                    {{ project.score_avg.toFixed(0) }}
+                    {{ project.score_count }}
                   </span>
                   <span class="q-user-detail__rating-count">
                     ({{ project.score_count }})
