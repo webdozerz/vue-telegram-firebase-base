@@ -103,67 +103,67 @@ const toggleFilterPanel = () => {
         text
         @click="toggleFilterPanel"
       />
-    </div>
 
-    <!-- Панель фильтров -->
-    <Transition name="filter-panel">
-      <div
-        v-if="isFilterPanelOpen"
-        class="q-search__filter-panel"
-      >
-        <div class="q-search__filters">
-          <!-- Фильтр по рейтингу -->
-          <div class="q-search__filter-group">
-            <label class="q-search__filter-label">
-              {{ $t('search.ratingFilter') }}
-            </label>
-            <InputNumber
-              v-model="localFilters.minRating"
-              :min="0"
-              :max="1000"
-              :step="1"
-              :use-grouping="false"
-              class="q-search__rating-input"
-            />
-          </div>
+      <!-- Панель фильтров -->
+      <Transition name="filter-panel">
+        <div
+          v-if="isFilterPanelOpen"
+          class="q-search__filter-panel"
+        >
+          <div class="q-search__filters">
+            <!-- Фильтр по рейтингу -->
+            <div class="q-search__filter-group">
+              <label class="q-search__filter-label">
+                {{ $t('search.ratingFilter') }}
+              </label>
+              <InputNumber
+                v-model="localFilters.minRating"
+                :min="0"
+                :max="1000"
+                :step="1"
+                :use-grouping="false"
+                class="q-search__rating-input"
+              />
+            </div>
 
-          <!-- Фильтр по языкам программирования -->
-          <div class="q-search__filter-group">
-            <label class="q-search__filter-label">
-              {{ $t('search.languageFilter') }}
-            </label>
-            <MultiSelect
-              v-model="localFilters.languages"
-              :options="programmingLanguages"
-              :placeholder="$t('forms.project.languagePlaceholder')"
-              append-to="body"
-              filter
-              show-clear
-              :select-all="false"
-              class="q-search__language-select"
-            />
-          </div>
+            <!-- Фильтр по языкам программирования -->
+            <div class="q-search__filter-group">
+              <label class="q-search__filter-label">
+                {{ $t('search.languageFilter') }}
+              </label>
+              <MultiSelect
+                v-model="localFilters.languages"
+                :options="programmingLanguages"
+                :placeholder="$t('forms.project.languagePlaceholder')"
+                append-to="body"
+                filter
+                show-clear
+                :select-all="false"
+                class="q-search__language-select"
+              />
+            </div>
 
-          <!-- Кнопки действий -->
-          <div class="q-search__filter-group q-search__filter-actions">
-            <Button
-              :label="$t('search.applyFilters')"
-              severity="primary"
-              class="q-search__apply-button"
-              @click="applyFilters"
-            />
-            <Button
-              v-if="hasActiveFilters()"
-              :label="$t('search.clearFilters')"
-              severity="secondary"
-              outlined
-              class="q-search__clear-button"
-              @click="clearFilters"
-            />
+            <!-- Кнопки действий -->
+            <div class="q-search__filter-group q-search__filter-actions">
+              <Button
+                :label="$t('search.applyFilters')"
+                severity="primary"
+                class="q-search__apply-button"
+                @click="applyFilters"
+              />
+              <Button
+                v-if="hasActiveFilters()"
+                :label="$t('search.clearFilters')"
+                severity="secondary"
+                outlined
+                class="q-search__clear-button"
+                @click="clearFilters"
+              />
+            </div>
           </div>
         </div>
-      </div>
-    </Transition>
+      </Transition>
+    </div>
 
     <!-- Результаты поиска -->
     <div class="q-search__results">
