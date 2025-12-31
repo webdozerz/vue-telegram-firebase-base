@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type { ISearchFilters } from '@/api/services/projects/types'
@@ -13,7 +13,7 @@ const searchQuery = ref('')
 const filters = ref<ISearchFilters>({
   languages: [],
 })
-const filterPanel = ref()
+const isFilterPanelOpen = ref(false)
 
 const { projects, isLoading } = useSearchProjects(searchQuery, filters)
 
@@ -30,7 +30,7 @@ const clearFilters = () => {
   if ('minRating' in filters.value) {
     delete filters.value.minRating
   }
-  filterPanel.value?.hide()
+  isFilterPanelOpen.value = false
 }
 
 const hasActiveFilters = () => {
@@ -41,9 +41,30 @@ const hasActiveFilters = () => {
   )
 }
 
-const toggleFilterPanel = (event: Event) => {
-  filterPanel.value.toggle(event)
+const toggleFilterPanel = () => {
+  isFilterPanelOpen.value = !isFilterPanelOpen.value
 }
+
+const filterPanelRef = ref<HTMLElement | null>(null)
+
+const handleClickOutside = (event: MouseEvent) => {
+  if (
+    isFilterPanelOpen.value
+    && filterPanelRef.value
+    && !filterPanelRef.value.contains(event.target as Node)
+    && !(event.target as HTMLElement).closest('.q-search__search-bar')
+  ) {
+    isFilterPanelOpen.value = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 </script>
 
 <template>
@@ -70,15 +91,16 @@ const toggleFilterPanel = (event: Event) => {
         text
         @click="toggleFilterPanel"
       />
+    </div>
 
-      <!-- Панель фильтров -->
-      <OverlayPanel
-        ref="filterPanel"
-        :dismissable="true"
-        :close-on-escape="true"
+    <!-- Панель фильтров -->
+    <Transition name="filter-panel">
+      <div
+        v-if="isFilterPanelOpen"
+        ref="filterPanelRef"
         class="q-search__filter-panel"
       >
-        <div class="q-search__filters" @click.stop>
+        <div class="q-search__filters">
           <!-- Фильтр по рейтингу -->
           <div class="q-search__filter-group">
             <label class="q-search__filter-label">
@@ -87,8 +109,8 @@ const toggleFilterPanel = (event: Event) => {
             <InputNumber
               v-model="filters.minRating"
               :min="0"
-              :max="5"
-              :step="0.1"
+              :max="1000"
+              :step="1"
               :use-grouping="false"
               class="q-search__rating-input"
             />
@@ -119,8 +141,8 @@ const toggleFilterPanel = (event: Event) => {
             />
           </div>
         </div>
-      </OverlayPanel>
-    </div>
+      </div>
+    </Transition>
 
     <!-- Результаты поиска -->
     <div class="q-search__results">
