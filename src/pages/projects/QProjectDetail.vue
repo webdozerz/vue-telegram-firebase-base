@@ -106,7 +106,7 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
             <span class="q-project-detail__meta-value">
               <template v-if="project.score_count > 0">
                 {{ project.score_count }}
-                <span class="q-project-detail__rating-star">☆</span>
+                <i class="pi pi-star q-project-detail__rating-star" />
               </template>
               <template v-else>
                 <span class="q-project-detail__meta-subtext">
