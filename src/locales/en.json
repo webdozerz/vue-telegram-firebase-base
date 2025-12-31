@@ -106,7 +106,9 @@
       "rate": "Rate project",
       "rated": "You rated this project",
       "cannotRateOwn": "You cannot rate your own project",
-      "ratingError": "Error rating project"
+      "ratingError": "Error rating project",
+      "ratingSuccess": "Project rated successfully",
+      "ratingRemoved": "Rating removed"
     }
   },
   "user": {

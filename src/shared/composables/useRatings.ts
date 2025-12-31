@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { getAuth } from 'firebase/auth'
 
 import { Projects, Ratings } from '@/api/services'
+import { showSuccess } from '@/shared/utils/toast-helper/toastHelper'
 
 /**
  * Получить информацию о рейтинге проекта и оценке текущего пользователя
@@ -100,7 +101,21 @@ export function useRateProject() {
       }
     },
     onSuccess: (_data, variables) => {
-      // Инвалидируем кэш оценки пользователя
+      const userId = auth.currentUser?.uid
+
+      // Показываем тост об успехе
+      if (variables.action === 'rate') {
+        showSuccess('project.detail.ratingSuccess')
+      }
+      else if (variables.action === 'unrate') {
+        showSuccess('project.detail.ratingRemoved')
+      }
+
+      // Инвалидируем кэш оценки пользователя (конкретный ключ с userId)
+      if (userId) {
+        queryClient.invalidateQueries({ queryKey: ['ratings', variables.projectId, userId] })
+      }
+      // Также инвалидируем все запросы рейтингов для этого проекта (на случай других запросов)
       queryClient.invalidateQueries({ queryKey: ['ratings', variables.projectId] })
       // Инвалидируем кэш проекта для обновления счетчиков
       queryClient.invalidateQueries({ queryKey: ['projects', variables.projectId] })
