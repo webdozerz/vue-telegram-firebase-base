@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 
-import { useAllProjects } from '@/shared/composables/useProjects'
+import { useAllProjects, useTopProjectsByRating } from '@/shared/composables/useProjects'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
-const { projects, isLoading } = useAllProjects()
+const { projects: recentProjects, isLoading: isLoadingRecent } = useAllProjects()
+const { projects: topProjects, isLoading: isLoadingTop } = useTopProjectsByRating()
 
 const goToProject = (projectId: string) => {
   router.push(`/projects/${projectId}`)
@@ -14,60 +15,156 @@ const goToProject = (projectId: string) => {
 
 <template>
   <div class="q-projects">
-    <div class="q-projects__header">
-      <h1 class="q-projects__title">
-        {{ $t('navigation.projects') }}
-      </h1>
-    </div>
+    <!-- Блок недавно добавленных проектов -->
+    <div class="q-projects__section">
+      <div class="q-projects__header">
+        <h2 class="q-projects__title">
+          {{ $t('project.recent') }}
+        </h2>
+      </div>
 
-    <div v-if="isLoading" class="q-projects__loading">
-      <p>{{ $t('common.loading') }}</p>
-    </div>
+      <div v-if="isLoadingRecent" class="q-projects__loading">
+        <p>{{ $t('common.loading') }}</p>
+      </div>
 
-    <div v-else-if="projects && projects.length > 0" class="q-projects__list">
-      <div
-        v-for="project in projects"
-        :key="project.id"
-        class="q-projects__item"
-        @click="goToProject(project.id)"
-      >
-        <h3 class="q-projects__item-title">
-          {{ project.title }}
-        </h3>
-        <p class="q-projects__item-description">
-          {{ truncateText(project.description, 100) }}
-        </p>
-        <div v-if="project.language" class="q-projects__item-language">
-          <Tag
-            :value="project.language"
-            class="q-projects__language-badge"
-          />
+      <div v-else-if="recentProjects && recentProjects.length > 0" class="q-projects__list">
+        <div
+          v-for="project in recentProjects"
+          :key="project.id"
+          class="q-projects__item"
+          @click="goToProject(project.id)"
+        >
+          <div class="q-projects__item-title-wrapper">
+            <h3 class="q-projects__item-title">
+              {{ project.title }}
+            </h3>
+            <div class="q-projects__item-rating">
+              <template v-if="project.score_count > 0">
+                <span class="q-projects__rating-value">
+                  {{ project.score_avg.toFixed(0) }}
+                </span>
+                <span class="q-projects__rating-count">
+                  ({{ project.score_count }})
+                </span>
+              </template>
+              <template v-else>
+                <span class="q-projects__rating-empty">
+                  {{ $t('project.detail.noRatings') }}
+                </span>
+              </template>
+            </div>
+          </div>
+          <p class="q-projects__item-description">
+            {{ truncateText(project.description, 100) }}
+          </p>
+          <div v-if="project.language" class="q-projects__item-language">
+            <Tag
+              :value="project.language"
+              class="q-projects__language-badge"
+            />
+          </div>
+          <div class="q-projects__item-links" @click.stop>
+            <a
+              v-if="project.demo_url"
+              :href="project.demo_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="q-projects__link"
+            >
+              {{ $t('project.demo') }}
+            </a>
+            <a
+              v-if="project.repo_url"
+              :href="project.repo_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="q-projects__link"
+            >
+              {{ $t('project.repository') }}
+            </a>
+          </div>
         </div>
-        <div class="q-projects__item-links" @click.stop>
-          <a
-            v-if="project.demo_url"
-            :href="project.demo_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="q-projects__link"
-          >
-            {{ $t('project.demo') }}
-          </a>
-          <a
-            v-if="project.repo_url"
-            :href="project.repo_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="q-projects__link"
-          >
-            {{ $t('project.repository') }}
-          </a>
-        </div>
+      </div>
+
+      <div v-else class="q-projects__empty">
+        <p>{{ $t('project.notFound') }}</p>
       </div>
     </div>
 
-    <div v-else class="q-projects__empty">
-      <p>{{ $t('project.notFound') }}</p>
+    <!-- Блок топ-10 проектов -->
+    <div class="q-projects__section">
+      <div class="q-projects__header">
+        <h2 class="q-projects__title">
+          {{ $t('project.top10') }}
+        </h2>
+      </div>
+
+      <div v-if="isLoadingTop" class="q-projects__loading">
+        <p>{{ $t('common.loading') }}</p>
+      </div>
+
+      <div v-else-if="topProjects && topProjects.length > 0" class="q-projects__list">
+        <div
+          v-for="project in topProjects"
+          :key="project.id"
+          class="q-projects__item"
+          @click="goToProject(project.id)"
+        >
+          <div class="q-projects__item-title-wrapper">
+            <h3 class="q-projects__item-title">
+              {{ project.title }}
+            </h3>
+            <div class="q-projects__item-rating">
+              <template v-if="project.score_count > 0">
+                <span class="q-projects__rating-value">
+                  {{ project.score_avg.toFixed(0) }}
+                </span>
+                <span class="q-projects__rating-count">
+                  ({{ project.score_count }})
+                </span>
+              </template>
+              <template v-else>
+                <span class="q-projects__rating-empty">
+                  {{ $t('project.detail.noRatings') }}
+                </span>
+              </template>
+            </div>
+          </div>
+          <p class="q-projects__item-description">
+            {{ truncateText(project.description, 100) }}
+          </p>
+          <div v-if="project.language" class="q-projects__item-language">
+            <Tag
+              :value="project.language"
+              class="q-projects__language-badge"
+            />
+          </div>
+          <div class="q-projects__item-links" @click.stop>
+            <a
+              v-if="project.demo_url"
+              :href="project.demo_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="q-projects__link"
+            >
+              {{ $t('project.demo') }}
+            </a>
+            <a
+              v-if="project.repo_url"
+              :href="project.repo_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="q-projects__link"
+            >
+              {{ $t('project.repository') }}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div v-else class="q-projects__empty">
+        <p>{{ $t('project.notFound') }}</p>
+      </div>
     </div>
   </div>
 </template>

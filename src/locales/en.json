@@ -82,6 +82,8 @@
   "project": {
     "notFound": "Projects not found",
     "projects": "Projects",
+    "recent": "Recently added",
+    "top10": "Top 10",
     "errorLoadingTags": "Error loading tags:",
     "demo": "Demo",
     "repository": "Source code",
@@ -92,13 +94,18 @@
       "back": "Back to projects",
       "rating": "Rating",
       "ratingCount": "ratings",
+      "noRatings": "No ratings",
       "createdAt": "Created",
       "owner": "Author",
       "ownerProjects": "Author's projects",
       "description": "Description",
       "language": "Programming language",
       "links": "Links",
-      "errorLoading": "Error loading project"
+      "errorLoading": "Error loading project",
+      "rate": "Rate project",
+      "rated": "You rated this project",
+      "cannotRateOwn": "You cannot rate your own project",
+      "ratingError": "Error rating project"
     }
   },
   "user": {

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useProject } from '@/shared/composables/useProjects'
+import { useProjectRating, useRateProject } from '@/shared/composables/useRatings'
 import { useUser } from '@/shared/composables/useUsers'
 
 const route = useRoute()
@@ -17,6 +18,17 @@ const { project, isLoading: isProjectLoading, error: projectError } = useProject
 const ownerId = computed(() => project.value?.owner_id ?? undefined)
 
 const { user: owner, isLoading: isOwnerLoading } = useUser(ownerId)
+
+// Рейтинг проекта
+const { canRate, isOwner, hasRated } = useProjectRating(projectId)
+const { toggleRating, isPending: isRatingPending } = useRateProject()
+
+const handleRatingClick = () => {
+  if (!canRate.value && !hasRated.value) {
+    return
+  }
+  toggleRating(projectId.value, hasRated.value)
+}
 
 const formattedDate = computed(() => {
   if (!project.value?.created_at)
@@ -92,11 +104,31 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
               {{ $t('project.detail.rating') }}:
             </span>
             <span class="q-project-detail__meta-value">
-              {{ project.score_avg.toFixed(1) }}
-              <span class="q-project-detail__meta-subtext">
-                ({{ project.score_count }} {{ $t('project.detail.ratingCount') }})
-              </span>
+              <template v-if="project.score_count > 0">
+                {{ project.score_avg.toFixed(0) }}
+                <span class="q-project-detail__meta-subtext">
+                  ({{ project.score_count }} {{ $t('project.detail.ratingCount') }})
+                </span>
+              </template>
+              <template v-else>
+                <span class="q-project-detail__meta-subtext">
+                  {{ $t('project.detail.noRatings') }}
+                </span>
+              </template>
             </span>
+            <Button
+              v-if="canRate"
+              :icon="hasRated ? 'pi pi-star-fill' : 'pi pi-star'"
+              :disabled="isOwner || (!canRate && !hasRated) || isRatingPending"
+              :loading="isRatingPending"
+              text
+              rounded
+              :aria-label="hasRated ? $t('project.detail.rated') : $t('project.detail.rate')"
+              :title="isOwner ? $t('project.detail.cannotRateOwn') : (hasRated ? $t('project.detail.rated') : $t('project.detail.rate'))"
+              class="q-project-detail__rating-button"
+              :class="{ 'q-project-detail__rating-button--rated': hasRated }"
+              @click="handleRatingClick"
+            />
           </div>
 
           <div v-if="formattedDate" class="q-project-detail__meta-item">

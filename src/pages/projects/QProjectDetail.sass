@@ -65,6 +65,29 @@
     color: var(--text-secondary)
     margin-left: var(--spacing-4)
 
+  &__rating-button
+    margin-left: var(--spacing-8)
+    color: var(--text-secondary)
+    transition: color 0.2s ease, transform 0.1s ease
+
+    &:hover:not(:disabled)
+      color: var(--color-primary)
+      transform: scale(1.1)
+
+    &:active:not(:disabled)
+      transform: scale(0.95)
+
+    &--rated
+      color: var(--color-warning)
+
+      &:hover:not(:disabled)
+        color: var(--color-warning)
+        opacity: 0.8
+
+    &:disabled
+      opacity: 0.5
+      cursor: not-allowed
+
   &__section-title
     font-size: var(--font-size-h4)
     font-weight: var(--font-weight-semibold)

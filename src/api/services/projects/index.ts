@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  limit,
   orderBy,
   query,
   Timestamp,
@@ -55,13 +56,43 @@ function sanitizeProjectData(projectData: any, docId: string): IProject {
 
 const Projects = {
   async getAllProjects(): Promise<IProject[]> {
-    const q = query(projectsCollection, orderBy('created_at', 'desc'))
+    const q = query(
+      projectsCollection,
+      orderBy('created_at', 'desc'),
+      limit(10),
+    )
     const querySnapshot = await getDocs(q)
     return querySnapshot.docs.map((docSnapshot) => {
       const projectData = docSnapshot.data()
       // Используем sanitizeProjectData для явного извлечения полей без несериализуемых объектов
       return sanitizeProjectData(projectData, docSnapshot.id)
     }) as IProject[]
+  },
+
+  async getTopProjectsByRating(): Promise<IProject[]> {
+    // Получаем проекты с сортировкой по рейтингу
+    // Используем только orderBy по score_avg, чтобы избежать необходимости в составном индексе
+    const q = query(
+      projectsCollection,
+      orderBy('score_avg', 'desc'),
+      limit(50), // Получаем больше записей, чтобы отфильтровать те, у которых нет оценок
+    )
+    const querySnapshot = await getDocs(q)
+    const projects = querySnapshot.docs
+      .map((docSnapshot) => {
+        const projectData = docSnapshot.data()
+        return sanitizeProjectData(projectData, docSnapshot.id)
+      })
+      .filter(project => project.score_count > 0) // Фильтруем проекты с оценками
+      .slice(0, 10) // Берем только топ-10
+
+    // Дополнительная сортировка: сначала по score_avg, затем по score_count
+    return projects.sort((a, b) => {
+      if (b.score_avg !== a.score_avg) {
+        return b.score_avg - a.score_avg
+      }
+      return b.score_count - a.score_count
+    })
   },
 
   async getUserProjects(ownerId: string): Promise<IProject[]> {

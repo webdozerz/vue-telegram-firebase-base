@@ -78,11 +78,31 @@ function closeEditDialog() {
         <p class="q-profile-projects__item-description">
           {{ truncateText(project.description, 100) }}
         </p>
-        <div v-if="project.language" class="q-profile-projects__item-language">
-          <Tag
-            :value="project.language"
-            class="q-profile-projects__language-badge"
-          />
+        <div class="q-profile-projects__item-meta">
+          <div v-if="project.language" class="q-profile-projects__item-language">
+            <Tag
+              :value="project.language"
+              class="q-profile-projects__language-badge"
+            />
+          </div>
+          <div class="q-profile-projects__item-rating">
+            <span class="q-profile-projects__rating-label">
+              {{ $t('project.detail.rating') }}:
+            </span>
+            <span class="q-profile-projects__rating-value">
+              <template v-if="project.score_count > 0">
+                {{ project.score_avg.toFixed(0) }}
+                <span class="q-profile-projects__rating-count">
+                  ({{ project.score_count }} {{ $t('project.detail.ratingCount') }})
+                </span>
+              </template>
+              <template v-else>
+                <span class="q-profile-projects__rating-empty">
+                  {{ $t('project.detail.noRatings') }}
+                </span>
+              </template>
+            </span>
+          </div>
         </div>
         <div class="q-profile-projects__item-links">
           <a

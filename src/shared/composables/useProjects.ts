@@ -27,6 +27,27 @@ export function useAllProjects() {
   }
 }
 
+export function useTopProjectsByRating() {
+  const {
+    data: projects,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['projects', 'top-by-rating'],
+    queryFn: () => Projects.getTopProjectsByRating(),
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    refetch,
+  }
+}
+
 export function useProject(id: string | Ref<string> | ComputedRef<string>) {
   const projectId = computed(() => typeof id === 'string' ? id : id.value)
 

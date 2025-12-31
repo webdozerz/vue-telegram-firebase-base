@@ -65,14 +65,43 @@
     mask-image: linear-gradient(to bottom, black calc(100% - 1em), transparent 100%)
     -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 1em), transparent 100%)
 
+  &__item-meta
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-8)
+    margin-bottom: var(--spacing-12)
+
   &__item-language
     display: flex
     flex-wrap: wrap
     gap: var(--spacing-8)
-    margin-bottom: var(--spacing-12)
 
   &__language-badge
     margin: 0
+
+  &__item-rating
+    display: flex
+    align-items: baseline
+    gap: var(--spacing-8)
+    flex-wrap: wrap
+
+  &__rating-label
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
+    font-weight: var(--font-weight-medium)
+
+  &__rating-value
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-primary)
+
+  &__rating-count
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
+    margin-left: var(--spacing-4)
+
+  &__rating-empty
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
 
   &__item-links
     display: flex

@@ -29,3 +29,18 @@ export interface IUpdateProject {
   demo_url?: string | null
   repo_url: string
 }
+
+export interface IRating {
+  id: string
+  project_id: string
+  user_id: string
+  score: number
+  created_at: Timestamp | Date
+}
+
+export interface ICreateRating {
+  project_id: string
+  user_id: string
+  score: number
+  created_at: Timestamp
+}

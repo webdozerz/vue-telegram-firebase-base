@@ -153,9 +153,26 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
             class="q-user-detail__project-item"
             @click="goToProject(project.id)"
           >
-            <h3 class="q-user-detail__project-title">
-              {{ project.title }}
-            </h3>
+            <div class="q-user-detail__project-title-wrapper">
+              <h3 class="q-user-detail__project-title">
+                {{ project.title }}
+              </h3>
+              <div class="q-user-detail__project-rating">
+                <template v-if="project.score_count > 0">
+                  <span class="q-user-detail__rating-value">
+                    {{ project.score_avg.toFixed(0) }}
+                  </span>
+                  <span class="q-user-detail__rating-count">
+                    ({{ project.score_count }})
+                  </span>
+                </template>
+                <template v-else>
+                  <span class="q-user-detail__rating-empty">
+                    {{ $t('project.detail.noRatings') }}
+                  </span>
+                </template>
+              </div>
+            </div>
             <p class="q-user-detail__project-description">
               {{ truncateText(project.description, 100) }}
             </p>

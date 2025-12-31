@@ -31,6 +31,11 @@ service cloud.firestore {
       return request.resource.data.user_id == userId;
     }
     
+    // Проверка что пользователь не является владельцем проекта
+    function isNotProjectOwner(projectId) {
+      return get(/databases/$(database)/documents/projects/$(projectId)).data.owner_id != request.auth.uid;
+    }
+    
     // ============================================
     // Коллекция users
     // ============================================
@@ -140,26 +145,46 @@ service cloud.firestore {
                         request.resource.data.score_count is int);
       
       // Обновление проекта - только владелец
+      // ИЛИ обновление только счетчиков рейтинга (score_count, score_avg) - любой авторизованный пользователь
       allow update: if isAuthenticated() &&
-                      resource.data.owner_id == request.auth.uid &&
-                      // Нельзя изменить owner_id и created_at
-                      request.resource.data.owner_id == resource.data.owner_id &&
-                      request.resource.data.created_at == resource.data.created_at &&
-                      // Валидация полей при обновлении
-                      (!('title' in request.resource.data) || 
-                       (request.resource.data.title is string && 
-                        request.resource.data.title.size() <= 200)) &&
-                      (!('description' in request.resource.data) || 
-                       request.resource.data.description is string) &&
-                      (!('language' in request.resource.data) || 
-                       (request.resource.data.language is string &&
-                        request.resource.data.language.size() > 0)) &&
-                      (!('demo_url' in request.resource.data) || 
-                       request.resource.data.demo_url == null ||
-                       request.resource.data.demo_url is string) &&
-                      (!('repo_url' in request.resource.data) || 
-                       request.resource.data.repo_url == null ||
-                       request.resource.data.repo_url is string);
+                      (
+                        // Владелец может обновлять все поля (кроме owner_id и created_at)
+                        (resource.data.owner_id == request.auth.uid &&
+                         // Нельзя изменить owner_id и created_at
+                         request.resource.data.owner_id == resource.data.owner_id &&
+                         request.resource.data.created_at == resource.data.created_at &&
+                         // Валидация полей при обновлении
+                         (!('title' in request.resource.data) || 
+                          (request.resource.data.title is string && 
+                           request.resource.data.title.size() <= 200)) &&
+                         (!('description' in request.resource.data) || 
+                          request.resource.data.description is string) &&
+                         (!('language' in request.resource.data) || 
+                          (request.resource.data.language is string &&
+                           request.resource.data.language.size() > 0)) &&
+                         (!('demo_url' in request.resource.data) || 
+                          request.resource.data.demo_url == null ||
+                          request.resource.data.demo_url is string) &&
+                         (!('repo_url' in request.resource.data) || 
+                          request.resource.data.repo_url == null ||
+                          request.resource.data.repo_url is string))
+                        ||
+                        // Любой авторизованный пользователь может обновлять только счетчики рейтинга
+                        (// owner_id и created_at не изменяются
+                         request.resource.data.owner_id == resource.data.owner_id &&
+                         request.resource.data.created_at == resource.data.created_at &&
+                         // Все остальные поля не изменяются (кроме score_count и score_avg)
+                         (!('title' in request.resource.data) || request.resource.data.title == resource.data.title) &&
+                         (!('description' in request.resource.data) || request.resource.data.description == resource.data.description) &&
+                         (!('language' in request.resource.data) || request.resource.data.language == resource.data.language) &&
+                         (!('demo_url' in request.resource.data) || request.resource.data.demo_url == resource.data.demo_url) &&
+                         (!('repo_url' in request.resource.data) || request.resource.data.repo_url == resource.data.repo_url) &&
+                         // Валидация типов счетчиков
+                         request.resource.data.score_count is int &&
+                         request.resource.data.score_count >= 0 &&
+                         request.resource.data.score_avg is number &&
+                         request.resource.data.score_avg >= 0)
+                      );
       
       // Удаление проекта - только владелец
       allow delete: if isAuthenticated() &&
@@ -178,32 +203,24 @@ service cloud.firestore {
                          isValidProjectId(projectId) &&
                          request.resource.data.user_id == request.auth.uid &&
                          request.resource.data.project_id == projectId &&
+                         // Проверка что пользователь не является владельцем проекта
+                         isNotProjectOwner(projectId) &&
+                         // Проверка уникальности: пользователь не может создать вторую оценку
+                         // Используем document ID = userId для гарантии уникальности
+                         ratingId == request.auth.uid &&
                          // Валидация обязательных полей
-                         request.resource.data.keys().hasAll(['project_id', 'user_id', 'created_at']) &&
+                         request.resource.data.keys().hasAll(['project_id', 'user_id', 'created_at', 'score']) &&
                          request.resource.data.project_id is string &&
                          request.resource.data.user_id is string &&
                          request.resource.data.created_at is timestamp &&
-                         // Валидация score (предполагаем диапазон 1-5)
-                         (!('score' in request.resource.data) || 
-                          (request.resource.data.score is int &&
-                           request.resource.data.score >= 1 &&
-                           request.resource.data.score <= 5)) &&
+                         // Валидация score (только 1 для лайка)
+                         request.resource.data.score is int &&
+                         request.resource.data.score == 1 &&
                          (!('comment' in request.resource.data) || 
                           request.resource.data.comment is string);
         
-        // Обновление оценки - только автор оценки
-        allow update: if isAuthenticated() &&
-                         resource.data.user_id == request.auth.uid &&
-                         resource.data.project_id == projectId &&
-                         // Нельзя изменить project_id, user_id и created_at
-                         request.resource.data.project_id == resource.data.project_id &&
-                         request.resource.data.user_id == resource.data.user_id &&
-                         request.resource.data.created_at == resource.data.created_at &&
-                         // Валидация score при обновлении
-                         (!('score' in request.resource.data) || 
-                          (request.resource.data.score is int &&
-                           request.resource.data.score >= 1 &&
-                           request.resource.data.score <= 5));
+        // Обновление оценки запрещено (оценка ставится один раз)
+        allow update: if false;
         
         // Удаление оценки - только автор оценки
         allow delete: if isAuthenticated() &&
