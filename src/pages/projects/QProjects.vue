@@ -43,9 +43,7 @@ const goToProject = (projectId: string) => {
                 <span class="q-projects__rating-value">
                   {{ project.score_count }}
                 </span>
-                <span class="q-projects__rating-count">
-                  ({{ project.score_count }})
-                </span>
+                <i class="pi pi-star q-projects__rating-star" />
               </template>
               <template v-else>
                 <span class="q-projects__rating-empty">
@@ -119,9 +117,7 @@ const goToProject = (projectId: string) => {
                 <span class="q-projects__rating-value">
                   {{ project.score_count }}
                 </span>
-                <span class="q-projects__rating-count">
-                  ({{ project.score_count }})
-                </span>
+                <i class="pi pi-star q-projects__rating-star" />
               </template>
               <template v-else>
                 <span class="q-projects__rating-empty">

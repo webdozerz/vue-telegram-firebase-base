@@ -162,9 +162,7 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
                   <span class="q-user-detail__rating-value">
                     {{ project.score_count }}
                   </span>
-                  <span class="q-user-detail__rating-count">
-                    ({{ project.score_count }})
-                  </span>
+                  <i class="pi pi-star q-user-detail__rating-star" />
                 </template>
                 <template v-else>
                   <span class="q-user-detail__rating-empty">

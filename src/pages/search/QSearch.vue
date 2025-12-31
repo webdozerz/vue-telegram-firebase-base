@@ -164,11 +164,9 @@ onUnmounted(() => {
             <div class="q-search__item-rating">
               <template v-if="project.score_count > 0">
                 <span class="q-search__rating-value">
-                  {{ project.score_avg.toFixed(1) }}
+                  {{ project.score_count }}
                 </span>
-                <span class="q-search__rating-count">
-                  ({{ project.score_count }})
-                </span>
+                <i class="pi pi-star q-search__rating-star" />
               </template>
               <template v-else>
                 <span class="q-search__rating-empty">
