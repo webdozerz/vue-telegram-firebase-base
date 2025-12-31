@@ -43,6 +43,14 @@ const routes: RouteRecordRaw[] = [
       layout: 'LayoutMain',
     },
   },
+  {
+    path: '/search',
+    name: 'QSearch',
+    component: () => import('@/pages/search/QSearch.vue'),
+    meta: {
+      layout: 'LayoutMain',
+    },
+  },
 ]
 
 export default routes

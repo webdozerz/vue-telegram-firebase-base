@@ -17,7 +17,7 @@ import {
 import Users from '@/api/services/users'
 import { firebaseApp } from '@/config/firebase'
 
-import type { ICreateProject, IProject, IUpdateProject } from './types'
+import type { ICreateProject, IProject, ISearchFilters, IUpdateProject } from './types'
 
 const db = getFirestore(firebaseApp)
 const projectsCollection = collection(db, 'projects')
@@ -216,6 +216,54 @@ const Projects = {
         ownerId,
       })
     }
+  },
+
+  async searchProjects(filters: ISearchFilters): Promise<IProject[]> {
+    const queryConstraints: any[] = []
+
+    // Фильтр по минимальному рейтингу
+    if (filters.minRating !== undefined && filters.minRating > 0) {
+      queryConstraints.push(where('score_avg', '>=', filters.minRating))
+    }
+
+    // Фильтр по языкам программирования
+    // Firestore ограничивает оператор 'in' до 10 элементов
+    if (filters.languages && filters.languages.length > 0) {
+      const languagesToSearch = filters.languages.slice(0, 10)
+      queryConstraints.push(where('language', 'in', languagesToSearch))
+    }
+
+    // Если нет фильтров, возвращаем все проекты (с ограничением)
+    if (queryConstraints.length === 0) {
+      const q = query(
+        projectsCollection,
+        orderBy('created_at', 'desc'),
+        limit(100),
+      )
+      const querySnapshot = await getDocs(q)
+      return querySnapshot.docs.map((docSnapshot) => {
+        const projectData = docSnapshot.data()
+        return sanitizeProjectData(projectData, docSnapshot.id)
+      }) as IProject[]
+    }
+
+    // Если есть фильтры, но нет сортировки по рейтингу, добавляем сортировку по дате
+    // Если есть фильтр по рейтингу, сортируем по рейтингу
+    if (filters.minRating !== undefined && filters.minRating > 0) {
+      queryConstraints.push(orderBy('score_avg', 'desc'))
+    }
+    else {
+      queryConstraints.push(orderBy('created_at', 'desc'))
+    }
+
+    queryConstraints.push(limit(100))
+
+    const q = query(projectsCollection, ...queryConstraints)
+    const querySnapshot = await getDocs(q)
+    return querySnapshot.docs.map((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      return sanitizeProjectData(projectData, docSnapshot.id)
+    }) as IProject[]
   },
 }
 

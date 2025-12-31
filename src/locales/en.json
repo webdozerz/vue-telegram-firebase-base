@@ -16,7 +16,8 @@
     "home": "Home",
     "projects": "Projects",
     "users": "Users",
-    "profile": "Profile"
+    "profile": "Profile",
+    "search": "Search"
   },
   "pages": {
     "index": {
@@ -130,5 +131,14 @@
     "min": "Minimum number of characters: {min}",
     "max": "Maximum number of characters: {max}",
     "url": "Invalid URL"
+  },
+  "search": {
+    "title": "Search projects",
+    "searchPlaceholder": "Search by name or description...",
+    "ratingFilter": "Minimum rating",
+    "languageFilter": "Programming languages",
+    "noResults": "Projects not found",
+    "clearFilters": "Clear filters",
+    "startSearch": "Enter a query or select filters to search for projects"
   }
 }

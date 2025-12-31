@@ -1,10 +1,11 @@
 import type { ComputedRef, Ref } from 'vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useDebounceFn } from '@vueuse/core'
 import { getAuth } from 'firebase/auth'
 
 import { Projects } from '@/api/services'
-import type { ICreateProject, IUpdateProject } from '@/api/services/projects/types'
+import type { ICreateProject, IProject, ISearchFilters, IUpdateProject } from '@/api/services/projects/types'
 
 export function useAllProjects() {
   const {
@@ -190,5 +191,81 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
     deleteProject: deleteMutation.mutate,
     deleteProjectAsync: deleteMutation.mutateAsync,
     isDeleting: deleteMutation.isPending,
+  }
+}
+
+export function useSearchProjects(
+  searchQuery: Ref<string> | ComputedRef<string>,
+  filters: Ref<ISearchFilters> | ComputedRef<ISearchFilters>,
+) {
+  const debouncedSearchQuery = ref('')
+
+  // Debounce для текстового поиска (800ms - среднее значение между 600-1000)
+  const updateDebouncedSearch = useDebounceFn((value: string) => {
+    debouncedSearchQuery.value = value
+  }, 800)
+
+  // Отслеживаем изменения searchQuery и обновляем debounced значение
+  const searchQueryValue = computed(() => {
+    return typeof searchQuery === 'string' ? searchQuery : searchQuery.value
+  })
+
+  watch(searchQueryValue, (value) => {
+    updateDebouncedSearch(value)
+  }, { immediate: true })
+
+  const filtersValue = computed(() => {
+    if (typeof filters === 'object' && 'value' in filters) {
+      return filters.value
+    }
+    return filters as ISearchFilters
+  })
+
+  // Проверяем, есть ли активные фильтры или поисковый запрос
+  const hasActiveSearch = computed(() => {
+    const query = debouncedSearchQuery.value.trim()
+    const hasRating = filtersValue.value.minRating !== undefined && filtersValue.value.minRating > 0
+    const hasLanguages = filtersValue.value.languages && filtersValue.value.languages.length > 0
+    return !!query || hasRating || hasLanguages
+  })
+
+  // Получаем проекты с фильтрами через API только если есть активный поиск
+  const {
+    data: projects,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['projects', 'search', filtersValue, debouncedSearchQuery],
+    queryFn: () => Projects.searchProjects(filtersValue.value),
+    enabled: hasActiveSearch,
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  // Клиентская фильтрация по тексту поиска
+  const filteredProjects = computed(() => {
+    if (!projects.value) {
+      return []
+    }
+
+    const query = debouncedSearchQuery.value.trim().toLowerCase()
+
+    if (!query) {
+      return projects.value
+    }
+
+    return projects.value.filter((project: IProject) => {
+      const titleMatch = project.title.toLowerCase().includes(query)
+      const descriptionMatch = project.description.toLowerCase().includes(query)
+      return titleMatch || descriptionMatch
+    })
+  })
+
+  return {
+    projects: filteredProjects,
+    isLoading,
+    error,
+    refetch,
   }
 }

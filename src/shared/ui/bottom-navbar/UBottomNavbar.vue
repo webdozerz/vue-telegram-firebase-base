@@ -10,6 +10,11 @@ const navItems = [
     key: 'projects',
   },
   {
+    path: '/search',
+    icon: 'pi-search',
+    key: 'search',
+  },
+  {
     path: '/users',
     icon: 'pi-users',
     key: 'users',

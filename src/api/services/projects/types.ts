@@ -44,3 +44,8 @@ export interface ICreateRating {
   score: number
   created_at: Timestamp
 }
+
+export interface ISearchFilters {
+  minRating?: number
+  languages?: string[]
+}
