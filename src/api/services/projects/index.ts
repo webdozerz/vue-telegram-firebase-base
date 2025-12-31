@@ -221,9 +221,9 @@ const Projects = {
   async searchProjects(filters: ISearchFilters): Promise<IProject[]> {
     const queryConstraints: any[] = []
 
-    // Фильтр по минимальному рейтингу
+    // Фильтр по минимальному рейтингу (рейтинг = количество оценок)
     if (filters.minRating !== undefined && filters.minRating > 0) {
-      queryConstraints.push(where('score_avg', '>=', filters.minRating))
+      queryConstraints.push(where('score_count', '>=', filters.minRating))
     }
 
     // Фильтр по языкам программирования
@@ -248,9 +248,9 @@ const Projects = {
     }
 
     // Если есть фильтры, но нет сортировки по рейтингу, добавляем сортировку по дате
-    // Если есть фильтр по рейтингу, сортируем по рейтингу
+    // Если есть фильтр по рейтингу, сортируем по рейтингу (количество оценок)
     if (filters.minRating !== undefined && filters.minRating > 0) {
-      queryConstraints.push(orderBy('score_avg', 'desc'))
+      queryConstraints.push(orderBy('score_count', 'desc'))
     }
     else {
       queryConstraints.push(orderBy('created_at', 'desc'))

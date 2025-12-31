@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type { ISearchFilters } from '@/api/services/projects/types'
@@ -9,62 +9,73 @@ import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
 
-const searchQuery = ref('')
-const filters = ref<ISearchFilters>({
+// Локальные значения для редактирования (не применяются автоматически)
+const localSearchQuery = ref('')
+const localFilters = ref<ISearchFilters>({
   languages: [],
 })
+
+// Применённые значения (используются для запроса)
+const appliedSearchQuery = ref('')
+const appliedFilters = ref<ISearchFilters>({
+  languages: [],
+})
+
 const isFilterPanelOpen = ref(false)
 
-const { projects, isLoading } = useSearchProjects(searchQuery, filters)
+const { projects, isLoading } = useSearchProjects(appliedSearchQuery, appliedFilters)
 
 const goToProject = (projectId: string) => {
   router.push(`/projects/${projectId}`)
 }
 
+const applyFilters = () => {
+  // Применяем локальные значения к применённым
+  appliedSearchQuery.value = localSearchQuery.value
+  appliedFilters.value = {
+    languages: localFilters.value.languages ? [...localFilters.value.languages] : [],
+  }
+  if (localFilters.value.minRating !== undefined) {
+    appliedFilters.value.minRating = localFilters.value.minRating
+  }
+  else {
+    delete appliedFilters.value.minRating
+  }
+  // Закрываем панель фильтров после применения
+  isFilterPanelOpen.value = false
+}
+
 const clearFilters = () => {
-  searchQuery.value = ''
-  filters.value = {
+  localSearchQuery.value = ''
+  localFilters.value = {
     languages: [],
   }
-  // Удаляем minRating из объекта, если он был установлен
-  if ('minRating' in filters.value) {
-    delete filters.value.minRating
+  if ('minRating' in localFilters.value) {
+    delete localFilters.value.minRating
   }
+
+  appliedSearchQuery.value = ''
+  appliedFilters.value = {
+    languages: [],
+  }
+  if ('minRating' in appliedFilters.value) {
+    delete appliedFilters.value.minRating
+  }
+
   isFilterPanelOpen.value = false
 }
 
 const hasActiveFilters = () => {
   return !!(
-    searchQuery.value.trim()
-    || filters.value.minRating
-    || (filters.value.languages && filters.value.languages.length > 0)
+    appliedSearchQuery.value.trim()
+    || appliedFilters.value.minRating
+    || (appliedFilters.value.languages && appliedFilters.value.languages.length > 0)
   )
 }
 
 const toggleFilterPanel = () => {
   isFilterPanelOpen.value = !isFilterPanelOpen.value
 }
-
-const filterPanelRef = ref<HTMLElement | null>(null)
-
-const handleClickOutside = (event: MouseEvent) => {
-  if (
-    isFilterPanelOpen.value
-    && filterPanelRef.value
-    && !filterPanelRef.value.contains(event.target as Node)
-    && !(event.target as HTMLElement).closest('.q-search__search-bar')
-  ) {
-    isFilterPanelOpen.value = false
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
 </script>
 
 <template>
@@ -78,9 +89,10 @@ onUnmounted(() => {
     <div class="q-search__search-bar">
       <!-- Поле текстового поиска -->
       <InputText
-        v-model="searchQuery"
+        v-model="localSearchQuery"
         :placeholder="$t('search.searchPlaceholder')"
         class="q-search__search-input"
+        @keyup.enter="applyFilters"
       />
 
       <!-- Кнопка фильтров -->
@@ -97,7 +109,6 @@ onUnmounted(() => {
     <Transition name="filter-panel">
       <div
         v-if="isFilterPanelOpen"
-        ref="filterPanelRef"
         class="q-search__filter-panel"
       >
         <div class="q-search__filters">
@@ -107,7 +118,7 @@ onUnmounted(() => {
               {{ $t('search.ratingFilter') }}
             </label>
             <InputNumber
-              v-model="filters.minRating"
+              v-model="localFilters.minRating"
               :min="0"
               :max="1000"
               :step="1"
@@ -122,17 +133,27 @@ onUnmounted(() => {
               {{ $t('search.languageFilter') }}
             </label>
             <MultiSelect
-              v-model="filters.languages"
+              v-model="localFilters.languages"
               :options="programmingLanguages"
               :placeholder="$t('forms.project.languagePlaceholder')"
               append-to="body"
+              filter
+              show-clear
+              :select-all="false"
               class="q-search__language-select"
             />
           </div>
 
-          <!-- Кнопка очистки фильтров -->
-          <div v-if="hasActiveFilters()" class="q-search__filter-group">
+          <!-- Кнопки действий -->
+          <div class="q-search__filter-group q-search__filter-actions">
             <Button
+              :label="$t('search.applyFilters')"
+              severity="primary"
+              class="q-search__apply-button"
+              @click="applyFilters"
+            />
+            <Button
+              v-if="hasActiveFilters()"
               :label="$t('search.clearFilters')"
               severity="secondary"
               outlined
