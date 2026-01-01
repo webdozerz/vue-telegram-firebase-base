@@ -385,18 +385,31 @@ const Projects = {
     }
 
     const q = query(projectsCollection, ...queryConstraints)
-    const querySnapshot = await getDocs(q)
-    const docs = querySnapshot.docs
-    const hasMore = docs.length > pageLimit
-    const projects = (hasMore ? docs.slice(0, pageLimit) : docs).map((docSnapshot) => {
-      const projectData = docSnapshot.data()
-      return sanitizeProjectData(projectData, docSnapshot.id)
-    }) as IProject[]
 
-    return {
-      data: projects,
-      lastDoc: hasMore ? docs[pageLimit - 1]! : null,
-      hasMore,
+    try {
+      const querySnapshot = await getDocs(q)
+      const docs = querySnapshot.docs
+      const hasMore = docs.length > pageLimit
+      const projects = (hasMore ? docs.slice(0, pageLimit) : docs).map((docSnapshot) => {
+        const projectData = docSnapshot.data()
+        return sanitizeProjectData(projectData, docSnapshot.id)
+      }) as IProject[]
+
+      return {
+        data: projects,
+        lastDoc: hasMore ? docs[pageLimit - 1]! : null,
+        hasMore,
+      }
+    }
+    catch (error: any) {
+      console.error('[Projects] searchProjectsPaginated error:', error)
+      console.error('[Projects] Query constraints:', {
+        filters,
+        sortBy,
+        sortDirection,
+        minRating: filters.minRating,
+      })
+      throw error
     }
   },
 }
