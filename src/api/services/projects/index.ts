@@ -9,6 +9,7 @@ import {
   limit,
   orderBy,
   query,
+  startAfter,
   Timestamp,
   updateDoc,
   where,
@@ -17,7 +18,16 @@ import {
 import Users from '@/api/services/users'
 import { firebaseApp } from '@/config/firebase'
 
-import type { ICreateProject, IProject, ISearchFilters, IUpdateProject } from './types'
+import type {
+  ICreateProject,
+  IPaginatedResponse,
+  IPaginationParams,
+  IProject,
+  ISearchFilters,
+  IUpdateProject,
+  TSortDirection,
+  TSortOrder,
+} from './types'
 
 const db = getFirestore(firebaseApp)
 const projectsCollection = collection(db, 'projects')
@@ -264,6 +274,130 @@ const Projects = {
       const projectData = docSnapshot.data()
       return sanitizeProjectData(projectData, docSnapshot.id)
     }) as IProject[]
+  },
+
+  /**
+   * Получить проекты с пагинацией
+   */
+  async getAllProjectsPaginated(
+    params: IPaginationParams = {},
+  ): Promise<IPaginatedResponse<IProject>> {
+    const pageLimit = params.limit || 10
+    const queryConstraints: any[] = [
+      orderBy('created_at', 'desc'),
+      limit(pageLimit + 1), // Загружаем на 1 больше, чтобы проверить наличие следующей страницы
+    ]
+
+    if (params.startAfter) {
+      queryConstraints.push(startAfter(params.startAfter))
+    }
+
+    const q = query(projectsCollection, ...queryConstraints)
+    const querySnapshot = await getDocs(q)
+    const docs = querySnapshot.docs
+    const hasMore = docs.length > pageLimit
+    const projects = (hasMore ? docs.slice(0, pageLimit) : docs).map((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      return sanitizeProjectData(projectData, docSnapshot.id)
+    }) as IProject[]
+
+    return {
+      data: projects,
+      lastDoc: hasMore ? docs[pageLimit - 1]! : null,
+      hasMore,
+    }
+  },
+
+  /**
+   * Получить топ проекты с пагинацией
+   */
+  async getTopProjectsByRatingPaginated(
+    params: IPaginationParams = {},
+  ): Promise<IPaginatedResponse<IProject>> {
+    const pageLimit = params.limit || 10
+    const queryConstraints: any[] = [
+      orderBy('score_count', 'desc'),
+      limit(pageLimit * 5 + 1), // Загружаем больше для фильтрации проектов без оценок
+    ]
+
+    if (params.startAfter) {
+      queryConstraints.push(startAfter(params.startAfter))
+    }
+
+    const q = query(projectsCollection, ...queryConstraints)
+    const querySnapshot = await getDocs(q)
+    const docs = querySnapshot.docs
+    const filteredDocs = docs.filter((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      return (projectData.score_count || 0) > 0
+    })
+
+    const hasMore = filteredDocs.length > pageLimit
+    const projects = (hasMore ? filteredDocs.slice(0, pageLimit) : filteredDocs).map((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      return sanitizeProjectData(projectData, docSnapshot.id)
+    }) as IProject[]
+
+    return {
+      data: projects,
+      lastDoc: hasMore ? filteredDocs[pageLimit - 1]! : null,
+      hasMore,
+    }
+  },
+
+  /**
+   * Поиск проектов с пагинацией и сортировкой
+   */
+  async searchProjectsPaginated(
+    filters: ISearchFilters,
+    params: IPaginationParams & { sortBy?: TSortOrder, sortDirection?: TSortDirection } = {},
+  ): Promise<IPaginatedResponse<IProject>> {
+    const pageLimit = params.limit || 20
+    const sortBy = params.sortBy || 'created_at'
+    const sortDirection = params.sortDirection || 'desc'
+    const queryConstraints: any[] = []
+
+    // Фильтр по минимальному рейтингу
+    if (filters.minRating !== undefined && filters.minRating > 0) {
+      queryConstraints.push(where('score_count', '>=', filters.minRating))
+    }
+
+    // Фильтр по языкам программирования
+    if (filters.languages && filters.languages.length > 0) {
+      const languagesToSearch = filters.languages.slice(0, 10)
+      queryConstraints.push(where('language', 'in', languagesToSearch))
+    }
+
+    // Фильтр по дате создания
+    if (filters.dateFrom) {
+      queryConstraints.push(where('created_at', '>=', Timestamp.fromDate(filters.dateFrom)))
+    }
+    if (filters.dateTo) {
+      queryConstraints.push(where('created_at', '<=', Timestamp.fromDate(filters.dateTo)))
+    }
+
+    // Сортировка
+    queryConstraints.push(orderBy(sortBy, sortDirection))
+    queryConstraints.push(limit(pageLimit + 1))
+
+    if (params.startAfter) {
+      queryConstraints.push(startAfter(params.startAfter))
+    }
+
+    const q = query(projectsCollection, ...queryConstraints)
+    const querySnapshot = await getDocs(q)
+    const docs = querySnapshot.docs
+    const hasMore = docs.length > pageLimit
+    const projects = (hasMore ? docs.slice(0, pageLimit) : docs).map((docSnapshot) => {
+      const projectData = docSnapshot.data()
+      return sanitizeProjectData(projectData, docSnapshot.id)
+    }) as IProject[]
+
+    return {
+      data: projects,
+      lastDoc: hasMore ? docs[pageLimit - 1]! : null,
+      hasMore,
+    }
   },
 }
 

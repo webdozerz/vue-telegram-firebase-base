@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { useProjects } from '@/shared/composables/useProjects'
+import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 import { useAuthStore } from '@/stores/modules/auth'
 
@@ -52,8 +53,11 @@ function closeEditDialog() {
       />
     </div>
 
-    <div v-if="isLoading" class="q-profile-projects__loading">
-      <p>{{ $t('common.loading') }}</p>
+    <div v-if="isLoading" class="q-profile-projects__list">
+      <USkeletonProjectCard
+        v-for="i in 3"
+        :key="`profile-skeleton-${i}`"
+      />
     </div>
 
     <div v-else-if="projects && projects.length > 0" class="q-profile-projects__list">

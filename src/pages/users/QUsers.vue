@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 
 import { useAllUsers } from '@/shared/composables/useUsers'
+import { USkeletonUserCard } from '@/shared/ui'
 
 const router = useRouter()
 const { users, isLoading } = useAllUsers()
@@ -19,8 +20,11 @@ const goToUser = (userId: string) => {
       </h1>
     </div>
 
-    <div v-if="isLoading" class="q-users__loading">
-      <p>{{ $t('common.loading') }}</p>
+    <div v-if="isLoading" class="q-users__list">
+      <USkeletonUserCard
+        v-for="i in 5"
+        :key="`user-skeleton-${i}`"
+      />
     </div>
 
     <div v-else-if="users && users.length > 0" class="q-users__list">

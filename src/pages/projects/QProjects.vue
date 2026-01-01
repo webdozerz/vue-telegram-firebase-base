@@ -2,6 +2,7 @@
 import { useRouter } from 'vue-router'
 
 import { useAllProjects, useTopProjectsByRating } from '@/shared/composables/useProjects'
+import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
@@ -23,8 +24,11 @@ const goToProject = (projectId: string) => {
         </h2>
       </div>
 
-      <div v-if="isLoadingRecent" class="q-projects__loading">
-        <p>{{ $t('common.loading') }}</p>
+      <div v-if="isLoadingRecent" class="q-projects__list">
+        <USkeletonProjectCard
+          v-for="i in 5"
+          :key="`recent-skeleton-${i}`"
+        />
       </div>
 
       <div v-else-if="recentProjects && recentProjects.length > 0" class="q-projects__list">
@@ -97,8 +101,11 @@ const goToProject = (projectId: string) => {
         </h2>
       </div>
 
-      <div v-if="isLoadingTop" class="q-projects__loading">
-        <p>{{ $t('common.loading') }}</p>
+      <div v-if="isLoadingTop" class="q-projects__list">
+        <USkeletonProjectCard
+          v-for="i in 5"
+          :key="`top-skeleton-${i}`"
+        />
       </div>
 
       <div v-else-if="topProjects && topProjects.length > 0" class="q-projects__list">

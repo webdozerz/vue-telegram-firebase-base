@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore'
+import type { QueryDocumentSnapshot, Timestamp } from 'firebase/firestore'
 
 export interface IProject {
   id: string
@@ -48,4 +48,20 @@ export interface ICreateRating {
 export interface ISearchFilters {
   minRating?: number
   languages?: string[]
+  dateFrom?: Date
+  dateTo?: Date
 }
+
+export interface IPaginationParams {
+  limit?: number
+  startAfter?: QueryDocumentSnapshot | null
+}
+
+export interface IPaginatedResponse<T> {
+  data: T[]
+  lastDoc: QueryDocumentSnapshot | null
+  hasMore: boolean
+}
+
+export type TSortOrder = 'created_at' | 'score_count' | 'score_avg'
+export type TSortDirection = 'asc' | 'desc'

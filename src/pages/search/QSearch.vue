@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import type { ISearchFilters } from '@/api/services/projects/types'
 import { useSearchProjects } from '@/shared/composables/useProjects'
 import { programmingLanguages } from '@/shared/constants/programmingLanguages'
+import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
@@ -167,8 +168,11 @@ const toggleFilterPanel = () => {
 
     <!-- Результаты поиска -->
     <div class="q-search__results">
-      <div v-if="isLoading" class="q-search__loading">
-        <p>{{ $t('common.loading') }}</p>
+      <div v-if="isLoading" class="q-search__list">
+        <USkeletonProjectCard
+          v-for="i in 5"
+          :key="`search-skeleton-${i}`"
+        />
       </div>
 
       <div v-else-if="projects && projects.length > 0" class="q-search__list">
