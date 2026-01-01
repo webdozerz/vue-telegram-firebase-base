@@ -22,49 +22,143 @@
   &__search-input
     flex: 1
 
+    :deep(.p-inputtext)
+      border-radius: var(--radius-s)
+      transition: all 0.2s ease
+
+      &:focus
+        border-color: var(--color-primary)
+        box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
+
   &__filter-panel
     background: var(--bg-filled)
-    border-radius: var(--radius-m)
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-shadow) 40%, transparent)
-    min-width: 300px
+    border-radius: var(--radius-l)
+    border: var(--border-width-thin) solid var(--border-accent)
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow) 50%, transparent)
+    min-width: 320px
+    max-width: 400px
     position: absolute
-    top: calc(100% + var(--spacing-8))
+    top: calc(100% + var(--spacing-12))
     right: 0
     z-index: 1000
+    backdrop-filter: blur(8px)
+    transition: box-shadow 0.3s ease
+
+    &:hover
+      box-shadow: 0 12px 32px color-mix(in srgb, var(--color-shadow) 60%, transparent)
 
   &__filters
     display: flex
     flex-direction: column
-    gap: var(--spacing-16)
-    padding: var(--spacing-8)
+    gap: var(--spacing-20)
+    padding: var(--spacing-24)
 
   &__filter-group
     display: flex
     flex-direction: column
-    gap: var(--spacing-8)
+    gap: var(--spacing-10)
 
   &__filter-label
     font-size: var(--font-size-paragraph-m)
-    font-weight: var(--font-weight-medium)
+    font-weight: var(--font-weight-semibold)
     color: var(--text-primary)
+    letter-spacing: 0.01em
+    margin-bottom: var(--spacing-2)
 
   &__rating-input
     width: 100%
 
+    :deep(.p-inputnumber-input)
+      border-radius: var(--radius-s)
+      transition: all 0.2s ease
+
+      &:focus
+        border-color: var(--color-primary)
+        box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
+
   &__language-select
     width: 100%
+
+    :deep(.p-multiselect)
+      border-radius: var(--radius-s)
+      transition: all 0.2s ease
+
+      &:not(.p-disabled):hover
+        border-color: var(--border-accent)
+
+      &.p-focus
+        border-color: var(--color-primary)
+        box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
+
+  &__date-input
+    width: 100%
+
+    :deep(.p-calendar)
+      width: 100%
+
+      .p-inputtext
+        border-radius: var(--radius-s)
+        transition: all 0.2s ease
+
+        &:focus
+          border-color: var(--color-primary)
+          box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
+
+      .p-datepicker-trigger
+        border-radius: 0 var(--radius-s) var(--radius-s) 0
+        transition: all 0.2s ease
+
+        &:hover
+          background: var(--bg-disabled)
+
+  &__sort-select
+    width: 100%
+
+    :deep(.p-select)
+      border-radius: var(--radius-s)
+      transition: all 0.2s ease
+
+      &:not(.p-disabled):hover
+        border-color: var(--border-accent)
+
+      &.p-focus
+        border-color: var(--color-primary)
+        box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
 
   &__filter-actions
     display: flex
     flex-direction: column
-    gap: var(--spacing-8)
-    margin-top: var(--spacing-8)
+    gap: var(--spacing-12)
+    margin-top: var(--spacing-4)
+    padding-top: var(--spacing-20)
+    border-top: var(--border-width-thin) solid var(--border-tertiary)
 
   &__apply-button
     width: 100%
+    border-radius: var(--radius-s)
+    font-weight: var(--font-weight-semibold)
+    transition: all 0.2s ease
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent)
+
+    &:hover
+      transform: translateY(-1px)
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 40%, transparent)
+
+    &:active
+      transform: translateY(0)
 
   &__clear-button
     width: 100%
+    border-radius: var(--radius-s)
+    font-weight: var(--font-weight-medium)
+    transition: all 0.2s ease
+
+    &:hover
+      transform: translateY(-1px)
+      background: var(--bg-disabled)
+
+    &:active
+      transform: translateY(0)
 
   &__results
     margin-top: var(--spacing-24)
@@ -80,6 +174,9 @@
     display: flex
     flex-direction: column
     gap: var(--spacing-16)
+
+  &__loading-more
+    margin-top: var(--spacing-16)
 
   &__item
     background: var(--bg-filled)
@@ -98,6 +195,11 @@
     align-items: center
     gap: var(--spacing-12)
     margin-bottom: var(--spacing-8)
+
+  &__item-actions
+    display: flex
+    align-items: center
+    gap: var(--spacing-8)
 
   &__item-title
     font-size: var(--font-size-h4)
@@ -168,8 +270,22 @@
   @include B_576
     margin-top: var(--spacing-16)
 
+    &__filter-panel
+      min-width: 100%
+      max-width: 100%
+      right: 0
+      left: 0
+
     &__filters
-      padding: var(--spacing-16)
+      padding: var(--spacing-20)
+      gap: var(--spacing-16)
+
+    &__filter-group
+      gap: var(--spacing-8)
+
+    &__filter-actions
+      padding-top: var(--spacing-16)
+      gap: var(--spacing-10)
 
     &__item
       padding: var(--spacing-16)
@@ -177,10 +293,10 @@
 // Анимация для панели фильтров
 .filter-panel-enter-active,
 .filter-panel-leave-active
-  transition: opacity 0.2s ease, transform 0.2s ease
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)
 
 .filter-panel-enter-from,
 .filter-panel-leave-to
   opacity: 0
-  transform: translateY(-8px) scale(0.95)
+  transform: translateY(-12px) scale(0.96)
 

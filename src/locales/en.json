@@ -139,9 +139,26 @@
     "searchPlaceholder": "Search by name or description...",
     "ratingFilter": "Minimum rating",
     "languageFilter": "Programming languages",
+    "dateFrom": "Created from",
+    "dateTo": "Created to",
+    "sortBy": "Sort by",
+    "sortDirection": "Sort direction",
+    "sortByCreatedAt": "Creation date",
+    "sortByRating": "Rating",
+    "sortByAvgRating": "Average rating",
+    "sortDesc": "Descending",
+    "sortAsc": "Ascending",
     "noResults": "Projects not found",
     "clearFilters": "Clear filters",
     "applyFilters": "Apply",
     "startSearch": "Enter a query or select filters to search for projects"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "added": "Project added to favorites",
+    "removed": "Project removed from favorites",
+    "empty": "You have no favorite projects yet",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
   }
 }

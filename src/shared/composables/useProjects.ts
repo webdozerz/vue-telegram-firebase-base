@@ -1,11 +1,21 @@
 import type { ComputedRef, Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import type { InfiniteData } from '@tanstack/vue-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useDebounceFn } from '@vueuse/core'
 import { getAuth } from 'firebase/auth'
+import type { QueryDocumentSnapshot } from 'firebase/firestore'
 
 import { Projects } from '@/api/services'
-import type { ICreateProject, IProject, ISearchFilters, IUpdateProject } from '@/api/services/projects/types'
+import type {
+  ICreateProject,
+  IPaginatedResponse,
+  IProject,
+  ISearchFilters,
+  IUpdateProject,
+  TSortDirection,
+  TSortOrder,
+} from '@/api/services/projects/types'
 
 export function useAllProjects() {
   const {
@@ -267,5 +277,194 @@ export function useSearchProjects(
     isLoading,
     error,
     refetch,
+  }
+}
+
+/**
+ * Получить все проекты с пагинацией и бесконечной прокруткой
+ */
+export function useAllProjectsInfinite(pageSize = 10) {
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery<IPaginatedResponse<IProject>, Error, InfiniteData<IPaginatedResponse<IProject>>, (string | number)[], QueryDocumentSnapshot | null>({
+    queryKey: ['projects', 'all-infinite', pageSize],
+    queryFn: ({ pageParam }) => {
+      return Projects.getAllProjectsPaginated({
+        limit: pageSize,
+        startAfter: pageParam || null,
+      })
+    },
+    initialPageParam: null as QueryDocumentSnapshot | null,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasMore ? lastPage.lastDoc : undefined
+    },
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  const projects = computed(() => {
+    return data.value?.pages.flatMap((page: IPaginatedResponse<IProject>) => page.data) || []
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  }
+}
+
+/**
+ * Получить топ проекты с пагинацией и бесконечной прокруткой
+ */
+export function useTopProjectsByRatingInfinite(pageSize = 10) {
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery<IPaginatedResponse<IProject>, Error, InfiniteData<IPaginatedResponse<IProject>>, (string | number)[], QueryDocumentSnapshot | null>({
+    queryKey: ['projects', 'top-by-rating-infinite', pageSize],
+    queryFn: ({ pageParam }) => {
+      return Projects.getTopProjectsByRatingPaginated({
+        limit: pageSize,
+        startAfter: pageParam || null,
+      })
+    },
+    initialPageParam: null as QueryDocumentSnapshot | null,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasMore ? lastPage.lastDoc : undefined
+    },
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  const projects = computed(() => {
+    return data.value?.pages.flatMap((page: IPaginatedResponse<IProject>) => page.data) || []
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  }
+}
+
+/**
+ * Поиск проектов с пагинацией, сортировкой и бесконечной прокруткой
+ */
+export function useSearchProjectsInfinite(
+  searchQuery: Ref<string> | ComputedRef<string>,
+  filters: Ref<ISearchFilters> | ComputedRef<ISearchFilters>,
+  sortBy: Ref<TSortOrder> | ComputedRef<TSortOrder> = computed(() => 'created_at'),
+  sortDirection: Ref<TSortDirection> | ComputedRef<TSortDirection> = computed(() => 'desc'),
+  pageSize = 20,
+) {
+  const debouncedSearchQuery = ref('')
+
+  // Debounce для текстового поиска
+  const updateDebouncedSearch = useDebounceFn((value: string) => {
+    debouncedSearchQuery.value = value
+  }, 800)
+
+  const searchQueryValue = computed(() => {
+    return typeof searchQuery === 'string' ? searchQuery : searchQuery.value
+  })
+
+  watch(searchQueryValue, (value) => {
+    updateDebouncedSearch(value)
+  }, { immediate: true })
+
+  const filtersValue = computed(() => {
+    if (typeof filters === 'object' && 'value' in filters) {
+      return filters.value
+    }
+    return filters as ISearchFilters
+  })
+
+  const sortByValue = computed(() => {
+    return typeof sortBy === 'string' ? sortBy : sortBy.value
+  })
+
+  const sortDirectionValue = computed(() => {
+    return typeof sortDirection === 'string' ? sortDirection : sortDirection.value
+  })
+
+  const hasActiveSearch = computed(() => {
+    const query = debouncedSearchQuery.value.trim()
+    const hasRating = filtersValue.value.minRating !== undefined && filtersValue.value.minRating > 0
+    const hasLanguages = filtersValue.value.languages && filtersValue.value.languages.length > 0
+    const hasDateFrom = !!filtersValue.value.dateFrom
+    const hasDateTo = !!filtersValue.value.dateTo
+    return !!query || hasRating || hasLanguages || hasDateFrom || hasDateTo
+  })
+
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery<IPaginatedResponse<IProject>, Error, InfiniteData<IPaginatedResponse<IProject>>, (string | number | ISearchFilters | TSortOrder | TSortDirection)[], QueryDocumentSnapshot | null>({
+    queryKey: ['projects', 'search-infinite', filtersValue, debouncedSearchQuery, sortByValue, sortDirectionValue, pageSize],
+    queryFn: ({ pageParam }) => {
+      return Projects.searchProjectsPaginated(
+        filtersValue.value,
+        {
+          limit: pageSize,
+          startAfter: pageParam || null,
+          sortBy: sortByValue.value,
+          sortDirection: sortDirectionValue.value,
+        },
+      )
+    },
+    initialPageParam: null as QueryDocumentSnapshot | null,
+    getNextPageParam: (lastPage) => {
+      return lastPage.hasMore ? lastPage.lastDoc : undefined
+    },
+    enabled: hasActiveSearch,
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  const projects = computed(() => {
+    if (!data.value) {
+      return []
+    }
+
+    const allProjects = data.value.pages.flatMap((page: IPaginatedResponse<IProject>) => page.data)
+    const query = debouncedSearchQuery.value.trim().toLowerCase()
+
+    if (!query) {
+      return allProjects
+    }
+
+    return allProjects.filter((project: IProject) => {
+      const titleMatch = project.title.toLowerCase().includes(query)
+      const descriptionMatch = project.description.toLowerCase().includes(query)
+      return titleMatch || descriptionMatch
+    })
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
   }
 }

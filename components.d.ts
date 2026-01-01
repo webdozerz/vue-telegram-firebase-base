@@ -12,6 +12,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     Button: typeof import('primevue/button')['default']
+    Calendar: typeof import('primevue/calendar')['default']
     Chip: typeof import('primevue/chip')['default']
     Dialog: typeof import('primevue/dialog')['default']
     InputGroup: typeof import('primevue/inputgroup')['default']
@@ -22,6 +23,7 @@ declare module 'vue' {
     MultiSelect: typeof import('primevue/multiselect')['default']
     OverlayPanel: typeof import('primevue/overlaypanel')['default']
     QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
+    QProfileFavorites: typeof import('./src/pages/profile/ui/QProfileFavorites.vue')['default']
     QProfileProjectDialog: typeof import('./src/pages/profile/ui/QProfileProjectDialog.vue')['default']
     QProfileProjects: typeof import('./src/pages/profile/ui/QProfileProjects.vue')['default']
     QProjectDetail: typeof import('./src/pages/projects/QProjectDetail.vue')['default']
@@ -34,6 +36,7 @@ declare module 'vue' {
     Tag: typeof import('primevue/tag')['default']
     Textarea: typeof import('primevue/textarea')['default']
     UBottomNavbar: typeof import('./src/shared/ui/bottom-navbar/UBottomNavbar.vue')['default']
+    UFavoriteButton: typeof import('./src/shared/ui/favorite-button/UFavoriteButton.vue')['default']
     UProfileCard: typeof import('./src/shared/ui/profile-card/UProfileCard.vue')['default']
     USkeletonProjectCard: typeof import('./src/shared/ui/skeleton/USkeletonProjectCard.vue')['default']
     USkeletonUserCard: typeof import('./src/shared/ui/skeleton/USkeletonUserCard.vue')['default']

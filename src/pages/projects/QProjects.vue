@@ -1,13 +1,56 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useInfiniteScroll } from '@vueuse/core'
 
-import { useAllProjects, useTopProjectsByRating } from '@/shared/composables/useProjects'
+import {
+  useAllProjectsInfinite,
+  useTopProjectsByRatingInfinite,
+} from '@/shared/composables/useProjects'
 import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
-const { projects: recentProjects, isLoading: isLoadingRecent } = useAllProjects()
-const { projects: topProjects, isLoading: isLoadingTop } = useTopProjectsByRating()
+
+// Недавно добавленные проекты с бесконечной прокруткой
+const recentProjectsContainer = ref<HTMLElement>()
+const {
+  projects: recentProjects,
+  isLoading: isLoadingRecent,
+  fetchNextPage: fetchNextRecentPage,
+  hasNextPage: hasNextRecentPage,
+  isFetchingNextPage: isFetchingNextRecentPage,
+} = useAllProjectsInfinite(10)
+
+useInfiniteScroll(
+  recentProjectsContainer,
+  () => {
+    if (hasNextRecentPage.value && !isFetchingNextRecentPage.value) {
+      fetchNextRecentPage()
+    }
+  },
+  { distance: 10 },
+)
+
+// Топ проекты с бесконечной прокруткой
+const topProjectsContainer = ref<HTMLElement>()
+const {
+  projects: topProjects,
+  isLoading: isLoadingTop,
+  fetchNextPage: fetchNextTopPage,
+  hasNextPage: hasNextTopPage,
+  isFetchingNextPage: isFetchingNextTopPage,
+} = useTopProjectsByRatingInfinite(10)
+
+useInfiniteScroll(
+  topProjectsContainer,
+  () => {
+    if (hasNextTopPage.value && !isFetchingNextTopPage.value) {
+      fetchNextTopPage()
+    }
+  },
+  { distance: 10 },
+)
 
 const goToProject = (projectId: string) => {
   router.push(`/projects/${projectId}`)
@@ -31,7 +74,11 @@ const goToProject = (projectId: string) => {
         />
       </div>
 
-      <div v-else-if="recentProjects && recentProjects.length > 0" class="q-projects__list">
+      <div
+        v-else-if="recentProjects && recentProjects.length > 0"
+        ref="recentProjectsContainer"
+        class="q-projects__list"
+      >
         <div
           v-for="project in recentProjects"
           :key="project.id"
@@ -86,6 +133,9 @@ const goToProject = (projectId: string) => {
             </a>
           </div>
         </div>
+        <div v-if="isFetchingNextRecentPage" class="q-projects__loading-more">
+          <USkeletonProjectCard />
+        </div>
       </div>
 
       <div v-else class="q-projects__empty">
@@ -108,7 +158,11 @@ const goToProject = (projectId: string) => {
         />
       </div>
 
-      <div v-else-if="topProjects && topProjects.length > 0" class="q-projects__list">
+      <div
+        v-else-if="topProjects && topProjects.length > 0"
+        ref="topProjectsContainer"
+        class="q-projects__list"
+      >
         <div
           v-for="project in topProjects"
           :key="project.id"
@@ -119,18 +173,24 @@ const goToProject = (projectId: string) => {
             <h3 class="q-projects__item-title">
               {{ project.title }}
             </h3>
-            <div class="q-projects__item-rating">
-              <template v-if="project.score_count > 0">
-                <span class="q-projects__rating-value">
-                  {{ project.score_count }}
-                </span>
-                <i class="pi pi-star-fill q-projects__rating-star" />
-              </template>
-              <template v-else>
-                <span class="q-projects__rating-empty">
-                  {{ $t('project.detail.noRatings') }}
-                </span>
-              </template>
+            <div class="q-projects__item-actions">
+              <UFavoriteButton
+                :project-id="project.id"
+                size="small"
+              />
+              <div class="q-projects__item-rating">
+                <template v-if="project.score_count > 0">
+                  <span class="q-projects__rating-value">
+                    {{ project.score_count }}
+                  </span>
+                  <i class="pi pi-star-fill q-projects__rating-star" />
+                </template>
+                <template v-else>
+                  <span class="q-projects__rating-empty">
+                    {{ $t('project.detail.noRatings') }}
+                  </span>
+                </template>
+              </div>
             </div>
           </div>
           <p class="q-projects__item-description">
@@ -162,6 +222,9 @@ const goToProject = (projectId: string) => {
               {{ $t('project.repository') }}
             </a>
           </div>
+        </div>
+        <div v-if="isFetchingNextTopPage" class="q-projects__loading-more">
+          <USkeletonProjectCard />
         </div>
       </div>
 

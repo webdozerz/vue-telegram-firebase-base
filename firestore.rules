@@ -108,6 +108,32 @@ service cloud.firestore {
                          userId == request.auth.uid &&
                          resource.data.user_id == request.auth.uid;
       }
+      
+      // ============================================
+      // Subcollection: users/{userId}/favorites
+      // ============================================
+      
+      match /favorites/{projectId} {
+        // Чтение - только владелец избранного
+        allow read: if isAuthenticated() && 
+                       userId == request.auth.uid;
+        
+        // Создание избранного - только владелец
+        allow create: if isAuthenticated() &&
+                         userId == request.auth.uid &&
+                         // Валидация обязательных полей
+                         request.resource.data.keys().hasAll(['project_id', 'added_at']) &&
+                         request.resource.data.project_id is string &&
+                         request.resource.data.project_id == projectId &&
+                         request.resource.data.added_at is timestamp;
+        
+        // Обновление избранного запрещено
+        allow update: if false;
+        
+        // Удаление избранного - только владелец
+        allow delete: if isAuthenticated() && 
+                         userId == request.auth.uid;
+      }
     }
     
     // ============================================
