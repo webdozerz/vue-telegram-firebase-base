@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useInfiniteScroll } from '@vueuse/core'
+import DatePicker from 'primevue/datepicker'
+import Select from 'primevue/select'
 
 import type { ISearchFilters, TSortDirection, TSortOrder } from '@/api/services/projects/types'
 import { useSearchProjectsInfinite } from '@/shared/composables/useProjects'
@@ -209,7 +211,7 @@ const toggleFilterPanel = () => {
               <label class="q-search__filter-label">
                 {{ $t('search.dateFrom') }}
               </label>
-              <Calendar
+              <DatePicker
                 v-model="localFilters.dateFrom"
                 :max-date="localFilters.dateTo || new Date()"
                 date-format="dd.mm.yy"
@@ -223,7 +225,7 @@ const toggleFilterPanel = () => {
               <label class="q-search__filter-label">
                 {{ $t('search.dateTo') }}
               </label>
-              <Calendar
+              <DatePicker
                 v-model="localFilters.dateTo"
                 :min-date="localFilters.dateFrom"
                 :max-date="new Date()"

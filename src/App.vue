@@ -52,9 +52,11 @@ onMounted(async () => {
 
 <template>
   <component :is="LayoutComponent">
-    <Transition name="page" mode="out-in">
-      <router-view />
-    </Transition>
+    <router-view v-slot="{ Component: RouteComponent }">
+      <Transition name="page" mode="out-in">
+        <component :is="RouteComponent" />
+      </Transition>
+    </router-view>
   </component>
   <Teleport to="body">
     <Toast position="bottom-right" />
