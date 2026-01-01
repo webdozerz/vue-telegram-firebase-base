@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useInfiniteScroll } from '@vueuse/core'
-import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 
 import type { ISearchFilters, TSortDirection, TSortOrder } from '@/api/services/projects/types'
@@ -72,18 +71,6 @@ const applyFilters = () => {
   else {
     delete appliedFilters.value.minRating
   }
-  if (localFilters.value.dateFrom) {
-    appliedFilters.value.dateFrom = localFilters.value.dateFrom
-  }
-  else {
-    delete appliedFilters.value.dateFrom
-  }
-  if (localFilters.value.dateTo) {
-    appliedFilters.value.dateTo = localFilters.value.dateTo
-  }
-  else {
-    delete appliedFilters.value.dateTo
-  }
   appliedSortBy.value = localSortBy.value
   appliedSortDirection.value = localSortDirection.value
   // Закрываем панель фильтров после применения
@@ -98,12 +85,6 @@ const clearFilters = () => {
   if ('minRating' in localFilters.value) {
     delete localFilters.value.minRating
   }
-  if ('dateFrom' in localFilters.value) {
-    delete localFilters.value.dateFrom
-  }
-  if ('dateTo' in localFilters.value) {
-    delete localFilters.value.dateTo
-  }
   localSortBy.value = 'created_at'
   localSortDirection.value = 'desc'
 
@@ -113,12 +94,6 @@ const clearFilters = () => {
   }
   if ('minRating' in appliedFilters.value) {
     delete appliedFilters.value.minRating
-  }
-  if ('dateFrom' in appliedFilters.value) {
-    delete appliedFilters.value.dateFrom
-  }
-  if ('dateTo' in appliedFilters.value) {
-    delete appliedFilters.value.dateTo
   }
   appliedSortBy.value = 'created_at'
   appliedSortDirection.value = 'desc'
@@ -131,8 +106,6 @@ const hasActiveFilters = () => {
     appliedSearchQuery.value.trim()
     || appliedFilters.value.minRating
     || (appliedFilters.value.languages && appliedFilters.value.languages.length > 0)
-    || appliedFilters.value.dateFrom
-    || appliedFilters.value.dateTo
   )
 }
 
@@ -206,36 +179,6 @@ const toggleFilterPanel = () => {
               />
             </div>
 
-            <!-- Фильтр по дате создания -->
-            <div class="q-search__filter-group">
-              <label class="q-search__filter-label">
-                {{ $t('search.dateFrom') }}
-              </label>
-              <DatePicker
-                v-model="localFilters.dateFrom"
-                :max-date="localFilters.dateTo || new Date()"
-                date-format="dd.mm.yy"
-                show-icon
-                show-button-bar
-                class="q-search__date-input"
-              />
-            </div>
-
-            <div class="q-search__filter-group">
-              <label class="q-search__filter-label">
-                {{ $t('search.dateTo') }}
-              </label>
-              <DatePicker
-                v-model="localFilters.dateTo"
-                :min-date="localFilters.dateFrom"
-                :max-date="new Date()"
-                date-format="dd.mm.yy"
-                show-icon
-                show-button-bar
-                class="q-search__date-input"
-              />
-            </div>
-
             <!-- Сортировка -->
             <div class="q-search__filter-group">
               <label class="q-search__filter-label">
@@ -246,7 +189,6 @@ const toggleFilterPanel = () => {
                 :options="[
                   { label: $t('search.sortByCreatedAt'), value: 'created_at' },
                   { label: $t('search.sortByRating'), value: 'score_count' },
-                  { label: $t('search.sortByAvgRating'), value: 'score_avg' },
                 ]"
                 option-label="label"
                 option-value="value"
