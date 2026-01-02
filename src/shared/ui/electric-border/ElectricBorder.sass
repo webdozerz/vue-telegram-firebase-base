@@ -1,0 +1,46 @@
+.u-electric-border
+  position: relative
+  isolation: isolate
+
+  &__svg
+    position: fixed
+    opacity: 0
+    width: 0
+    height: 0
+    pointer-events: none
+    top: -9999px
+    left: -9999px
+
+  &__overlay
+    position: absolute
+    inset: 0
+    pointer-events: none
+    z-index: 10
+
+  &__stroke
+    box-sizing: border-box
+    position: absolute
+    inset: 0
+    z-index: 3
+
+  &__glow1
+    box-sizing: border-box
+    position: absolute
+    inset: 0
+    z-index: 2
+
+  &__glow2
+    box-sizing: border-box
+    position: absolute
+    inset: 0
+    z-index: 1
+
+  &__bg-glow
+    position: absolute
+    inset: 0
+    z-index: 0
+
+  &__content
+    position: relative
+    z-index: 1
+

@@ -15,6 +15,7 @@ declare module 'vue' {
     Calendar: typeof import('primevue/calendar')['default']
     Chip: typeof import('primevue/chip')['default']
     Dialog: typeof import('primevue/dialog')['default']
+    ElectricBorder: typeof import('./src/shared/ui/electric-border/ElectricBorder.vue')['default']
     InputGroup: typeof import('primevue/inputgroup')['default']
     InputGroupAddon: typeof import('primevue/inputgroupaddon')['default']
     InputNumber: typeof import('primevue/inputnumber')['default']

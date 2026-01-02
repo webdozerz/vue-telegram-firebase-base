@@ -1,4 +1,5 @@
 export { default as UBottomNavbar } from './bottom-navbar/UBottomNavbar.vue'
+export { default as UElectricBorder } from './electric-border/ElectricBorder.vue'
 export { default as UFavoriteButton } from './favorite-button/UFavoriteButton.vue'
 export { default as UProfileCard } from './profile-card/UProfileCard.vue'
 export { default as USkeletonProjectCard } from './skeleton/USkeletonProjectCard.vue'
