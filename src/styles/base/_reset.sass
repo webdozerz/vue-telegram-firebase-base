@@ -1,0 +1,161 @@
+// Сброс стилей браузера под новую цветовую палитру
+// Использует CSS переменные из _variables.sass
+
+// Универсальный сброс
+*,
+*::before,
+*::after
+  box-sizing: border-box
+  margin: 0
+  padding: 0
+
+// HTML и Body
+html
+  font-size: 16px
+  -webkit-text-size-adjust: 100%
+  -moz-text-size-adjust: 100%
+  text-size-adjust: 100%
+
+body
+  margin: 0
+  padding: 0
+  background-color: var(--bg-primary)
+  color: var(--text-primary)
+  font-family: var(--font-family-base)
+  line-height: var(--line-height-normal)
+  -webkit-font-smoothing: antialiased
+  -moz-osx-font-smoothing: grayscale
+  text-rendering: optimizeLegibility
+
+// Заголовки
+h1, h2, h3, h4, h5, h6
+  margin: 0
+  font-weight: var(--font-weight-semibold)
+  line-height: var(--line-height-tight)
+  color: var(--text-primary)
+
+// Параграфы и текст
+p, pre, blockquote, dl, dd, ol, ul, figure
+  margin: 0
+
+// Списки
+ol, ul
+  list-style: none
+  padding: 0
+
+// Ссылки
+a
+  color: var(--color-primary)
+  text-decoration: none
+  transition: color var(--transition-base)
+
+  &:hover,
+  &:focus
+    color: var(--color-primary-light)
+    text-decoration: none
+
+  &:active
+    color: var(--color-primary-dark)
+
+// Изображения и медиа
+img, picture, video, canvas, svg
+  display: block
+  max-width: 100%
+  height: auto
+
+// Формы
+input, button, textarea, select
+  font: inherit
+  color: inherit
+  background-color: transparent
+  border: none
+  outline: none
+
+button
+  cursor: pointer
+  padding: 0
+  background: none
+  border: none
+  color: var(--text-primary)
+  transition: all var(--transition-base)
+
+  &:disabled
+    cursor: not-allowed
+    opacity: var(--opacity-disabled)
+
+// Поля ввода
+input, textarea, select
+  color: var(--text-primary)
+  background-color: var(--bg-filled)
+  border: var(--border-width-thin) solid var(--glass-border)
+  border-radius: var(--radius-xs)
+  padding: var(--spacing-12) var(--spacing-16)
+  transition: all var(--transition-base)
+
+  &::placeholder
+    color: var(--text-secondary)
+
+  &:focus
+    outline: none
+    border-color: var(--color-primary)
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2)
+
+  &:disabled
+    background-color: var(--bg-disabled)
+    color: var(--text-secondary)
+    cursor: not-allowed
+    opacity: var(--opacity-disabled)
+
+// Таблицы
+table
+  border-collapse: collapse
+  border-spacing: 0
+  width: 100%
+
+// Цитаты
+blockquote, q
+  quotes: none
+
+  &::before,
+  &::after
+    content: ''
+    content: none
+
+// Код
+code, kbd, samp, pre
+  font-family: monospace
+  font-size: 1em
+
+// Скрытые элементы
+[hidden]
+  display: none !important
+
+// Улучшение доступности
+:focus-visible
+  outline: 2px solid var(--color-primary)
+  outline-offset: 2px
+
+// Скроллбар (для вебкит браузеров)
+::-webkit-scrollbar
+  width: 8px
+  height: 8px
+
+::-webkit-scrollbar-track
+  background: var(--bg-primary)
+
+::-webkit-scrollbar-thumb
+  background: var(--border-tertiary)
+  border-radius: var(--radius-xs)
+
+  &:hover
+    background: var(--border-accent)
+
+// Выделение текста
+::selection
+  background-color: var(--color-primary)
+  color: var(--bg-primary)
+
+::-moz-selection
+  background-color: var(--color-primary)
+  color: var(--bg-primary)
+

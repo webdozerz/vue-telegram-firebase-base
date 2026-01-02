@@ -132,7 +132,8 @@
     "required": "Required field",
     "min": "Minimum number of characters: {min}",
     "max": "Maximum number of characters: {max}",
-    "url": "Invalid URL"
+    "url": "Invalid URL",
+    "repo_url": "Repository URL must be GitHub, GitLab, or Bitbucket"
   },
   "search": {
     "title": "Search projects",

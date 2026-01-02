@@ -20,16 +20,47 @@ export function createProjectSchema() {
     demo_url: yup
       .string()
       .nullable()
+      .notRequired()
       .transform(value => value === '' ? null : value)
-      .test('url', t('validation.url'), function (value) {
-        if (!value || value.length === 0) {
-          return true // Пустое значение допустимо для опционального поля
+      .test('valid-url', t('validation.url'), (value) => {
+        if (!value)
+          return true
+
+        // Проверяем наличие протокола
+        const hasProtocol = value.startsWith('http://') || value.startsWith('https://')
+        const urlToCheck = hasProtocol ? value : `https://${value}`
+
+        try {
+          const url = new URL(urlToCheck)
+          // Проверяем, что есть hostname (домен)
+          // Простые числа или текст без точки не являются валидными доменами
+          if (!url.hostname || url.hostname.length === 0) {
+            return false
+          }
+          // Проверяем, что hostname содержит точку (для доменов) или является localhost
+          if (!url.hostname.includes('.') && url.hostname !== 'localhost') {
+            return false
+          }
+          return true
         }
-        return yup.string().url().isValidSync(value)
+        catch {
+          return false
+        }
       }),
     repo_url: yup
       .string()
       .required(t('validation.required'))
-      .url(t('validation.url')),
+      .test('is-git-url', t('validation.repo_url'), (value) => {
+        if (!value)
+          return false
+        try {
+          const url = new URL(value)
+          const allowedHosts = ['github.com', 'gitlab.com', 'bitbucket.org']
+          return allowedHosts.includes(url.hostname)
+        }
+        catch {
+          return false
+        }
+      }),
   })
 }

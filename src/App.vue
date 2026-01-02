@@ -11,7 +11,7 @@ const route = useRoute()
 const viewport = useViewport()
 const miniApp = useMiniApp()
 const { initTelegramUser, initTelegramAuth } = useAuth()
-const { nativeTelegram } = useTelegram()
+const { nativeTelegram, isMobile } = useTelegram()
 const layoutCache = new Map<string, Component>()
 
 const LayoutComponent = computed<Component>(() => {
@@ -25,7 +25,7 @@ const LayoutComponent = computed<Component>(() => {
 })
 
 function initNativeTelegram() {
-  if (nativeTelegram.value) {
+  if (nativeTelegram.value && isMobile.value) {
     try {
       nativeTelegram.value.requestFullscreen()
       nativeTelegram.value.disableVerticalSwipes()

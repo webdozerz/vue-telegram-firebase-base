@@ -1,0 +1,141 @@
+@use '@/styles/_variables' as *
+
+// Стили для модальных окон PrimeVue Dialog
+// Используем !important для переопределения стилей PrimeVue Aura темы
+
+// Основной контейнер диалога
+.p-dialog,
+[data-pc-name="dialog"]
+  background: var(--bg-filled) !important
+  backdrop-filter: blur(var(--glass-blur-strong)) !important
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) !important
+  border: var(--border-width-thin) solid var(--glass-border) !important
+  border-radius: var(--radius-m) !important
+  box-shadow: var(--glass-shadow-hover) !important
+  color: var(--text-primary) !important
+
+// Заголовок модального окна
+.p-dialog-header,
+[data-pc-section="header"]
+  background: transparent !important
+  border-bottom: var(--border-width-thin) solid var(--border-tertiary) !important
+  padding: var(--spacing-20) var(--spacing-24) !important
+  border-radius: var(--radius-m) var(--radius-m) 0 0 !important
+
+  .p-dialog-title,
+  [data-pc-section="title"]
+    color: var(--text-primary) !important
+    font-size: var(--font-size-subtitle-m) !important
+    font-weight: var(--font-weight-semibold) !important
+
+// Кнопка закрытия
+.p-dialog-header-icon,
+[data-pc-section="closeButton"],
+.p-dialog-header button,
+.p-dialog-header-icon button,
+button[aria-label*="close" i],
+button[aria-label*="Close" i],
+.p-dialog-header [data-pc-section="closeButton"],
+.p-dialog-header-icon [data-pc-section="closeButton"],
+.p-dialog-header-actions button,
+.p-dialog-header-actions [data-pc-section="closeButton"],
+button.p-dialog-close-button,
+button[data-pc-name="pcclosebutton"]
+  color: var(--text-primary) !important
+  width: 2rem !important
+  height: 2rem !important
+  min-width: 2rem !important
+  min-height: 2rem !important
+  border-radius: var(--radius-xxxs) !important
+  transition: all var(--transition-base) !important
+  background: transparent !important
+  border: none !important
+  display: flex !important
+  align-items: center !important
+  justify-content: center !important
+
+  &:hover,
+  &:focus-visible
+    background: var(--bg-glass-hover) !important
+    color: var(--text-primary) !important
+
+  &:focus,
+  &:focus-visible
+    outline: none !important
+    box-shadow: 0 0 0 2px var(--color-primary) !important
+
+// Иконка внутри кнопки закрытия
+.p-dialog-header-icon .p-icon,
+.p-dialog-header-icon svg,
+[data-pc-section="closeButton"] .p-icon,
+[data-pc-section="closeButton"] svg,
+.p-dialog-header-icon i,
+[data-pc-section="closeButton"] i,
+.p-dialog-header-actions button svg,
+.p-dialog-header-actions button .p-icon,
+button.p-dialog-close-button svg,
+button.p-dialog-close-button .p-icon,
+button[data-pc-name="pcclosebutton"] svg,
+button[data-pc-name="pcclosebutton"] .p-icon
+  color: var(--text-primary) !important
+  fill: var(--text-primary) !important
+  stroke: var(--text-primary) !important
+  width: 1rem !important
+  height: 1rem !important
+  min-width: 1rem !important
+  min-height: 1rem !important
+
+// Path внутри SVG иконки закрытия
+.p-dialog-header-icon svg path,
+[data-pc-section="closeButton"] svg path,
+.p-dialog-header-actions button svg path,
+button.p-dialog-close-button svg path,
+button[data-pc-name="pcclosebutton"] svg path
+  fill: var(--text-primary) !important
+  stroke: var(--text-primary) !important
+
+// Тело модального окна
+.p-dialog-content,
+[data-pc-section="content"]
+  background: transparent !important
+  padding: var(--spacing-24) !important
+  color: var(--text-primary) !important
+
+// Подвал модального окна (если используется)
+.p-dialog-footer,
+[data-pc-section="footer"]
+  background: transparent !important
+  border-top: var(--border-width-thin) solid var(--border-tertiary) !important
+  padding: var(--spacing-20) var(--spacing-24) !important
+  border-radius: 0 0 var(--radius-m) var(--radius-m) !important
+
+// Маска (overlay) модального окна
+.p-dialog-mask,
+[data-pc-name="dialog"][data-pc-section="mask"]
+  background: rgba(0, 0, 0, 0.7) !important
+  backdrop-filter: blur(4px) !important
+  -webkit-backdrop-filter: blur(4px) !important
+
+// Анимация появления модального окна
+.p-dialog-enter-active,
+.p-dialog-leave-active
+  transition: opacity var(--transition-smooth) !important
+
+.p-dialog-enter-from,
+.p-dialog-leave-to
+  opacity: 0 !important
+
+// Анимация для самого диалога
+.p-dialog-enter-active .p-dialog,
+.p-dialog-leave-active .p-dialog,
+.p-dialog-enter-active [data-pc-name="dialog"],
+.p-dialog-leave-active [data-pc-name="dialog"]
+  transition: transform var(--transition-smooth), opacity var(--transition-smooth) !important
+
+.p-dialog-enter-from .p-dialog,
+.p-dialog-leave-to .p-dialog,
+.p-dialog-enter-from [data-pc-name="dialog"],
+.p-dialog-leave-to [data-pc-name="dialog"]
+  transform: scale(0.95) translateY(-10px) !important
+  opacity: 0 !important
+

@@ -161,6 +161,7 @@ const techStackGroups = computed(() => getTechStackGroups())
                 :max="1000"
                 :step="1"
                 :use-grouping="false"
+                placeholder="0"
                 class="q-search__rating-input"
               />
             </div>

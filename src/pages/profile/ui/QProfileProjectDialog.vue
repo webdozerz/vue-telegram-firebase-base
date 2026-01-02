@@ -252,6 +252,26 @@ const techStackGroups = computed(() => getTechStackGroups())
     :style="{ width: '90vw', maxWidth: '600px' }"
     :modal="true"
     :closable="true"
+    :pt="{
+      root: {
+        style: 'background: var(--bg-filled); backdrop-filter: blur(var(--glass-blur-strong)); -webkit-backdrop-filter: blur(var(--glass-blur-strong)); border: var(--border-width-thin) solid var(--glass-border); box-shadow: var(--glass-shadow-hover);',
+      },
+      header: {
+        style: 'background: transparent; border-bottom: var(--border-width-thin) solid var(--border-tertiary);',
+      },
+      title: {
+        style: 'color: var(--text-primary);',
+      },
+      closeButton: {
+        style: 'color: var(--text-primary); background: transparent; border: none; display: flex; align-items: center; justify-content: center;',
+      },
+      content: {
+        style: 'background: transparent; color: var(--text-primary);',
+      },
+      mask: {
+        style: 'background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);',
+      },
+    }"
     @update:visible="handleClose"
   >
     <div v-if="isLoadingProject" class="q-profile-project-dialog__loading">

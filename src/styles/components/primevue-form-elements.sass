@@ -1,0 +1,430 @@
+@use '@/styles/_variables' as *
+
+// Глобальные стили для компонентов PrimeVue
+// Применяются ко всем компонентам PrimeVue в проекте
+
+// Поля ввода (InputText)
+.p-inputtext,
+input.p-inputtext,
+[data-pc-name="inputtext"]
+  background: var(--bg-filled) !important
+  border: var(--border-width-thin) solid var(--glass-border) !important
+  border-radius: var(--radius-xs) !important
+  color: var(--text-primary) !important
+  padding: var(--spacing-12) var(--spacing-16) !important
+  font-size: var(--font-size-paragraph-s) !important
+  transition: all var(--transition-base) !important
+
+  &::placeholder
+    color: var(--text-secondary) !important
+
+  &:hover
+    border-color: var(--glass-border-hover) !important
+    background: var(--bg-glass-hover) !important
+
+  &:focus,
+  &:focus-visible
+    outline: none !important
+    border-color: var(--color-primary) !important
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important
+    background: var(--bg-filled) !important
+
+  &:disabled
+    background: var(--bg-disabled) !important
+    color: var(--text-secondary) !important
+    cursor: not-allowed !important
+    opacity: var(--opacity-disabled) !important
+
+  // Состояние ошибки
+  &.p-invalid,
+  &[aria-invalid="true"]
+    border-color: var(--border-error) !important
+
+    &:focus,
+    &:focus-visible
+      box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important
+
+// Многострочные поля (Textarea)
+.p-inputtextarea,
+textarea.p-inputtextarea,
+[data-pc-name="textarea"]
+  background: var(--bg-filled) !important
+  border: var(--border-width-thin) solid var(--glass-border) !important
+  border-radius: var(--radius-xs) !important
+  color: var(--text-primary) !important
+  padding: var(--spacing-12) var(--spacing-16) !important
+  font-size: var(--font-size-paragraph-s) !important
+  transition: all var(--transition-base) !important
+  resize: vertical !important
+
+  &::placeholder
+    color: var(--text-secondary) !important
+
+  &:hover
+    border-color: var(--glass-border-hover) !important
+    background: var(--bg-glass-hover) !important
+
+  &:focus,
+  &:focus-visible
+    outline: none !important
+    border-color: var(--color-primary) !important
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important
+    background: var(--bg-filled) !important
+
+  &:disabled
+    background: var(--bg-disabled) !important
+    color: var(--text-secondary) !important
+    cursor: not-allowed !important
+    opacity: var(--opacity-disabled) !important
+
+  // Состояние ошибки
+  &.p-invalid,
+  &[aria-invalid="true"]
+    border-color: var(--border-error) !important
+
+    &:focus,
+    &:focus-visible
+      box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important
+
+// Выпадающие списки (Select/Dropdown)
+.p-select,
+.p-dropdown,
+[data-pc-name="select"],
+[data-pc-name="dropdown"]
+  width: 100% !important
+
+  .p-dropdown-label,
+  [data-pc-section="label"]
+    background: var(--bg-filled) !important
+    border: var(--border-width-thin) solid var(--glass-border) !important
+    border-radius: var(--radius-xs) !important
+    color: var(--text-primary) !important
+    padding: var(--spacing-12) var(--spacing-16) !important
+    font-size: var(--font-size-paragraph-s) !important
+    transition: all var(--transition-base) !important
+
+    &.p-placeholder
+      color: var(--text-secondary) !important
+
+  .p-dropdown-trigger,
+  [data-pc-section="trigger"]
+    background: transparent !important
+    border-left: var(--border-width-thin) solid var(--glass-border) !important
+    color: var(--text-secondary) !important
+    width: 2.5rem !important
+
+    &:hover
+      background: var(--bg-glass-hover) !important
+      color: var(--text-primary) !important
+
+  // Иконка стрелки в триггере
+  .p-dropdown-trigger .p-icon,
+  .p-dropdown-trigger svg,
+  [data-pc-section="trigger"] .p-icon,
+  [data-pc-section="trigger"] svg,
+  .p-dropdown-trigger i,
+  [data-pc-section="trigger"] i,
+  .p-dropdown-trigger .pi,
+  [data-pc-section="trigger"] .pi
+    color: inherit !important
+    width: 0.75rem !important
+    height: 0.75rem !important
+
+  &:hover
+    .p-dropdown-label,
+    [data-pc-section="label"]
+      border-color: var(--glass-border-hover) !important
+      background: var(--bg-glass-hover) !important
+
+  &:focus-within,
+  &.p-focus
+    .p-dropdown-label,
+    [data-pc-section="label"]
+      outline: none !important
+      border-color: var(--color-primary) !important
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important
+      background: var(--bg-filled) !important
+
+  // Состояние ошибки
+  &.p-invalid,
+  &[aria-invalid="true"]
+    .p-dropdown-label,
+    [data-pc-section="label"]
+      border-color: var(--border-error) !important
+
+    &:focus-within,
+    &.p-focus
+      .p-dropdown-label,
+      [data-pc-section="label"]
+        box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important
+
+// Панель выпадающего списка (всегда глобально, так как может быть append-to="body")
+.p-dropdown-panel,
+[data-pc-name="selectpanel"],
+[data-pc-name="dropdownpanel"]
+  background: var(--bg-filled) !important
+  backdrop-filter: blur(var(--glass-blur)) !important
+  -webkit-backdrop-filter: blur(var(--glass-blur)) !important
+  border: var(--border-width-thin) solid var(--glass-border) !important
+  border-radius: var(--radius-xs) !important
+  box-shadow: var(--glass-shadow) !important
+  margin-top: var(--spacing-4) !important
+
+  .p-dropdown-items-wrapper,
+  [data-pc-section="wrapper"]
+    .p-dropdown-item,
+    [data-pc-section="item"]
+      color: var(--text-primary) !important
+      padding: var(--spacing-12) var(--spacing-16) !important
+      border-radius: var(--radius-xxxs) !important
+      transition: all var(--transition-base) !important
+
+      &:hover
+        background: var(--bg-glass-hover) !important
+        color: var(--text-primary) !important
+
+      &.p-highlight,
+      &[aria-selected="true"]
+        background: var(--color-primary) !important
+        color: var(--bg-primary) !important
+
+      &.p-focus
+        background: var(--bg-glass-hover) !important
+        box-shadow: 0 0 0 2px var(--color-primary) !important
+
+  .p-dropdown-item-group,
+  [data-pc-section="itemGroup"]
+    .p-dropdown-item-group-label,
+    [data-pc-section="itemGroupLabel"]
+      color: var(--text-secondary) !important
+      font-weight: var(--font-weight-semibold) !important
+      padding: var(--spacing-8) var(--spacing-16) !important
+      font-size: var(--font-size-paragraph-xs) !important
+
+// Кнопки (Button) - глобальные стили
+.p-button,
+[data-pc-name="button"]
+  border-radius: var(--radius-xs) !important
+  padding: var(--spacing-12) var(--spacing-24) !important
+  font-size: var(--font-size-paragraph-s) !important
+  font-weight: var(--font-weight-medium) !important
+  transition: all var(--transition-base) !important
+  border: var(--border-width-thin) solid transparent !important
+
+  // Основная кнопка (primary)
+  &:not(.p-button-secondary):not(.p-button-outlined):not(.p-button-text)
+    background: var(--color-primary) !important
+    color: var(--bg-primary) !important
+    border-color: var(--color-primary) !important
+
+    &:hover:not(:disabled)
+      background: var(--color-primary-light) !important
+      border-color: var(--color-primary-light) !important
+      box-shadow: var(--glow-primary) !important
+
+    &:focus,
+    &:focus-visible
+      outline: none !important
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3), var(--glow-primary) !important
+
+    &:active:not(:disabled)
+      background: var(--color-primary-dark) !important
+      border-color: var(--color-primary-dark) !important
+
+  // Вторичная кнопка (secondary)
+  &.p-button-secondary
+    background: var(--bg-glass) !important
+    color: var(--text-primary) !important
+    border-color: var(--glass-border) !important
+
+    &:hover:not(:disabled)
+      background: var(--bg-glass-hover) !important
+      border-color: var(--glass-border-hover) !important
+
+    &:focus,
+    &:focus-visible
+      outline: none !important
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important
+
+    &:active:not(:disabled)
+      background: var(--bg-filled) !important
+
+  // Отключенная кнопка
+  &:disabled
+    background: var(--bg-disabled) !important
+    color: var(--text-secondary) !important
+    border-color: var(--glass-border) !important
+    cursor: not-allowed !important
+    opacity: var(--opacity-disabled) !important
+
+  // Состояние загрузки
+  &.p-button-loading
+    opacity: var(--opacity-disabled) !important
+    cursor: wait !important
+
+// Мультиселект (MultiSelect)
+.p-multiselect,
+[data-pc-name="multiselect"]
+  width: 100% !important
+
+  .p-multiselect-label,
+  [data-pc-section="label"]
+    background: var(--bg-filled) !important
+    border: var(--border-width-thin) solid var(--glass-border) !important
+    border-radius: var(--radius-xs) !important
+    color: var(--text-primary) !important
+    padding: var(--spacing-12) var(--spacing-16) !important
+    font-size: var(--font-size-paragraph-s) !important
+    transition: all var(--transition-base) !important
+    min-height: 2.5rem !important
+
+    &.p-placeholder
+      color: var(--text-secondary) !important
+
+  .p-multiselect-trigger,
+  [data-pc-section="trigger"]
+    background: transparent !important
+    border-left: var(--border-width-thin) solid var(--glass-border) !important
+    color: var(--text-secondary) !important
+    width: 2.5rem !important
+
+    &:hover
+      background: var(--bg-glass-hover) !important
+      color: var(--text-primary) !important
+
+  // Иконка стрелки в триггере мультиселекта
+  .p-multiselect-trigger .p-icon,
+  .p-multiselect-trigger svg,
+  [data-pc-section="trigger"] .p-icon,
+  [data-pc-section="trigger"] svg,
+  .p-multiselect-trigger i,
+  [data-pc-section="trigger"] i,
+  .p-multiselect-trigger .pi,
+  [data-pc-section="trigger"] .pi
+    color: inherit !important
+    width: 0.75rem !important
+    height: 0.75rem !important
+
+  // Контейнер для выбранных элементов
+  .p-multiselect-label-container,
+  [data-pc-section="labelContainer"]
+    .p-multiselect-token,
+    [data-pc-section="token"]
+      background: var(--bg-glass) !important
+      color: var(--text-primary) !important
+      border: var(--border-width-thin) solid var(--glass-border) !important
+      border-radius: var(--radius-xxxs) !important
+      padding: var(--spacing-4) var(--spacing-8) !important
+      margin: var(--spacing-2) !important
+      font-size: var(--font-size-paragraph-xs) !important
+
+      .p-multiselect-token-icon,
+      [data-pc-section="tokenIcon"]
+        color: var(--text-secondary) !important
+        margin-left: var(--spacing-4) !important
+
+        &:hover
+          color: var(--text-primary) !important
+
+  &:hover
+    .p-multiselect-label,
+    [data-pc-section="label"]
+      border-color: var(--glass-border-hover) !important
+      background: var(--bg-glass-hover) !important
+
+  &:focus-within,
+  &.p-focus
+    .p-multiselect-label,
+    [data-pc-section="label"]
+      outline: none !important
+      border-color: var(--color-primary) !important
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important
+      background: var(--bg-filled) !important
+
+  // Состояние ошибки
+  &.p-invalid,
+  &[aria-invalid="true"]
+    .p-multiselect-label,
+    [data-pc-section="label"]
+      border-color: var(--border-error) !important
+
+    &:focus-within,
+    &.p-focus
+      .p-multiselect-label,
+      [data-pc-section="label"]
+        box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important
+
+// Панель мультиселекта
+.p-multiselect-panel,
+[data-pc-name="multiselectpanel"]
+  background: var(--bg-filled) !important
+  backdrop-filter: blur(var(--glass-blur)) !important
+  -webkit-backdrop-filter: blur(var(--glass-blur)) !important
+  border: var(--border-width-thin) solid var(--glass-border) !important
+  border-radius: var(--radius-xs) !important
+  box-shadow: var(--glass-shadow) !important
+  margin-top: var(--spacing-4) !important
+
+  // Поиск в мультиселекте
+  .p-multiselect-header,
+  [data-pc-section="header"]
+    background: transparent !important
+    border-bottom: var(--border-width-thin) solid var(--border-tertiary) !important
+    padding: var(--spacing-12) var(--spacing-16) !important
+
+    .p-multiselect-filter-container,
+    [data-pc-section="filterContainer"]
+      .p-inputtext,
+      input
+        background: var(--bg-filled) !important
+        border: var(--border-width-thin) solid var(--glass-border) !important
+        color: var(--text-primary) !important
+
+  .p-multiselect-items-wrapper,
+  [data-pc-section="itemsWrapper"]
+    .p-multiselect-item,
+    [data-pc-section="item"]
+      color: var(--text-primary) !important
+      padding: var(--spacing-12) var(--spacing-16) !important
+      border-radius: var(--radius-xxxs) !important
+      transition: all var(--transition-base) !important
+
+      &:hover
+        background: var(--bg-glass-hover) !important
+        color: var(--text-primary) !important
+
+      &.p-highlight,
+      &[aria-selected="true"]
+        background: var(--color-primary) !important
+        color: var(--bg-primary) !important
+
+      &.p-focus
+        background: var(--bg-glass-hover) !important
+        box-shadow: 0 0 0 2px var(--color-primary) !important
+
+      // Чекбокс в мультиселекте
+      .p-checkbox,
+      [data-pc-name="checkbox"]
+        .p-checkbox-box,
+        [data-pc-section="box"]
+          border: var(--border-width-thin) solid var(--glass-border) !important
+          background: var(--bg-filled) !important
+          border-radius: var(--radius-xxxs) !important
+
+          &.p-highlight,
+          &[aria-checked="true"]
+            background: var(--color-primary) !important
+            border-color: var(--color-primary) !important
+
+            .p-checkbox-icon,
+            [data-pc-section="icon"]
+              color: var(--bg-primary) !important
+
+  .p-multiselect-item-group,
+  [data-pc-section="itemGroup"]
+    .p-multiselect-item-group-label,
+    [data-pc-section="itemGroupLabel"]
+      color: var(--text-secondary) !important
+      font-weight: var(--font-weight-semibold) !important
+      padding: var(--spacing-8) var(--spacing-16) !important
+      font-size: var(--font-size-paragraph-xs) !important
