@@ -137,8 +137,6 @@ const techStackGroups = computed(() => getTechStackGroups())
       <!-- Кнопка фильтров -->
       <Button
         :icon="hasActiveFilters() ? 'pi pi-filter-fill' : 'pi pi-filter'"
-        :severity="hasActiveFilters() ? 'success' : 'secondary'"
-        rounded
         text
         @click="toggleFilterPanel"
       />

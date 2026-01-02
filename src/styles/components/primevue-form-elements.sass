@@ -8,7 +8,6 @@
 input.p-inputtext,
 [data-pc-name="inputtext"]
   background: var(--bg-filled) !important
-  border: var(--border-width-thin) solid var(--glass-border) !important
   border-radius: var(--radius-xs) !important
   color: var(--text-primary) !important
   padding: var(--spacing-12) var(--spacing-16) !important
@@ -17,10 +16,6 @@ input.p-inputtext,
 
   &::placeholder
     color: var(--text-secondary) !important
-
-  &:hover
-    border-color: var(--glass-border-hover) !important
-    background: var(--bg-glass-hover) !important
 
   &:focus,
   &:focus-visible
@@ -49,7 +44,6 @@ input.p-inputtext,
 textarea.p-inputtextarea,
 [data-pc-name="textarea"]
   background: var(--bg-filled) !important
-  border: var(--border-width-thin) solid var(--glass-border) !important
   border-radius: var(--radius-xs) !important
   color: var(--text-primary) !important
   padding: var(--spacing-12) var(--spacing-16) !important
@@ -59,10 +53,6 @@ textarea.p-inputtextarea,
 
   &::placeholder
     color: var(--text-secondary) !important
-
-  &:hover
-    border-color: var(--glass-border-hover) !important
-    background: var(--bg-glass-hover) !important
 
   &:focus,
   &:focus-visible
@@ -96,7 +86,6 @@ textarea.p-inputtextarea,
   .p-dropdown-label,
   [data-pc-section="label"]
     background: var(--bg-filled) !important
-    border: var(--border-width-thin) solid var(--glass-border) !important
     border-radius: var(--radius-xs) !important
     color: var(--text-primary) !important
     padding: var(--spacing-12) var(--spacing-16) !important
@@ -113,10 +102,6 @@ textarea.p-inputtextarea,
     color: var(--text-secondary) !important
     width: 2.5rem !important
 
-    &:hover
-      background: var(--bg-glass-hover) !important
-      color: var(--text-primary) !important
-
   // Иконка стрелки в триггере
   .p-dropdown-trigger .p-icon,
   .p-dropdown-trigger svg,
@@ -129,12 +114,6 @@ textarea.p-inputtextarea,
     color: inherit !important
     width: 0.75rem !important
     height: 0.75rem !important
-
-  &:hover
-    .p-dropdown-label,
-    [data-pc-section="label"]
-      border-color: var(--glass-border-hover) !important
-      background: var(--bg-glass-hover) !important
 
   &:focus-within,
   &.p-focus
@@ -165,7 +144,6 @@ textarea.p-inputtextarea,
   background: var(--bg-filled) !important
   backdrop-filter: blur(var(--glass-blur)) !important
   -webkit-backdrop-filter: blur(var(--glass-blur)) !important
-  border: var(--border-width-thin) solid var(--glass-border) !important
   border-radius: var(--radius-xs) !important
   box-shadow: var(--glass-shadow) !important
   margin-top: var(--spacing-4) !important
@@ -178,10 +156,6 @@ textarea.p-inputtextarea,
       padding: var(--spacing-12) var(--spacing-16) !important
       border-radius: var(--radius-xxxs) !important
       transition: all var(--transition-base) !important
-
-      &:hover
-        background: var(--bg-glass-hover) !important
-        color: var(--text-primary) !important
 
       &.p-highlight,
       &[aria-selected="true"]
@@ -270,7 +244,6 @@ textarea.p-inputtextarea,
   .p-multiselect-label,
   [data-pc-section="label"]
     background: var(--bg-filled) !important
-    border: var(--border-width-thin) solid var(--glass-border) !important
     border-radius: var(--radius-xs) !important
     color: var(--text-primary) !important
     padding: var(--spacing-12) var(--spacing-16) !important
@@ -287,10 +260,6 @@ textarea.p-inputtextarea,
     border-left: var(--border-width-thin) solid var(--glass-border) !important
     color: var(--text-secondary) !important
     width: 2.5rem !important
-
-    &:hover
-      background: var(--bg-glass-hover) !important
-      color: var(--text-primary) !important
 
   // Иконка стрелки в триггере мультиселекта
   .p-multiselect-trigger .p-icon,
@@ -312,7 +281,6 @@ textarea.p-inputtextarea,
     [data-pc-section="token"]
       background: var(--bg-glass) !important
       color: var(--text-primary) !important
-      border: var(--border-width-thin) solid var(--glass-border) !important
       border-radius: var(--radius-xxxs) !important
       padding: var(--spacing-4) var(--spacing-8) !important
       margin: var(--spacing-2) !important
@@ -325,12 +293,6 @@ textarea.p-inputtextarea,
 
         &:hover
           color: var(--text-primary) !important
-
-  &:hover
-    .p-multiselect-label,
-    [data-pc-section="label"]
-      border-color: var(--glass-border-hover) !important
-      background: var(--bg-glass-hover) !important
 
   &:focus-within,
   &.p-focus
@@ -360,7 +322,6 @@ textarea.p-inputtextarea,
   background: var(--bg-filled) !important
   backdrop-filter: blur(var(--glass-blur)) !important
   -webkit-backdrop-filter: blur(var(--glass-blur)) !important
-  border: var(--border-width-thin) solid var(--glass-border) !important
   border-radius: var(--radius-xs) !important
   box-shadow: var(--glass-shadow) !important
   margin-top: var(--spacing-4) !important
@@ -377,7 +338,6 @@ textarea.p-inputtextarea,
       .p-inputtext,
       input
         background: var(--bg-filled) !important
-        border: var(--border-width-thin) solid var(--glass-border) !important
         color: var(--text-primary) !important
 
   .p-multiselect-items-wrapper,
@@ -388,10 +348,6 @@ textarea.p-inputtextarea,
       padding: var(--spacing-12) var(--spacing-16) !important
       border-radius: var(--radius-xxxs) !important
       transition: all var(--transition-base) !important
-
-      &:hover
-        background: var(--bg-glass-hover) !important
-        color: var(--text-primary) !important
 
       &.p-highlight,
       &[aria-selected="true"]
@@ -407,7 +363,6 @@ textarea.p-inputtextarea,
       [data-pc-name="checkbox"]
         .p-checkbox-box,
         [data-pc-section="box"]
-          border: var(--border-width-thin) solid var(--glass-border) !important
           background: var(--bg-filled) !important
           border-radius: var(--radius-xxxs) !important
 
