@@ -48,7 +48,7 @@ export const showToastMessage = (
   toastService.add({
     severity: type,
     summary: translatedMessage,
-    life: 3000,
+    life: 5000,
     closable: true,
   })
 }

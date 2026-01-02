@@ -174,10 +174,6 @@ const goToProject = (projectId: string) => {
               {{ project.title }}
             </h3>
             <div class="q-projects__item-actions">
-              <UFavoriteButton
-                :project-id="project.id"
-                size="small"
-              />
               <div class="q-projects__item-rating">
                 <template v-if="project.score_count > 0">
                   <span class="q-projects__rating-value">

@@ -47,10 +47,11 @@ export function useFavorites(userId?: string | Ref<string | undefined> | Compute
       }
       return Favorites.addFavorite(id, projectId)
     },
-    onSuccess: () => {
+    onSuccess: (_data, projectId) => {
       const id = userIdValue.value
       if (id) {
         queryClient.invalidateQueries({ queryKey: ['favorites', id] })
+        queryClient.invalidateQueries({ queryKey: ['favorites', 'check', id, projectId] })
       }
       showSuccess('favorites.added')
     },
@@ -64,10 +65,11 @@ export function useFavorites(userId?: string | Ref<string | undefined> | Compute
       }
       return Favorites.removeFavorite(id, projectId)
     },
-    onSuccess: () => {
+    onSuccess: (_data, projectId) => {
       const id = userIdValue.value
       if (id) {
         queryClient.invalidateQueries({ queryKey: ['favorites', id] })
+        queryClient.invalidateQueries({ queryKey: ['favorites', 'check', id, projectId] })
       }
       showSuccess('favorites.removed')
     },

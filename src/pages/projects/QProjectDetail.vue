@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useProject } from '@/shared/composables/useProjects'
 import { useProjectRating, useRateProject } from '@/shared/composables/useRatings'
 import { useUser } from '@/shared/composables/useUsers'
+import { UFavoriteButton } from '@/shared/ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -87,9 +88,15 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
 
     <div v-else class="q-project-detail__content">
       <div class="q-project-detail__main">
-        <h1 class="q-project-detail__title">
-          {{ project.title }}
-        </h1>
+        <div class="q-project-detail__title-wrapper">
+          <h1 class="q-project-detail__title">
+            {{ project.title }}
+          </h1>
+          <UFavoriteButton
+            :project-id="projectId"
+            size="large"
+          />
+        </div>
 
         <div v-if="project.language" class="q-project-detail__language">
           <Tag

@@ -259,10 +259,6 @@ const toggleFilterPanel = () => {
               {{ project.title }}
             </h3>
             <div class="q-search__item-actions">
-              <UFavoriteButton
-                :project-id="project.id"
-                size="small"
-              />
               <div class="q-search__item-rating">
                 <template v-if="project.score_count > 0">
                   <span class="q-search__rating-value">

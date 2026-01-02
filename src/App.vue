@@ -59,7 +59,17 @@ onMounted(async () => {
     </router-view>
   </component>
   <Teleport to="body">
-    <Toast position="bottom-right" />
+    <Toast
+      position="bottom-right"
+      :pt="{
+        root: {
+          style: 'width: fit-content;',
+        },
+        closeButton: {
+          style: 'display: none;',
+        },
+      }"
+    />
   </Teleport>
 </template>
 
