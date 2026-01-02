@@ -138,6 +138,7 @@ const techStackGroups = computed(() => getTechStackGroups())
       <Button
         :icon="hasActiveFilters() ? 'pi pi-filter-fill' : 'pi pi-filter'"
         text
+        class="q-search__filter-button"
         @click="toggleFilterPanel"
       />
 

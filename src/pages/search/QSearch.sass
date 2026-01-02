@@ -31,6 +31,27 @@
         border-color: var(--color-primary)
         box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
 
+  &__filter-button
+    border: var(--border-width-thin) solid var(--p-inputtext-border-color) !important
+    border-radius: var(--radius-s) !important
+    height: 100% !important
+    min-height: 2.5rem !important
+    min-width: 2.5rem
+    transition: all var(--transition-base) !important
+
+    :deep(.p-button-icon)
+      color: var(--color-primary) !important
+
+    &:hover
+      border-color: var(--glass-border-hover) !important
+      background: var(--glass-bg-hover) !important
+
+    &:focus,
+    &:focus-visible
+      border-color: var(--color-primary) !important
+      box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent) !important
+      outline: none !important
+
   &__filter-panel
     background: var(--glass-bg)
     backdrop-filter: blur(var(--glass-blur))

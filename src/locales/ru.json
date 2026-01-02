@@ -22,7 +22,7 @@
   "pages": {
     "index": {
       "title": "Топ проектов",
-      "searchPlaceholder": "Поиск по названию или описанию...",
+      "searchPlaceholder": "Поиск по названию или описанию",
       "selectedTags": "Выбрано:",
       "sort": {
         "popular": "Популярные",
@@ -137,7 +137,7 @@
   },
   "search": {
     "title": "Поиск проектов",
-    "searchPlaceholder": "Поиск по названию или описанию...",
+    "searchPlaceholder": "Поиск по названию или описанию",
     "ratingFilter": "Минимальный рейтинг",
     "languageFilter": "Язык программирования",
     "dateFrom": "Дата создания от",
