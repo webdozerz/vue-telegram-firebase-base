@@ -12,12 +12,12 @@
   --mega: 2200px
 
   // COLORS
-  --color-primary: #42b983
-  --color-primary-dark: color-mix(in srgb, var(--color-primary) 90%, black)
-  --color-primary-light: color-mix(in srgb, var(--color-primary) 90%, white)
-  --color-secondary: #2c3e50
+  --color-primary: #38BDF8
+  --color-primary-dark: color-mix(in srgb, var(--color-primary) 85%, #050B2E)
+  --color-primary-light: color-mix(in srgb, var(--color-primary) 85%, white)
+  --color-secondary: #0F172A
   --color-text: var(--tg-theme-text-color, #ffffff)
-  --color-border: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 80%, var(--tg-theme-text-color, #ffffff))
+  --color-border: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 80%, var(--tg-theme-text-color, #ffffff))
   --color-shadow: color-mix(in srgb, #000000 23%, transparent)
 
   // GLASSMORPHISM EFFECTS
@@ -32,21 +32,21 @@
   --glass-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.1)
 
   // GLOW EFFECTS
-  --glow-primary: 0 0 20px rgba(66, 185, 131, 0.3)
-  --glow-primary-strong: 0 0 30px rgba(66, 185, 131, 0.5)
-  --glow-text: 0 0 10px rgba(255, 255, 255, 0.2)
+  --glow-primary: 0 0 20px rgba(56, 189, 248, 0.35)
+  --glow-primary-strong: 0 0 30px rgba(56, 189, 248, 0.55)
+  --glow-text: 0 0 10px rgba(255, 255, 255, 0.25)
 
   // BACKGROUND COLORS (используем Telegram ThemeParams с fallback для темной темы)
-  --bg-primary: var(--tg-theme-bg-color, #212121)
-  --bg-filled: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 95%, var(--tg-theme-text-color, #ffffff))
-  --bg-disabled: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 90%, var(--tg-theme-text-color, #ffffff))
-  --bg-navbar: rgba(33, 33, 33, 0.8)
-  --bg-glass: rgba(255, 255, 255, 0.05)
-  --bg-glass-hover: rgba(255, 255, 255, 0.08)
+  --bg-primary: var(--tg-theme-bg-color, #020617)
+  --bg-filled: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 95%, var(--tg-theme-text-color, #ffffff))
+  --bg-disabled: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 90%, var(--tg-theme-text-color, #ffffff))
+  --bg-navbar: rgba(2, 6, 23, 0.75)
+  --bg-glass: rgba(255, 255, 255, 0.04)
+  --bg-glass-hover: rgba(255, 255, 255, 0.07)
 
   // BORDER COLORS
-  --border-tertiary: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 70%, var(--tg-theme-text-color, #ffffff))
-  --border-accent: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 60%, var(--tg-theme-text-color, #ffffff))
+  --border-tertiary: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 70%, var(--tg-theme-text-color, #ffffff))
+  --border-accent: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 60%, var(--tg-theme-text-color, #ffffff))
   --border-error: #dc3545
 
   // TEXT COLORS (используем Telegram ThemeParams с fallback для темной темы)
@@ -199,8 +199,8 @@
 // TO SUPPORT OLDER BROWSERS
 @supports (color: color-mix(in srgb, white, black))
   :root
-    --color-primary-dark: color-mix(in srgb, var(--color-primary) 90%, black)
-    --color-primary-light: color-mix(in srgb, var(--color-primary) 90%, white)
+    --color-primary-dark: color-mix(in srgb, var(--color-primary) 85%, #050B2E)
+    --color-primary-light: color-mix(in srgb, var(--color-primary) 85%, white)
 
 @include B_576
   :root

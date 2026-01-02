@@ -18,7 +18,7 @@ const { isMobile } = useTelegram()
   min-height: 100vh
   padding-bottom: calc(90px + var(--spacing-16) + env(safe-area-inset-bottom))
   background: var(--bg-primary)
-  background-image: radial-gradient(circle at 20% 50%, rgba(66, 185, 131, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(66, 185, 131, 0.03) 0%, transparent 50%)
+  background-image: radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.03) 0%, transparent 50%)
   color: var(--text-primary)
   position: relative
 
@@ -29,7 +29,7 @@ const { isMobile } = useTelegram()
     left: 0
     right: 0
     bottom: 0
-    background: radial-gradient(circle at 20% 50%, rgba(66, 185, 131, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(66, 185, 131, 0.03) 0%, transparent 50%)
+    background: radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.03) 0%, transparent 50%)
     pointer-events: none
     z-index: 0
 
