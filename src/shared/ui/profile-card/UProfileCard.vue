@@ -28,8 +28,6 @@ const initials = computed(() => {
 <template>
   <UElectricBorder
     color="#38BDF8"
-    :speed="1"
-    :chaos="0.5"
     :thickness="2"
     :style="{ borderRadius: 'var(--radius-m)' }"
   >
