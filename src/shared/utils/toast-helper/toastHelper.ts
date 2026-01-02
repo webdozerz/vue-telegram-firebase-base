@@ -49,7 +49,7 @@ export const showToastMessage = (
     severity: type,
     summary: translatedMessage,
     life: 5000,
-    closable: true,
+    closable: false,
   })
 }
 

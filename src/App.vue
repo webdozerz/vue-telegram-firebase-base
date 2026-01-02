@@ -69,7 +69,10 @@ onMounted(async () => {
       position="bottom-right"
       :pt="{
         root: {
-          style: 'width: fit-content;',
+          style: 'width: fit-content; bottom: calc(70px + env(safe-area-inset-bottom) + 16px);',
+        },
+        messageContent: {
+          style: 'display: flex; align-items: center;',
         },
         closeButton: {
           style: 'display: none;',
