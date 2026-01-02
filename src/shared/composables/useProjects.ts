@@ -59,6 +59,34 @@ export function useTopProjectsByRating() {
   }
 }
 
+/**
+ * Получить недавно добавленные проекты с ограничением количества
+ */
+export function useRecentProjects(limit = 5) {
+  const {
+    data,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['projects', 'recent', limit],
+    queryFn: () => Projects.getAllProjectsPaginated({ limit }),
+    staleTime: 1 * 60 * 1000, // 1 минута
+    gcTime: 5 * 60 * 1000, // 5 минут
+  })
+
+  const projects = computed(() => {
+    return data.value?.data || []
+  })
+
+  return {
+    projects,
+    isLoading,
+    error,
+    refetch,
+  }
+}
+
 export function useProject(id: string | Ref<string> | ComputedRef<string>) {
   const projectId = computed(() => typeof id === 'string' ? id : id.value)
 

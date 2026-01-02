@@ -131,6 +131,7 @@
     "useProjectRating": "readonly",
     "useProjects": "readonly",
     "useRateProject": "readonly",
+    "useRecentProjects": "readonly",
     "useRoute": "readonly",
     "useRouter": "readonly",
     "useSearchProjects": "readonly",
