@@ -16,13 +16,13 @@
   --color-primary-dark: color-mix(in srgb, var(--color-primary) 85%, #050B2E)
   --color-primary-light: color-mix(in srgb, var(--color-primary) 85%, white)
   --color-secondary: #0F172A
-  --color-text: var(--tg-theme-text-color, #ffffff)
-  --color-border: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 80%, var(--tg-theme-text-color, #ffffff))
+  --color-text: #ffffff
+  --color-border: color-mix(in srgb, #020617 80%, #ffffff)
   --color-shadow: color-mix(in srgb, #000000 23%, transparent)
 
   // GLASSMORPHISM EFFECTS
-  --glass-bg: rgba(255, 255, 255, 0.05)
-  --glass-bg-hover: rgba(255, 255, 255, 0.08)
+  --glass-bg: rgba(255, 255, 255, 0.04)
+  --glass-bg-hover: rgba(255, 255, 255, 0.07)
   --glass-blur: 20px
   --glass-blur-strong: 30px
   --glass-border: rgba(255, 255, 255, 0.1)
@@ -36,26 +36,26 @@
   --glow-primary-strong: 0 0 30px rgba(56, 189, 248, 0.55)
   --glow-text: 0 0 10px rgba(255, 255, 255, 0.25)
 
-  // BACKGROUND COLORS (используем Telegram ThemeParams с fallback для темной темы)
-  --bg-primary: var(--tg-theme-bg-color, #020617)
-  --bg-filled: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 95%, var(--tg-theme-text-color, #ffffff))
-  --bg-disabled: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 90%, var(--tg-theme-text-color, #ffffff))
+  // BACKGROUND COLORS
+  --bg-primary: #020617
+  --bg-filled: color-mix(in srgb, #020617 95%, #ffffff)
+  --bg-disabled: color-mix(in srgb, #020617 90%, #ffffff)
   --bg-navbar: rgba(2, 6, 23, 0.75)
   --bg-glass: rgba(255, 255, 255, 0.04)
   --bg-glass-hover: rgba(255, 255, 255, 0.07)
 
   // BORDER COLORS
-  --border-tertiary: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 70%, var(--tg-theme-text-color, #ffffff))
-  --border-accent: color-mix(in srgb, var(--tg-theme-bg-color, #020617) 60%, var(--tg-theme-text-color, #ffffff))
+  --border-tertiary: color-mix(in srgb, #020617 70%, #ffffff)
+  --border-accent: color-mix(in srgb, #020617 60%, #ffffff)
   --border-error: #dc3545
 
-  // TEXT COLORS (используем Telegram ThemeParams с fallback для темной темы)
-  --text-primary: var(--tg-theme-text-color, #ffffff)
-  --text-secondary: var(--tg-theme-hint-color, #999999)
+  // TEXT COLORS
+  --text-primary: #ffffff
+  --text-secondary: #999999
   --text-red: #dc3545
 
   // ACTIVE/FOCUS COLORS
-  --blue-active: var(--tg-theme-link-color, #3b82f6)
+  --blue-active: #3b82f6
 
   // PADDING (числовые суффиксы)
   --padding-none: 0
