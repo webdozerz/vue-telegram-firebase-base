@@ -118,7 +118,7 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
                 </span>
               </template>
             </div>
-            <span class="q-project-detail__rating-label">
+            <span v-if="project.score_count > 0" class="q-project-detail__rating-label">
               {{ $t('project.detail.rating') }}
             </span>
           </div>

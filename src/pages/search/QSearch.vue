@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useInfiniteScroll } from '@vueuse/core'
 import Select from 'primevue/select'
 
 import type { ISearchFilters, TSortDirection, TSortOrder } from '@/api/services/projects/types'
 import { useSearchProjectsInfinite } from '@/shared/composables/useProjects'
-import { programmingLanguages } from '@/shared/constants/programmingLanguages'
+import { getTechStackGroups } from '@/shared/constants/programmingLanguages'
 import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
@@ -112,6 +112,9 @@ const hasActiveFilters = () => {
 const toggleFilterPanel = () => {
   isFilterPanelOpen.value = !isFilterPanelOpen.value
 }
+
+// Список технологий с категориями для MultiSelect
+const techStackGroups = computed(() => getTechStackGroups())
 </script>
 
 <template>
@@ -169,7 +172,11 @@ const toggleFilterPanel = () => {
               </label>
               <MultiSelect
                 v-model="localFilters.languages"
-                :options="programmingLanguages"
+                :options="techStackGroups"
+                option-label="label"
+                option-value="value"
+                option-group-label="label"
+                option-group-children="items"
                 :placeholder="$t('forms.project.languagePlaceholder')"
                 append-to="body"
                 filter

@@ -96,11 +96,11 @@ const goToProject = (projectId: string) => {
                 </span>
                 <i class="pi pi-star-fill q-projects__rating-star" />
               </template>
-              <template v-else>
+              <!-- <template v-else>
                 <span class="q-projects__rating-empty">
                   {{ $t('project.detail.noRatings') }}
                 </span>
-              </template>
+              </template> -->
             </div>
           </div>
           <p class="q-projects__item-description">

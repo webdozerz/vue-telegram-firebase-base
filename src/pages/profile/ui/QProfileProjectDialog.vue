@@ -8,7 +8,7 @@ import { useField, useForm } from 'vee-validate'
 
 import { Projects } from '@/api/services'
 import { useProjects } from '@/shared/composables/useProjects'
-import { programmingLanguages } from '@/shared/constants/programmingLanguages'
+import { getTechStackGroups } from '@/shared/constants/programmingLanguages'
 import { showError } from '@/shared/utils/toast-helper/toastHelper'
 import { createProjectSchema } from '@/validations/schemas/project'
 
@@ -241,13 +241,8 @@ const submitButtonLabel = computed(() => {
 
 const isSubmitting = computed(() => isCreating.value || isUpdating.value)
 
-// Список языков программирования для дропдауна
-const languageOptions = computed(() => {
-  return programmingLanguages.map((lang: string) => ({
-    label: lang,
-    value: lang,
-  }))
-})
+// Список технологий с категориями для дропдауна
+const techStackGroups = computed(() => getTechStackGroups())
 </script>
 
 <template>
@@ -303,9 +298,11 @@ const languageOptions = computed(() => {
         <Select
           v-model="languageModel"
           filter
-          :options="languageOptions"
+          :options="techStackGroups"
           option-label="label"
           option-value="value"
+          option-group-label="label"
+          option-group-children="items"
           :placeholder="$t('forms.project.languagePlaceholder')"
           append-to="body"
           class="q-profile-project-dialog__dropdown"
