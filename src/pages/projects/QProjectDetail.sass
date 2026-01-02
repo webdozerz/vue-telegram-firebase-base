@@ -1,5 +1,11 @@
 @use '@/styles/_breakpoints' as *
 
+@keyframes pulse-glow
+  0%, 100%
+    filter: drop-shadow(var(--glow-primary))
+  50%
+    filter: drop-shadow(var(--glow-primary-strong))
+
 .q-project-detail
   margin-top: var(--spacing-24)
 
@@ -20,10 +26,29 @@
     gap: var(--spacing-32)
 
   &__main
-    background: var(--bg-filled)
+    background: var(--glass-bg)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+    border: var(--border-width-thin) solid var(--glass-border)
     border-radius: var(--radius-m)
     padding: var(--spacing-24)
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
+    position: relative
+    overflow: hidden
+    animation: slide-up 0.5s ease-out
+
+    // Fallback для браузеров без поддержки backdrop-filter
+    @supports not (backdrop-filter: blur(1px))
+      background: var(--bg-filled)
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)
 
   &__title-wrapper
     display: flex
@@ -38,6 +63,7 @@
     color: var(--text-primary)
     margin: 0
     flex: 1
+    letter-spacing: var(--letter-spacing-tight)
 
   &__language
     margin-bottom: var(--spacing-20)
@@ -52,9 +78,23 @@
     gap: var(--spacing-16)
     margin-bottom: var(--spacing-24)
     padding: var(--spacing-20)
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent)
+    background: rgba(66, 185, 131, 0.1)
+    backdrop-filter: blur(10px)
+    -webkit-backdrop-filter: blur(10px)
     border-radius: var(--radius-m)
-    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent)
+    border: var(--border-width-thin) solid rgba(66, 185, 131, 0.2)
+    box-shadow: var(--glow-primary), inset 0 1px 0 rgba(255, 255, 255, 0.1)
+    position: relative
+    overflow: hidden
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(66, 185, 131, 0.3), transparent)
 
   &__rating-display
     display: flex
@@ -76,7 +116,9 @@
   &__rating-icon
     font-size: var(--font-size-h3)
     color: var(--color-primary)
-    filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-primary) 40%, transparent))
+    filter: drop-shadow(var(--glow-primary-strong))
+    animation: pulse-glow 2s ease-in-out infinite
+    transition: filter var(--transition-base)
 
   &__rating-empty
     font-size: var(--font-size-paragraph-m)
@@ -88,18 +130,21 @@
     color: var(--text-secondary)
     font-weight: var(--font-weight-medium)
     text-transform: uppercase
-    letter-spacing: 0.5px
+    letter-spacing: var(--letter-spacing-wider)
 
   &__rating-action
     flex-shrink: 0
 
   &__rating-button
     min-width: 140px
-    transition: all 0.2s ease
+    transition: all var(--transition-smooth)
     font-weight: var(--font-weight-medium)
 
     &:disabled
       cursor: not-allowed
+
+    &--rated
+      box-shadow: var(--glow-primary)
 
   &__meta
     display: flex
@@ -107,7 +152,7 @@
     gap: var(--spacing-12)
     margin-bottom: var(--spacing-24)
     padding-bottom: var(--spacing-24)
-    border-bottom: 1px solid var(--border-tertiary)
+    border-bottom: var(--border-width-thin) solid var(--glass-border)
 
   &__meta-item
     display: flex
@@ -129,6 +174,7 @@
     font-weight: var(--font-weight-semibold)
     color: var(--text-primary)
     margin: 0 0 var(--spacing-12) 0
+    letter-spacing: var(--letter-spacing-tight)
 
   &__description
     margin-bottom: var(--spacing-24)
@@ -157,34 +203,64 @@
     text-decoration: none
     padding: var(--spacing-8) var(--spacing-12)
     border-radius: var(--radius-xs)
-    transition: background-color 0.2s ease
+    transition: all var(--transition-base)
+    border: var(--border-width-thin) solid transparent
 
     &:hover
-      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent)
+      background-color: rgba(66, 185, 131, 0.1)
+      border-color: rgba(66, 185, 131, 0.2)
       text-decoration: none
+      transform: translateX(2px)
+      box-shadow: var(--glow-primary)
 
     i
       font-size: var(--font-size-paragraph-s)
+      transition: transform var(--transition-base)
+
+    &:hover i
+      transform: translateX(2px)
 
   &__owner
-    background: var(--bg-filled)
+    background: var(--glass-bg)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+    border: var(--border-width-thin) solid var(--glass-border)
     border-radius: var(--radius-m)
     padding: var(--spacing-24)
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
+    position: relative
+    overflow: hidden
+    animation: slide-up 0.5s ease-out 0.1s backwards
+
+    // Fallback для браузеров без поддержки backdrop-filter
+    @supports not (backdrop-filter: blur(1px))
+      background: var(--bg-filled)
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)
 
   &__owner-card
     display: flex
     gap: var(--spacing-16)
     align-items: flex-start
     cursor: pointer
-    transition: background-color 0.2s ease, transform 0.1s ease
+    transition: all var(--transition-smooth)
     padding: var(--spacing-12)
     border-radius: var(--radius-s)
     margin-top: var(--spacing-8)
+    border: var(--border-width-thin) solid transparent
 
     &:hover
-      background-color: color-mix(in srgb, var(--color-primary) 10%, transparent)
+      background-color: rgba(66, 185, 131, 0.05)
+      border-color: var(--glass-border-hover)
       transform: translateY(-2px)
+      box-shadow: var(--glow-primary)
 
   &__owner-avatar,
   &__owner-avatar-placeholder
@@ -197,6 +273,9 @@
     display: flex
     align-items: center
     justify-content: center
+    border: 2px solid var(--glass-border)
+    box-shadow: var(--glow-primary)
+    transition: all var(--transition-base)
 
   &__owner-avatar-img
     width: 100%
@@ -217,6 +296,7 @@
     font-weight: var(--font-weight-semibold)
     color: var(--text-primary)
     margin: 0 0 var(--spacing-4) 0
+    letter-spacing: var(--letter-spacing-tight)
 
   &__owner-username
     font-size: var(--font-size-paragraph-s)

@@ -16,9 +16,26 @@ const { isMobile } = useTelegram()
 .layout-main
   padding: var(--padding-4) var(--padding-8)
   min-height: 100vh
-  padding-bottom: calc(70px + var(--padding-4) + env(safe-area-inset-bottom))
-  background-color: var(--bg-primary)
+  padding-bottom: calc(90px + var(--spacing-16) + env(safe-area-inset-bottom))
+  background: var(--bg-primary)
+  background-image: radial-gradient(circle at 20% 50%, rgba(66, 185, 131, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(66, 185, 131, 0.03) 0%, transparent 50%)
   color: var(--text-primary)
+  position: relative
+
+  &::before
+    content: ''
+    position: fixed
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+    background: radial-gradient(circle at 20% 50%, rgba(66, 185, 131, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(66, 185, 131, 0.03) 0%, transparent 50%)
+    pointer-events: none
+    z-index: 0
+
+  > *:not(.bottom-navbar)
+    position: relative
+    z-index: 1
 
   &_mobile
     padding-top: var(--padding-15)

@@ -1,10 +1,30 @@
 @use '@/styles/_breakpoints' as *
 
 .u-profile-card
-  background: var(--bg-filled)
+  background: var(--glass-bg)
+  backdrop-filter: blur(var(--glass-blur))
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+  border: var(--border-width-thin) solid var(--glass-border)
   border-radius: var(--radius-m)
   padding: var(--spacing-24)
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+  box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
+  position: relative
+  overflow: hidden
+  transition: all var(--transition-smooth)
+  animation: slide-up 0.5s ease-out
+
+  // Fallback для браузеров без поддержки backdrop-filter
+  @supports not (backdrop-filter: blur(1px))
+    background: var(--bg-filled)
+
+  &::before
+    content: ''
+    position: absolute
+    top: 0
+    left: 0
+    right: 0
+    height: 1px
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)
 
   &__header
     display: flex
@@ -22,6 +42,26 @@
     display: flex
     align-items: center
     justify-content: center
+    border: 2px solid var(--glass-border)
+    box-shadow: var(--glow-primary)
+    transition: all var(--transition-base)
+    position: relative
+
+    &::after
+      content: ''
+      position: absolute
+      inset: -2px
+      border-radius: var(--radius-max)
+      padding: 2px
+      background: linear-gradient(135deg, rgba(66, 185, 131, 0.3), rgba(66, 185, 131, 0.1))
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)
+      -webkit-mask-composite: xor
+      mask-composite: exclude
+      opacity: 0
+      transition: opacity var(--transition-base)
+
+    &:hover::after
+      opacity: 1
 
     &-img
       width: 100%
@@ -51,6 +91,7 @@
     color: var(--text-primary)
     margin: 0
     line-height: var(--line-height-tight)
+    letter-spacing: var(--letter-spacing-tight)
 
   &__badge
     display: inline-flex
@@ -63,6 +104,12 @@
     font-size: var(--font-size-paragraph-xs)
     font-weight: var(--font-weight-semibold)
     line-height: 1
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3)
+    transition: all var(--transition-base)
+
+    &:hover
+      box-shadow: 0 4px 12px rgba(255, 215, 0, 0.5)
+      transform: translateY(-1px)
 
     .pi
       font-size: var(--icon-size-sm)
@@ -75,7 +122,7 @@
 
   &__details
     padding-top: var(--spacing-20)
-    border-top: var(--border-width-thin) solid var(--border-tertiary)
+    border-top: var(--border-width-thin) solid var(--glass-border)
 
   &__detail-item
     display: flex
@@ -84,7 +131,7 @@
     padding: var(--spacing-12) 0
 
     &:not(:last-child)
-      border-bottom: var(--border-width-thin) solid var(--border-tertiary)
+      border-bottom: var(--border-width-thin) solid var(--glass-border)
 
   &__detail-label
     font-size: var(--font-size-paragraph-s)

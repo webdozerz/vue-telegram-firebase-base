@@ -20,11 +20,29 @@
   --color-border: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 80%, var(--tg-theme-text-color, #ffffff))
   --color-shadow: color-mix(in srgb, #000000 23%, transparent)
 
+  // GLASSMORPHISM EFFECTS
+  --glass-bg: rgba(255, 255, 255, 0.05)
+  --glass-bg-hover: rgba(255, 255, 255, 0.08)
+  --glass-blur: 20px
+  --glass-blur-strong: 30px
+  --glass-border: rgba(255, 255, 255, 0.1)
+  --glass-border-hover: rgba(255, 255, 255, 0.15)
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3)
+  --glass-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.4)
+  --glass-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.1)
+
+  // GLOW EFFECTS
+  --glow-primary: 0 0 20px rgba(66, 185, 131, 0.3)
+  --glow-primary-strong: 0 0 30px rgba(66, 185, 131, 0.5)
+  --glow-text: 0 0 10px rgba(255, 255, 255, 0.2)
+
   // BACKGROUND COLORS (используем Telegram ThemeParams с fallback для темной темы)
   --bg-primary: var(--tg-theme-bg-color, #212121)
   --bg-filled: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 95%, var(--tg-theme-text-color, #ffffff))
   --bg-disabled: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 90%, var(--tg-theme-text-color, #ffffff))
-  --bg-navbar: var(--tg-theme-bg-color, #212121)
+  --bg-navbar: rgba(33, 33, 33, 0.8)
+  --bg-glass: rgba(255, 255, 255, 0.05)
+  --bg-glass-hover: rgba(255, 255, 255, 0.08)
 
   // BORDER COLORS
   --border-tertiary: color-mix(in srgb, var(--tg-theme-bg-color, #212121) 70%, var(--tg-theme-text-color, #ffffff))
@@ -142,9 +160,23 @@
   --line-height-normal: 1.5
   --line-height-relaxed: 1.75
 
+  // LETTER SPACING
+  --letter-spacing-tight: -0.02em
+  --letter-spacing-normal: 0
+  --letter-spacing-wide: 0.02em
+  --letter-spacing-wider: 0.05em
+
+  // TRANSITIONS
+  --transition-fast: 0.15s ease
+  --transition-base: 0.2s ease
+  --transition-slow: 0.3s ease
+  --transition-smooth: 0.25s cubic-bezier(0.4, 0, 0.2, 1)
+
   // OPACITY
   --opacity-disabled: 0.6
   --opacity-full: 1
+  --opacity-hover: 0.8
+  --opacity-active: 0.7
 
   // BUTTONS / INTERACTIVE UI
   --button-height-sm: 2rem

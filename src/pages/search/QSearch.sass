@@ -11,6 +11,7 @@
     font-weight: var(--font-weight-semibold)
     color: var(--text-primary)
     margin: 0
+    letter-spacing: var(--letter-spacing-tight)
 
   &__search-bar
     display: flex
@@ -31,21 +32,38 @@
         box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent)
 
   &__filter-panel
-    background: var(--bg-filled)
+    background: var(--glass-bg)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
     border-radius: var(--radius-l)
-    border: var(--border-width-thin) solid var(--border-accent)
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-shadow) 50%, transparent)
+    border: var(--border-width-thin) solid var(--glass-border)
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
     min-width: 300px
     max-width: 300px
     position: absolute
     top: calc(100% + var(--spacing-12))
     right: 0
     z-index: 1000
-    backdrop-filter: blur(8px)
-    transition: box-shadow 0.3s ease
+    transition: all var(--transition-smooth)
+    position: relative
+    overflow: hidden
+
+    @supports not (backdrop-filter: blur(1px))
+      background: var(--bg-filled)
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)
 
     &:hover
-      box-shadow: 0 12px 32px color-mix(in srgb, var(--color-shadow) 60%, transparent)
+      background: var(--glass-bg-hover)
+      border-color: var(--glass-border-hover)
+      box-shadow: var(--glass-shadow-hover), var(--glass-shadow-inset)
 
   &__filters
     display: flex
@@ -62,7 +80,7 @@
     font-size: var(--font-size-paragraph-m)
     font-weight: var(--font-weight-semibold)
     color: var(--text-primary)
-    letter-spacing: 0.01em
+    letter-spacing: var(--letter-spacing-normal)
     margin-bottom: var(--spacing-2)
 
   &__rating-input
@@ -179,15 +197,48 @@
     margin-top: var(--spacing-16)
 
   &__item
-    background: var(--bg-filled)
+    background: var(--glass-bg)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+    border: var(--border-width-thin) solid var(--glass-border)
     border-radius: var(--radius-m)
     padding: var(--spacing-20)
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
     cursor: pointer
-    transition: transform 0.2s ease, box-shadow 0.2s ease
+    transition: all var(--transition-smooth)
+    position: relative
+    overflow: hidden
+    animation: fade-in 0.4s ease-out backwards
+
+    @supports not (backdrop-filter: blur(1px))
+      background: var(--bg-filled)
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)
+      opacity: 0
+      transition: opacity var(--transition-base)
+
+    @for $i from 1 through 10
+      &:nth-child(#{$i})
+        animation-delay: #{$i * 0.05}s
 
     &:hover
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--color-shadow) 40%, transparent)
+      background: var(--glass-bg-hover)
+      border-color: var(--glass-border-hover)
+      box-shadow: var(--glass-shadow-hover), var(--glass-shadow-inset)
+      transform: translateY(-2px)
+
+      &::before
+        opacity: 1
+
+    &:active
+      transform: translateY(0)
 
   &__item-title-wrapper
     display: flex
@@ -207,6 +258,7 @@
     color: var(--text-primary)
     margin: 0
     flex: 1
+    letter-spacing: var(--letter-spacing-tight)
 
   &__item-rating
     display: flex
@@ -224,6 +276,11 @@
     font-size: var(--font-size-paragraph-m)
     color: var(--color-primary)
     margin-left: var(--spacing-4)
+    filter: drop-shadow(var(--glow-primary))
+    transition: filter var(--transition-base)
+
+  &__item:hover &__rating-star
+    filter: drop-shadow(var(--glow-primary-strong))
 
   &__rating-count
     font-size: var(--font-size-paragraph-s)
@@ -263,9 +320,14 @@
     text-decoration: none
     position: relative
     z-index: 1
+    padding: var(--spacing-4) var(--spacing-8)
+    border-radius: var(--radius-xs)
+    transition: all var(--transition-base)
 
     &:hover
-      text-decoration: underline
+      background: rgba(66, 185, 131, 0.1)
+      text-decoration: none
+      transform: translateX(2px)
 
   @include B_576
     margin-top: var(--spacing-16)
