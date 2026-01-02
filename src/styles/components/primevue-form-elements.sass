@@ -145,6 +145,68 @@ textarea.p-inputtextarea,
   box-shadow: var(--glass-shadow) !important
   border: var(--border-width-thin) solid var(--glass-border) !important
 
+  // Заголовок панели Select (с поиском и другими элементами)
+  .p-select-header,
+  [data-pc-section="header"]
+    background: transparent !important
+    border-bottom: var(--border-width-thin) solid var(--border-tertiary) !important
+    padding: var(--spacing-12) var(--spacing-16) !important
+
+    .p-select-filter-container,
+    [data-pc-section="filterContainer"]
+      .p-inputtext,
+      input
+        background: var(--bg-filled) !important
+        color: var(--text-primary) !important
+
+// Глобальные стили для заголовка Select (применяются независимо от структуры)
+.p-select-header,
+[data-pc-section="header"][data-pc-name="select"],
+div.p-select-header
+  background: transparent !important
+  border-bottom: var(--border-width-thin) solid var(--border-tertiary) !important
+  padding: var(--spacing-12) var(--spacing-16) !important
+
+  .p-select-filter-container,
+  [data-pc-section="filterContainer"],
+  .p-select-filter-wrapper,
+  [data-pc-section="filterWrapper"]
+    width: 100% !important
+    display: flex !important
+    align-items: center !important
+    gap: var(--spacing-8) !important
+
+    .p-inputtext,
+    input,
+    [data-pc-name="inputtext"],
+    input.p-inputtext
+      background: var(--bg-filled) !important
+      color: var(--text-primary) !important
+      border-color: var(--glass-border) !important
+      border-radius: var(--radius-xs) !important
+      padding: var(--spacing-12) var(--spacing-16) !important
+      width: 100% !important
+      font-size: var(--font-size-paragraph-s) !important
+
+      &::placeholder
+        color: var(--text-secondary) !important
+
+      &:focus
+        border-color: var(--color-primary) !important
+        box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--color-primary) 20%, transparent) !important
+        outline: none !important
+
+    // Иконка поиска в заголовке
+    .p-icon,
+    svg,
+    i,
+    .pi,
+    .p-select-filter-icon,
+    [data-pc-section="filterIcon"]
+      color: var(--text-secondary) !important
+      width: 1rem !important
+      height: 1rem !important
+
   .p-select-option,
   [data-pc-section="option"]
     color: var(--text-primary) !important
@@ -273,11 +335,12 @@ textarea.p-inputtextarea,
   border-radius: var(--radius-xs) !important
   box-shadow: var(--glass-shadow) !important
   margin-top: var(--spacing-4) !important
+  border: var(--border-width-thin) solid var(--glass-border) !important
 
   // Поиск в мультиселекте
   .p-multiselect-header,
   [data-pc-section="header"]
-    background: transparent !important
+    background: var(--bg-filled) !important
     border-bottom: var(--border-width-thin) solid var(--border-tertiary) !important
     padding: var(--spacing-12) var(--spacing-16) !important
 
@@ -288,6 +351,16 @@ textarea.p-inputtextarea,
         background: var(--bg-filled) !important
         color: var(--text-primary) !important
 
+  // Контейнер списка мультиселекта
+  .p-multiselect-list-container,
+  [data-pc-section="listContainer"]
+    background: transparent !important
+
+  // Список мультиселекта
+  .p-multiselect-list,
+  [data-pc-section="list"]
+    background: transparent !important
+
   .p-multiselect-items-wrapper,
   [data-pc-section="itemsWrapper"]
     .p-multiselect-item,
@@ -296,11 +369,15 @@ textarea.p-inputtextarea,
       padding: var(--spacing-12) var(--spacing-16) !important
       border-radius: var(--radius-xxxs) !important
       transition: all var(--transition-base) !important
+      background: transparent !important
+
+      &:hover
+        background: var(--bg-glass-hover) !important
 
       &.p-highlight,
       &[aria-selected="true"]
-        background: var(--color-primary) !important
-        color: var(--bg-primary) !important
+        background: var(--bg-glass-hover) !important
+        color: var(--text-primary) !important
 
       // Чекбокс в мультиселекте
       .p-checkbox,
@@ -309,6 +386,7 @@ textarea.p-inputtextarea,
         [data-pc-section="box"]
           background: var(--bg-filled) !important
           border-radius: var(--radius-xxxs) !important
+          border-color: var(--glass-border) !important
 
           &.p-highlight,
           &[aria-checked="true"]
@@ -320,10 +398,18 @@ textarea.p-inputtextarea,
               color: var(--bg-primary) !important
 
   .p-multiselect-item-group,
-  [data-pc-section="itemGroup"]
+  [data-pc-section="itemGroup"],
+  .p-multiselect-option-group,
+  [data-pc-section="optionGroup"]
+    background: transparent !important
+    color: var(--text-secondary) !important
+
     .p-multiselect-item-group-label,
-    [data-pc-section="itemGroupLabel"]
+    [data-pc-section="itemGroupLabel"],
+    .p-multiselect-option-group-label,
+    [data-pc-section="optionGroupLabel"]
       color: var(--text-secondary) !important
       font-weight: var(--font-weight-semibold) !important
       padding: var(--spacing-8) var(--spacing-16) !important
       font-size: var(--font-size-paragraph-xs) !important
+      background: transparent !important
