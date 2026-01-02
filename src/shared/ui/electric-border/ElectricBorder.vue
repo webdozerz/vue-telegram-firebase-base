@@ -2,6 +2,26 @@
 import type { CSSProperties } from 'vue'
 import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
+const props = withDefaults(defineProps<IElectricBorderProps>(), {
+  color: '#28FF85',
+  speed: 1,
+  chaos: 1,
+  thickness: 2,
+})
+
+// Определяем мобильное устройство и предпочтения пользователя
+const isMobile = computed(() => {
+  if (typeof window === 'undefined')
+    return false
+  return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768
+})
+
+const prefersReducedMotion = computed(() => {
+  if (typeof window === 'undefined')
+    return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+})
+
 interface IElectricBorderProps {
   color?: string
   speed?: number
@@ -10,13 +30,6 @@ interface IElectricBorderProps {
   className?: string
   style?: CSSProperties
 }
-
-const props = withDefaults(defineProps<IElectricBorderProps>(), {
-  color: '#28FF85',
-  speed: 1,
-  chaos: 1,
-  thickness: 2,
-})
 
 function hexToRgba(hex: string, alpha = 1): string {
   if (!hex)
@@ -48,8 +61,12 @@ const updateAnim = () => {
   if (!svg || !host)
     return
 
-  if (strokeRef.value) {
+  // На мобильных устройствах отключаем тяжелые SVG фильтры для лучшей производительности
+  if (strokeRef.value && !isMobile.value && !prefersReducedMotion.value) {
     strokeRef.value.style.filter = `url(#${filterId})`
+  }
+  else if (strokeRef.value) {
+    strokeRef.value.style.filter = 'none'
   }
 
   const width = Math.max(1, Math.round(host.clientWidth || host.getBoundingClientRect().width || 0))
@@ -68,15 +85,19 @@ const updateAnim = () => {
   }
 
   const baseDur = 6
-  const dur = Math.max(0.001, baseDur / (props.speed || 1))
+  // На мобильных устройствах увеличиваем длительность для снижения нагрузки
+  const speedMultiplier = isMobile.value ? 1.5 : 1
+  const dur = Math.max(0.001, (baseDur / (props.speed || 1)) * speedMultiplier)
   const allAnims = [...dyAnims, ...dxAnims]
   allAnims.forEach((anim) => {
     anim.setAttribute('dur', `${dur}s`)
   })
 
   const disp = svg.querySelector('feDisplacementMap')
+  // На мобильных устройствах уменьшаем chaos для лучшей производительности
+  const chaosMultiplier = isMobile.value ? 0.6 : 1
   if (disp)
-    disp.setAttribute('scale', String(30 * (props.chaos || 1)))
+    disp.setAttribute('scale', String(30 * (props.chaos || 1) * chaosMultiplier))
 
   const filterEl = svg.querySelector<SVGFilterElement>(`#${CSS.escape(filterId)}`)
   if (filterEl) {
@@ -141,34 +162,54 @@ const strokeStyle = computed<CSSProperties>(() => ({
   borderWidth: `${props.thickness}px`,
   borderStyle: 'solid',
   borderColor: props.color,
+  willChange: 'filter',
+  transform: 'translateZ(0)',
 }))
 
-const glow1Style = computed<CSSProperties>(() => ({
-  ...inheritRadius.value,
-  borderWidth: `${props.thickness}px`,
-  borderStyle: 'solid',
-  borderColor: hexToRgba(props.color, 0.6),
-  filter: `blur(${0.5 + props.thickness * 0.25}px)`,
-  opacity: 0.5,
-}))
+const glow1Style = computed<CSSProperties>(() => {
+  // На мобильных устройствах уменьшаем blur для лучшей производительности
+  const blurAmount = isMobile.value ? (0.5 + props.thickness * 0.15) : (0.5 + props.thickness * 0.25)
+  return {
+    ...inheritRadius.value,
+    borderWidth: `${props.thickness}px`,
+    borderStyle: 'solid',
+    borderColor: hexToRgba(props.color, 0.6),
+    filter: `blur(${blurAmount}px)`,
+    opacity: isMobile.value ? 0.4 : 0.5,
+    willChange: 'filter, opacity',
+    transform: 'translateZ(0)',
+  }
+})
 
-const glow2Style = computed<CSSProperties>(() => ({
-  ...inheritRadius.value,
-  borderWidth: `${props.thickness}px`,
-  borderStyle: 'solid',
-  borderColor: props.color,
-  filter: `blur(${2 + props.thickness * 0.5}px)`,
-  opacity: 0.5,
-}))
+const glow2Style = computed<CSSProperties>(() => {
+  // На мобильных устройствах уменьшаем blur и скрываем второй glow для производительности
+  const blurAmount = isMobile.value ? (1.5 + props.thickness * 0.3) : (2 + props.thickness * 0.5)
+  return {
+    ...inheritRadius.value,
+    borderWidth: `${props.thickness}px`,
+    borderStyle: 'solid',
+    borderColor: props.color,
+    filter: `blur(${blurAmount}px)`,
+    opacity: isMobile.value ? 0.3 : 0.5,
+    willChange: 'filter, opacity',
+    transform: 'translateZ(0)',
+  }
+})
 
-const bgGlowStyle = computed<CSSProperties>(() => ({
-  ...inheritRadius.value,
-  transform: 'scale(1.08)',
-  filter: 'blur(32px)',
-  opacity: 0.3,
-  zIndex: -1,
-  background: `linear-gradient(-30deg, ${hexToRgba(props.color, 0.8)}, transparent, ${props.color})`,
-}))
+const bgGlowStyle = computed<CSSProperties>(() => {
+  // На мобильных устройствах уменьшаем или скрываем фоновое свечение
+  const blurAmount = isMobile.value ? 20 : 32
+  const opacity = isMobile.value ? 0.2 : 0.3
+  return {
+    ...inheritRadius.value,
+    transform: isMobile.value ? 'scale(1.05) translateZ(0)' : 'scale(1.08) translateZ(0)',
+    filter: `blur(${blurAmount}px)`,
+    opacity: prefersReducedMotion.value ? 0 : opacity,
+    zIndex: -1,
+    background: `linear-gradient(-30deg, ${hexToRgba(props.color, 0.8)}, transparent, ${props.color})`,
+    willChange: 'transform, filter, opacity',
+  }
+})
 </script>
 
 <template>
@@ -219,9 +260,9 @@ const bgGlowStyle = computed<CSSProperties>(() => ({
 
     <div class="u-electric-border__overlay" :style="inheritRadius">
       <div ref="strokeRef" class="u-electric-border__stroke" :style="strokeStyle" />
-      <div class="u-electric-border__glow1" :style="glow1Style" />
-      <div class="u-electric-border__glow2" :style="glow2Style" />
-      <div class="u-electric-border__bg-glow" :style="bgGlowStyle" />
+      <div v-if="!prefersReducedMotion" class="u-electric-border__glow1" :style="glow1Style" />
+      <div v-if="!prefersReducedMotion && !isMobile" class="u-electric-border__glow2" :style="glow2Style" />
+      <div v-if="!prefersReducedMotion" class="u-electric-border__bg-glow" :style="bgGlowStyle" />
     </div>
 
     <div class="u-electric-border__content" :style="inheritRadius">
