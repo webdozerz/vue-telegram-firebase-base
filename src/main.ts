@@ -29,11 +29,10 @@ const queryClient = new QueryClient({
       gcTime: 5 * 60 * 1000, // 5 минут
       refetchOnWindowFocus: false,
       refetchOnMount: true,
-      retry: 1,
-      retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000), // 1, 2, 4, 8, 16, 32 секунды
+      retry: false,
     },
     mutations: {
-      retry: 1,
+      retry: false,
     },
   },
 })
