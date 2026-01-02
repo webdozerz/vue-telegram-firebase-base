@@ -150,16 +150,13 @@ const techStackGroups = computed(() => getTechStackGroups())
           <div class="q-search__filters">
             <!-- Фильтр по рейтингу -->
             <div class="q-search__filter-group">
-              <label class="q-search__filter-label">
-                {{ $t('search.ratingFilter') }}
-              </label>
               <InputNumber
                 v-model="localFilters.minRating"
                 :min="0"
                 :max="1000"
                 :step="1"
                 :use-grouping="false"
-                placeholder="0"
+                :placeholder="$t('search.ratingFilter')"
                 class="q-search__rating-input"
               />
             </div>
@@ -198,6 +195,7 @@ const techStackGroups = computed(() => getTechStackGroups())
                 ]"
                 option-label="label"
                 option-value="value"
+                :placeholder="$t('search.sortBy')"
                 class="q-search__sort-select"
               />
             </div>

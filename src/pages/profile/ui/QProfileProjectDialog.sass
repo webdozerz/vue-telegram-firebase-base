@@ -26,6 +26,11 @@
   &__dropdown
     width: 100%
 
+  &__dropdown
+    :deep(.p-dropdown-label),
+    :deep([data-pc-section="label"])
+      border-radius: var(--radius-xxxs) !important
+
   &__error
     color: var(--border-error)
     font-size: var(--font-size-paragraph-xs)

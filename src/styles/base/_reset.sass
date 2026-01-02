@@ -86,7 +86,6 @@ button
 // Поля ввода
 input, textarea, select
   color: var(--text-primary)
-  background-color: var(--bg-filled)
   border: var(--border-width-thin) solid var(--glass-border)
   border-radius: var(--radius-xs)
   padding: var(--spacing-12) var(--spacing-16)
@@ -96,8 +95,6 @@ input, textarea, select
     color: var(--text-secondary)
 
   &:focus
-    outline: none
-    border-color: var(--color-primary)
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2)
 
   &:disabled
@@ -161,3 +158,24 @@ code, kbd, samp, pre
 
 .p-select, .p-multiselect
   background: transparent !important
+
+.p-inputtext, .p-textarea
+  background: var(--bg-filled) !important
+
+
+.p-dialog
+  margin-top: 85px
+  max-height: 80%
+
+.p-select-option
+  background: transparent !important
+  color: var(--text-primary) !important
+
+  &:hover
+    background: var(--bg-glass-hover) !important
+
+  &.p-select-option-selected,
+  &[data-p-selected="true"],
+  &[aria-selected="true"]
+    background: var(--bg-glass-hover) !important
+    color: var(--text-primary) !important
