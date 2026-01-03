@@ -20,16 +20,16 @@
     gap: var(--spacing-32)
 
   &__main
+    border-radius: var(--radius-m)
+
+  &__profile
     background: var(--glass-bg)
     border-radius: var(--radius-m)
     padding: var(--spacing-24)
     box-shadow: 0 2px 8px color-mix(in srgb, var(--color-shadow) 30%, transparent)
-
-  &__profile
     display: flex
     gap: var(--spacing-20)
     align-items: flex-start
-    padding-bottom: var(--spacing-24)
 
   &__avatar,
   &__avatar-placeholder
@@ -224,7 +224,9 @@
   @include B_576
     margin-top: var(--spacing-16)
 
-    &__main,
+    &__profile
+      padding: var(--spacing-16)
+
     &__projects
       padding: var(--spacing-16)
 
