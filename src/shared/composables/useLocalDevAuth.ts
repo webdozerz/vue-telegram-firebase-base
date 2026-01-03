@@ -8,6 +8,30 @@ const STORAGE_KEY = 'telegram_webapp_initdata'
  */
 export default function useLocalDevAuth() {
   /**
+   * Проверяет, является ли initData полным (содержит обязательные поля)
+   */
+  function isInitDataComplete(initData: string | null): boolean {
+    if (!initData || typeof initData !== 'string') {
+      return false
+    }
+
+    try {
+      const urlParams = new URLSearchParams(initData)
+      // Проверяем наличие обязательных полей для валидного initData
+      const hasHash = urlParams.has('hash')
+      const hasUser = urlParams.has('user')
+      const hasAuthDate = urlParams.has('auth_date')
+
+      // Минимум должны быть hash и user для полного initData
+      return hasHash && hasUser && hasAuthDate
+    }
+    catch (error) {
+      console.warn('[LocalDevAuth] Ошибка при проверке полноты initData:', error)
+      return false
+    }
+  }
+
+  /**
    * Получает initData из URL query параметров
    */
   function getInitDataFromQuery(): string | null {
@@ -26,16 +50,40 @@ export default function useLocalDevAuth() {
       })
 
       const urlParams = new URLSearchParams(search)
-      const initData = urlParams.get('initData')
+      const initDataFromUrl = urlParams.get('initData')
 
-      if (initData) {
-        console.log('[LocalDevAuth] ✅ InitData найден в query параметрах:', {
-          length: initData.length,
-          preview: `${initData.substring(0, 50)}...`,
+      if (initDataFromUrl) {
+        // Проверяем, есть ли уже полное значение в localStorage
+        const existingInitData = localStorage.getItem(STORAGE_KEY)
+        const isExistingComplete = isInitDataComplete(existingInitData)
+        const isUrlComplete = isInitDataComplete(initDataFromUrl)
+
+        console.log('[LocalDevAuth] 🔍 InitData найден в query параметрах:', {
+          length: initDataFromUrl.length,
+          preview: `${initDataFromUrl.substring(0, 50)}...`,
+          isUrlComplete,
+          hasExisting: !!existingInitData,
+          isExistingComplete,
         })
-        // Сохраняем в localStorage для повторного использования
-        localStorage.setItem(STORAGE_KEY, initData)
-        return initData
+
+        // Сохраняем в localStorage только если:
+        // 1. В localStorage нет значения ИЛИ
+        // 2. Значение из query параметров полное (даже если в localStorage уже есть значение)
+        if (!existingInitData || isUrlComplete) {
+          if (isUrlComplete) {
+            console.log('[LocalDevAuth] ✅ Сохраняем полный initData из query параметров в localStorage')
+            localStorage.setItem(STORAGE_KEY, initDataFromUrl)
+          }
+          else {
+            console.warn('[LocalDevAuth] ⚠️ InitData из query параметров неполный, не сохраняем в localStorage')
+          }
+          return initDataFromUrl
+        }
+        else {
+          // Если в localStorage уже есть полное значение, не перезаписываем его неполным из query
+          console.log('[LocalDevAuth] ℹ️ В localStorage уже есть полное значение, используем его вместо неполного из query')
+          return existingInitData
+        }
       }
 
       console.log('[LocalDevAuth] ℹ️ InitData не найден в query параметрах')

@@ -11,22 +11,65 @@
   const STORAGE_KEY_UNSAFE = 'telegram_webapp_initdata_unsafe'
 
   /**
+   * Проверяет, является ли initData полным (содержит обязательные поля)
+   */
+  function isInitDataComplete(initData) {
+    if (!initData || typeof initData !== 'string') {
+      return false
+    }
+
+    try {
+      const urlParams = new URLSearchParams(initData)
+      // Проверяем наличие обязательных полей для валидного initData
+      const hasHash = urlParams.has('hash')
+      const hasUser = urlParams.has('user')
+      const hasAuthDate = urlParams.has('auth_date')
+
+      // Минимум должны быть hash и user для полного initData
+      return hasHash && hasUser && hasAuthDate
+    }
+    catch (error) {
+      console.warn('[TelegramMock] Ошибка при проверке полноты initData:', error)
+      return false
+    }
+  }
+
+  /**
    * Парсит initData из query параметров или localStorage
    */
   function getInitData() {
+    // Проверяем localStorage сначала (приоритет сохраненному значению)
+    const initDataFromStorage = localStorage.getItem(STORAGE_KEY)
+    const isStorageComplete = isInitDataComplete(initDataFromStorage)
+
     // Проверяем query параметры
     const urlParams = new URLSearchParams(window.location.search)
     const initDataFromUrl = urlParams.get('initData')
+    const isUrlComplete = isInitDataComplete(initDataFromUrl)
 
-    if (initDataFromUrl) {
-      // Сохраняем в localStorage для повторного использования
+    // Если в localStorage есть полное значение, используем его
+    if (isStorageComplete) {
+      console.log('[TelegramMock] ✅ Используется полный initData из localStorage')
+      return initDataFromStorage
+    }
+
+    // Если в query параметрах есть полное значение, используем его и сохраняем
+    if (initDataFromUrl && isUrlComplete) {
+      console.log('[TelegramMock] ✅ Используется полный initData из query параметров, сохраняем в localStorage')
       localStorage.setItem(STORAGE_KEY, initDataFromUrl)
       return initDataFromUrl
     }
 
-    // Проверяем localStorage
-    const initDataFromStorage = localStorage.getItem(STORAGE_KEY)
+    // Если в query параметрах есть значение (даже неполное), но в localStorage нет полного
+    if (initDataFromUrl && !isStorageComplete) {
+      console.warn('[TelegramMock] ⚠️ initData из query параметров неполный, но используем его (localStorage пуст или неполный)')
+      // Не сохраняем неполное значение в localStorage, чтобы не перезаписать полное
+      return initDataFromUrl
+    }
+
+    // Если в localStorage есть значение (даже неполное), используем его
     if (initDataFromStorage) {
+      console.warn('[TelegramMock] ⚠️ Используется initData из localStorage (может быть неполным)')
       return initDataFromStorage
     }
 
