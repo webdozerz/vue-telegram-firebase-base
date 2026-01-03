@@ -142,7 +142,9 @@ function verifyTelegramInitData(initData: string, botToken: string): { valid: bo
       })
     }
 
-    return { valid: isValid, reason: isValid ? undefined : 'invalid_signature' }
+    return isValid
+      ? { valid: true }
+      : { valid: false, reason: 'invalid_signature' }
   }
   catch (error) {
     console.error('[TelegramAuth] ❌ Ошибка при проверке подписи:', error instanceof Error ? error.message : String(error))
