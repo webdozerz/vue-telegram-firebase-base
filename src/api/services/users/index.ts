@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore'
 
 import { firebaseApp } from '@/config/firebase'
+import type { TelegramWebApps } from '@/types/telegram'
 
 import type { IUser } from './types'
 
@@ -177,10 +178,11 @@ const Users = {
     }
   },
 
-  async incrementProjectsCount(userId: string, delta: number): Promise<void> {
+  async incrementProjectsCount(userId: string, delta: number, telegramUserData?: TelegramWebApps.WebAppUser): Promise<void> {
     console.log('[Users] 🔄 incrementProjectsCount: начало обновления счетчика проектов:', {
       userId,
       delta,
+      hasTelegramUserData: !!telegramUserData,
     })
 
     try {
@@ -230,18 +232,37 @@ const Users = {
           console.log('[Users] 📝 incrementProjectsCount: пользователь не найден, создаем новый документ:', {
             userId,
             documentId: userId,
+            hasTelegramUserData: !!telegramUserData,
           })
+
+          // Формируем display_name из first_name и last_name
+          let displayName: string | null = null
+          if (telegramUserData) {
+            displayName = telegramUserData.first_name
+            if (telegramUserData.last_name) {
+              displayName = `${displayName} ${telegramUserData.last_name}`
+            }
+          }
 
           const newUserData = {
             telegram_id: userId,
             created_at: Timestamp.now(),
             projects_count: 0,
+            // Добавляем данные из Telegram если они есть
+            ...(telegramUserData && {
+              display_name: displayName,
+              username: telegramUserData.username ?? null,
+              avatar_url: telegramUserData.photo_url ?? null,
+            }),
           }
 
           await setDoc(userRef, newUserData)
           console.log('[Users] ✅ incrementProjectsCount: новый пользователь создан:', {
             userId,
             documentId: userId,
+            displayName,
+            username: telegramUserData?.username,
+            hasAvatarUrl: !!telegramUserData?.photo_url,
           })
 
           // Обновляем snapshot после создания

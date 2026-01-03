@@ -58,7 +58,21 @@ service cloud.firestore {
                        request.resource.data.created_at is timestamp &&
                        // user_id должен соответствовать userId
                        (!('user_id' in request.resource.data) || 
-                        request.resource.data.user_id == userId);
+                        request.resource.data.user_id == userId) &&
+                       // Валидация опциональных полей из Telegram
+                       (!('display_name' in request.resource.data) || 
+                        request.resource.data.display_name == null ||
+                        request.resource.data.display_name is string) &&
+                       (!('username' in request.resource.data) || 
+                        request.resource.data.username == null ||
+                        request.resource.data.username is string) &&
+                       (!('avatar_url' in request.resource.data) || 
+                        request.resource.data.avatar_url == null ||
+                        request.resource.data.avatar_url is string) &&
+                       // Валидация projects_count если указан
+                       (!('projects_count' in request.resource.data) || 
+                        (request.resource.data.projects_count is int &&
+                         request.resource.data.projects_count >= 0));
       
       // Обновление - только владелец профиля
       // Разрешаем обновление если: userId совпадает с auth.uid ИЛИ auth.uid совпадает с telegram_id
@@ -67,6 +81,16 @@ service cloud.firestore {
                         // Нельзя изменить telegram_id и created_at
                         request.resource.data.telegram_id == resource.data.telegram_id &&
                         request.resource.data.created_at == resource.data.created_at &&
+                        // Валидация опциональных полей из Telegram при обновлении
+                        (!('display_name' in request.resource.data) || 
+                         request.resource.data.display_name == null ||
+                         request.resource.data.display_name is string) &&
+                        (!('username' in request.resource.data) || 
+                         request.resource.data.username == null ||
+                         request.resource.data.username is string) &&
+                        (!('avatar_url' in request.resource.data) || 
+                         request.resource.data.avatar_url == null ||
+                         request.resource.data.avatar_url is string) &&
                         // Валидация projects_count если обновляется
                         (!('projects_count' in request.resource.data) || 
                          (request.resource.data.projects_count is int &&

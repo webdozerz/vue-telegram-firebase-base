@@ -7,7 +7,9 @@ import Select from 'primevue/select'
 import { useField, useForm } from 'vee-validate'
 
 import { Projects } from '@/api/services'
+import type { ICreateProject } from '@/api/services/projects/types'
 import { useProjects } from '@/shared/composables/useProjects'
+import useTelegram from '@/shared/composables/useTelegram'
 import { getTechStackGroups } from '@/shared/constants/programmingLanguages'
 import { showError } from '@/shared/utils/toast-helper/toastHelper'
 import { createProjectSchema } from '@/validations/schemas/project'
@@ -31,6 +33,7 @@ const emit = defineEmits<Emits>()
 
 const { t } = useI18n()
 const auth = getAuth()
+const telegram = useTelegram()
 
 // Используем Firebase Auth UID вместо Telegram ID
 const ownerId = computed(() => auth.currentUser?.uid)
@@ -159,16 +162,24 @@ function handleSubmit() {
       }
       else {
         // Режим создания
-        const projectData = {
+        // Получаем данные Telegram пользователя из initDataUnsafe
+        const telegramUser = telegram.initDataUnsafe.value?.user
+
+        const projectData: ICreateProject = {
           title: values.title,
           description: values.description,
           language: values.language,
           demo_url: values.demo_url || null,
           repo_url: values.repo_url,
           owner_id: ownerId.value,
+          ...(telegramUser && { telegramUserData: telegramUser }),
         }
 
-        console.log('[Project] 📤 Отправка данных проекта в Firestore:', projectData)
+        console.log('[Project] 📤 Отправка данных проекта в Firestore:', {
+          ...projectData,
+          hasTelegramUserData: !!telegramUser,
+          telegramUserId: telegramUser?.id,
+        })
 
         const createdProject = await createProjectAsync(projectData)
         console.log('[Project] ✅ Проект успешно создан:', {

@@ -1,5 +1,7 @@
 import type { QueryDocumentSnapshot, Timestamp } from 'firebase/firestore'
 
+import type { TelegramWebApps } from '@/types/telegram'
+
 export interface IProject {
   id: string
   created_at: Timestamp | Date
@@ -20,6 +22,7 @@ export interface ICreateProject {
   demo_url?: string | null
   repo_url: string
   owner_id: string // Изменено на string для соответствия request.auth.uid
+  telegramUserData?: TelegramWebApps.WebAppUser
 }
 
 export interface IUpdateProject {

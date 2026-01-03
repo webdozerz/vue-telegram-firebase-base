@@ -160,8 +160,11 @@ const Projects = {
 
       // Обновляем счетчик проектов пользователя
       try {
-        await Users.incrementProjectsCount(data.owner_id, 1)
-        console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', data.owner_id)
+        await Users.incrementProjectsCount(data.owner_id, 1, data.telegramUserData)
+        console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', {
+          ownerId: data.owner_id,
+          hasTelegramUserData: !!data.telegramUserData,
+        })
       }
       catch (counterError: any) {
         // Логируем ошибку, но не блокируем создание проекта
