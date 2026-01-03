@@ -172,6 +172,16 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
       // Инвалидируем общий список проектов
       console.log('[Projects] 🔄 Инвалидация общего списка проектов после создания проекта')
       queryClient.invalidateQueries({ queryKey: ['projects', 'all'] })
+      // Инвалидируем недавно добавленные проекты
+      console.log('[Projects] 🔄 Инвалидация кэша недавно добавленных проектов')
+      queryClient.invalidateQueries({ queryKey: ['projects', 'recent'] })
+      // Инвалидируем топ проекты по рейтингу
+      console.log('[Projects] 🔄 Инвалидация кэша топ проектов по рейтингу')
+      queryClient.invalidateQueries({ queryKey: ['projects', 'top-by-rating'] })
+      // Инвалидируем бесконечные списки проектов
+      console.log('[Projects] 🔄 Инвалидация кэша бесконечных списков проектов')
+      queryClient.invalidateQueries({ queryKey: ['projects', 'all-infinite'] })
+      queryClient.invalidateQueries({ queryKey: ['projects', 'top-by-rating-infinite'] })
       // Инвалидируем кэш пользователей, так как projects_count мог измениться
       console.log('[Projects] 🔄 Инвалидация кэша пользователей после создания проекта')
       queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
@@ -210,6 +220,13 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
       }
       // Инвалидируем общий список проектов
       queryClient.invalidateQueries({ queryKey: ['projects', 'all'] })
+      // Инвалидируем недавно добавленные проекты
+      queryClient.invalidateQueries({ queryKey: ['projects', 'recent'] })
+      // Инвалидируем топ проекты по рейтингу
+      queryClient.invalidateQueries({ queryKey: ['projects', 'top-by-rating'] })
+      // Инвалидируем бесконечные списки проектов
+      queryClient.invalidateQueries({ queryKey: ['projects', 'all-infinite'] })
+      queryClient.invalidateQueries({ queryKey: ['projects', 'top-by-rating-infinite'] })
       // Инвалидируем кэш пользователей, так как projects_count мог измениться
       queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
     },
