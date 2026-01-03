@@ -3,8 +3,88 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import * as crypto from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+
+// Инициализация Firebase Admin (только один раз)
+let firebaseAdminInitialized = false
+
+/**
+ * Безопасно парсит JSON из переменной окружения, обрабатывая случаи,
+ * когда значение обернуто в дополнительные кавычки (например, в Vercel)
+ */
+function parseCredentialsJson(jsonString: string): any {
+  try {
+    // Пробуем распарсить напрямую
+    return JSON.parse(jsonString)
+  }
+  catch {
+    // Если не удалось, пытаемся удалить лишние кавычки
+    let cleaned = jsonString.trim()
+
+    // Удаляем одинарные или двойные кавычки в начале и конце
+    if ((cleaned.startsWith('\'') && cleaned.endsWith('\''))
+      || (cleaned.startsWith('"') && cleaned.endsWith('"'))) {
+      cleaned = cleaned.slice(1, -1)
+    }
+
+    // Пробуем распарсить очищенную строку
+    return JSON.parse(cleaned)
+  }
+}
+
+// Инициализация Firebase Admin SDK на уровне модуля
+if (getApps().length === 0) {
+  // Пробуем получить credentials из переменной окружения GOOGLE_APPLICATION_CREDENTIALS
+  // (поддерживаем оба варианта: с префиксом VITE_ и без)
+  const credentialsJson = process.env.GOOGLE_APPLICATION_CREDENTIALS
+    || process.env.VITE_GOOGLE_APPLICATION_CREDENTIALS
+
+  if (!credentialsJson) {
+    console.error('[TelegramAuth] ❌ GOOGLE_APPLICATION_CREDENTIALS не установлена')
+    firebaseAdminInitialized = false
+  }
+  else {
+    try {
+      // Логируем первые символы для отладки
+      console.log('[TelegramAuth] 🔍 Парсинг credentials:', {
+        length: credentialsJson.length,
+        preview: `${credentialsJson.substring(0, 100)}...`,
+        firstChar: credentialsJson[0],
+        lastChar: credentialsJson[credentialsJson.length - 1],
+      })
+
+      // Парсим JSON из переменной окружения с обработкой лишних кавычек
+      const credentials = parseCredentialsJson(credentialsJson)
+
+      // Обрабатываем private_key (заменяем \\n на \n)
+      if (credentials.private_key) {
+        credentials.private_key = credentials.private_key.replace(/\\n/g, '\n')
+      }
+
+      console.log('[TelegramAuth] ✅ Инициализация Firebase Admin SDK')
+      initializeApp({
+        credential: cert(credentials),
+      })
+      firebaseAdminInitialized = true
+      console.log('[TelegramAuth] ✅ Firebase Admin SDK инициализирован:', {
+        projectId: credentials.project_id,
+        clientEmail: credentials.client_email,
+      })
+    }
+    catch (error) {
+      console.error('[TelegramAuth] ❌ Ошибка при инициализации Firebase Admin SDK:', {
+        error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined,
+        hasCredentialsJson: !!credentialsJson,
+        credentialsJsonLength: credentialsJson?.length,
+      })
+      firebaseAdminInitialized = false
+    }
+  }
+}
+else {
+  firebaseAdminInitialized = true
+}
 
 interface TelegramUser {
   id: number
@@ -18,70 +98,16 @@ interface TelegramUser {
 }
 
 /**
- * Инициализирует Firebase Admin SDK
- * Сначала проверяет файл cert.json, затем переменную окружения
- */
-async function initializeFirebaseAdmin(): Promise<boolean> {
-  if (getApps().length > 0) {
-    return true
-  }
-
-  try {
-    // Сначала пробуем прочитать из файла cert.json
-    try {
-      const certPath = join(process.cwd(), 'cert.json')
-      const certContent = await readFile(certPath, 'utf-8')
-      const credentials = JSON.parse(certContent)
-
-      // Обрабатываем private_key (заменяем \\n на \n)
-      if (credentials.private_key) {
-        credentials.private_key = credentials.private_key.replace(/\\n/g, '\n')
-      }
-
-      initializeApp({
-        credential: cert(credentials),
-      })
-      console.log('[TelegramAuth] Firebase Admin SDK инициализирован из cert.json')
-      return true
-    }
-    catch {
-      // Если файл не найден, пробуем переменную окружения
-      const credentialsJson = process.env.GOOGLE_APPLICATION_CREDENTIALS
-      if (!credentialsJson) {
-        console.error('[TelegramAuth] Не найдены credentials (ни файл, ни env переменная)')
-        return false
-      }
-
-      const credentials = JSON.parse(credentialsJson)
-
-      // Обрабатываем private_key (заменяем \\n на \n)
-      if (credentials.private_key) {
-        credentials.private_key = credentials.private_key.replace(/\\n/g, '\n')
-      }
-
-      initializeApp({
-        credential: cert(credentials),
-      })
-      console.log('[TelegramAuth] Firebase Admin SDK инициализирован из env переменной')
-      return true
-    }
-  }
-  catch (error) {
-    console.error('[TelegramAuth] Ошибка инициализации Firebase Admin SDK:', error instanceof Error ? error.message : String(error))
-    return false
-  }
-}
-
-/**
  * Проверяет подпись Telegram initData
  */
-function verifyTelegramInitData(initData: string, botToken: string): boolean {
+function verifyTelegramInitData(initData: string, botToken: string): { valid: boolean, reason?: string } {
   try {
     const urlParams = new URLSearchParams(initData)
     const hash = urlParams.get('hash')
 
     if (!hash) {
-      return false
+      console.error('[TelegramAuth] ❌ Hash не найден в initData')
+      return { valid: false, reason: 'hash_not_found' }
     }
 
     urlParams.delete('hash')
@@ -102,10 +128,25 @@ function verifyTelegramInitData(initData: string, botToken: string): boolean {
       .update(dataCheckString)
       .digest('hex')
 
-    return calculatedHash === hash
+    const isValid = calculatedHash === hash
+
+    if (!isValid) {
+      console.error('[TelegramAuth] ❌ Неверная подпись initData:', {
+        receivedHash: hash,
+        calculatedHash,
+        dataCheckString: `${dataCheckString.substring(0, 200)}...`,
+        hasBotToken: !!botToken,
+        botTokenLength: botToken?.length,
+        initDataLength: initData.length,
+        initDataPreview: `${initData.substring(0, 100)}...`,
+      })
+    }
+
+    return { valid: isValid, reason: isValid ? undefined : 'invalid_signature' }
   }
-  catch {
-    return false
+  catch (error) {
+    console.error('[TelegramAuth] ❌ Ошибка при проверке подписи:', error instanceof Error ? error.message : String(error))
+    return { valid: false, reason: 'verification_error' }
   }
 }
 
@@ -142,6 +183,14 @@ function handleCORS(req: VercelRequest, res: VercelResponse): void {
     || origin.includes('0.0.0.0')
   )
 
+  console.log('[TelegramAuth] 🌐 CORS обработка:', {
+    origin,
+    referer: req.headers.referer,
+    isLocalhost,
+    isAllowed: origin && allowedOrigins.includes(origin),
+    allowedOrigins,
+  })
+
   if (isLocalhost) {
     // Устанавливаем конкретный origin для localhost (важно для credentials)
     res.setHeader('Access-Control-Allow-Origin', origin)
@@ -149,6 +198,7 @@ function handleCORS(req: VercelRequest, res: VercelResponse): void {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
     res.setHeader('Access-Control-Allow-Credentials', 'true')
     res.setHeader('Access-Control-Max-Age', '86400') // 24 часа
+    console.log('[TelegramAuth] ✅ CORS установлен для localhost:', origin)
   }
   else if (origin && allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin)
@@ -156,6 +206,7 @@ function handleCORS(req: VercelRequest, res: VercelResponse): void {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
     res.setHeader('Access-Control-Allow-Credentials', 'true')
     res.setHeader('Access-Control-Max-Age', '86400')
+    console.log('[TelegramAuth] ✅ CORS установлен для разрешенного origin:', origin)
   }
   else {
     // Если origin не определен или не разрешен, все равно устанавливаем базовые заголовки
@@ -163,14 +214,25 @@ function handleCORS(req: VercelRequest, res: VercelResponse): void {
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS, GET')
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
     res.setHeader('Access-Control-Max-Age', '86400')
+    console.warn('[TelegramAuth] ⚠️ CORS: origin не разрешен, установлены только базовые заголовки:', origin)
   }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  console.log('[TelegramAuth] 📥 Входящий запрос:', {
+    method: req.method,
+    url: req.url,
+    origin: req.headers.origin,
+    referer: req.headers.referer,
+    contentType: req.headers['content-type'],
+    hasBody: !!req.body,
+  })
+
   handleCORS(req, res)
 
   // Обрабатываем preflight запрос
   if (req.method === 'OPTIONS') {
+    console.log('[TelegramAuth] ✅ Preflight запрос обработан')
     return res.status(200).end()
   }
 
@@ -187,36 +249,90 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN
   if (!botToken) {
-    console.error('[TelegramAuth] TELEGRAM_BOT_TOKEN не установлен')
+    console.error('[TelegramAuth] ❌ TELEGRAM_BOT_TOKEN не установлен')
     return res.status(500).json({ error: 'Server configuration error' })
   }
 
+  console.log('[TelegramAuth] 🔍 Проверка запроса:', {
+    hasInitData: !!initData,
+    initDataLength: initData.length,
+    initDataPreview: `${initData.substring(0, 100)}...`,
+    hasBotToken: !!botToken,
+    botTokenLength: botToken.length,
+    botTokenPreview: `${botToken.substring(0, 10)}...${botToken.substring(botToken.length - 5)}`,
+  })
+
   // Проверяем подпись
-  if (!verifyTelegramInitData(initData, botToken)) {
-    return res.status(401).json({ error: 'Invalid Telegram initData signature' })
+  const signatureCheck = verifyTelegramInitData(initData, botToken)
+  if (!signatureCheck.valid) {
+    console.error('[TelegramAuth] ❌ Проверка подписи не пройдена:', {
+      reason: signatureCheck.reason,
+      initDataLength: initData.length,
+    })
+    return res.status(401).json({
+      error: 'Invalid Telegram initData signature',
+      reason: signatureCheck.reason,
+    })
   }
+
+  console.log('[TelegramAuth] ✅ Подпись валидна')
 
   // Парсим данные
   const { user, authDate } = parseInitData(initData)
 
   if (!user || !user.id) {
+    console.error('[TelegramAuth] ❌ Данные пользователя не найдены в initData:', {
+      hasUser: !!user,
+      userId: user?.id,
+      authDate,
+    })
     return res.status(400).json({ error: 'User data not found in initData' })
   }
+
+  console.log('[TelegramAuth] ✅ Данные пользователя извлечены:', {
+    userId: user.id,
+    firstName: user.first_name,
+    username: user.username,
+    authDate,
+  })
 
   // Проверяем срок действия (24 часа)
   if (authDate) {
     const now = Math.floor(Date.now() / 1000)
     const maxAge = 24 * 60 * 60
-    if (now - authDate > maxAge) {
+    const age = now - authDate
+
+    console.log('[TelegramAuth] 🔍 Проверка срока действия:', {
+      authDate,
+      now,
+      age,
+      maxAge,
+      ageHours: Math.floor(age / 3600),
+      isValid: age <= maxAge,
+    })
+
+    if (age > maxAge) {
+      console.error('[TelegramAuth] ❌ initData истек:', {
+        authDate,
+        now,
+        age,
+        ageHours: Math.floor(age / 3600),
+        maxAgeHours: 24,
+      })
       return res.status(401).json({ error: 'initData expired' })
     }
   }
 
-  // Инициализируем Firebase Admin SDK
-  const isInitialized = await initializeFirebaseAdmin()
-  if (!isInitialized) {
-    console.error('[TelegramAuth] Firebase Admin SDK не инициализирован')
+  // Проверяем, что Firebase Admin SDK инициализирован
+  if (!firebaseAdminInitialized || getApps().length === 0) {
+    console.error('[TelegramAuth] ❌ Firebase Admin SDK не инициализирован')
     return res.status(500).json({ error: 'Firebase Admin SDK not initialized' })
+  }
+
+  // Проверяем, что getAuth доступен
+  if (typeof getAuth !== 'function') {
+    console.error('[TelegramAuth] ❌ getAuth is not available')
+    return res.status(500).json({ error: 'Firebase Admin Auth not available' })
   }
 
   try {
