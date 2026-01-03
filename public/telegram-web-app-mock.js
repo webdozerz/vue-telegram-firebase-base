@@ -282,8 +282,39 @@
     return webApp
   }
 
-  // Инициализируем мок только если Telegram WebApp еще не загружен
-  if (typeof window !== 'undefined' && !window.Telegram) {
+  /**
+   * Проверяет, является ли текущее окружение локальной разработкой
+   * Мок должен работать только в локальной разработке, не в проде
+   */
+  function isLocalDevelopment() {
+    if (typeof window === 'undefined') {
+      return false
+    }
+
+    const hostname = window.location.hostname
+
+    // Разрешаем только для localhost и 127.0.0.1
+    const isLocalhost = hostname === 'localhost'
+      || hostname === '127.0.0.1'
+      || hostname === '[::1]'
+      || hostname.startsWith('192.168.')
+      || hostname.startsWith('10.')
+      || hostname.startsWith('172.16.')
+
+    // Также проверяем, что это не продакшн домен (можно добавить проверку на ваш домен)
+    const isProductionDomain = hostname.includes('vercel.app')
+      || hostname.includes('netlify.app')
+      || hostname.includes('github.io')
+      || hostname.includes('firebaseapp.com')
+      || hostname.includes('web.app')
+
+    return isLocalhost && !isProductionDomain
+  }
+
+  // Инициализируем мок только если:
+  // 1. Это локальная разработка
+  // 2. Telegram WebApp еще не загружен
+  if (typeof window !== 'undefined' && isLocalDevelopment() && !window.Telegram) {
     console.log('[TelegramMock] Инициализация мока Telegram WebApp для локальной разработки')
 
     const webApp = createWebApp()
@@ -303,6 +334,9 @@
     if (!webApp.initData) {
       console.warn('[TelegramMock] ⚠️ initData не найден. Добавьте ?initData=<ваш_initData> в URL или установите через localStorage.setItem("telegram_webapp_initdata", "<ваш_initData>")')
     }
+  }
+  else if (typeof window !== 'undefined' && !isLocalDevelopment()) {
+    // В проде просто молчим - не логируем ничего
   }
   else if (window.Telegram && window.Telegram.WebApp) {
     console.log('[TelegramMock] Telegram WebApp уже загружен, мок не используется')
