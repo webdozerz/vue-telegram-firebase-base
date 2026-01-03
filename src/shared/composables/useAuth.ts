@@ -5,6 +5,7 @@ import { getAuth, onAuthStateChanged, signInWithCustomToken, signOut as firebase
 
 import { Users } from '@/api/services'
 import { getTelegramAuthToken } from '@/api/services/auth'
+import { env } from '@/config/env'
 import { firebaseApp } from '@/config/firebase'
 import { useAuthStore } from '@/stores/modules/auth'
 import type { TelegramWebApps } from '@/types/telegram'
@@ -182,7 +183,10 @@ async function initTelegramUser(firebaseUid?: string): Promise<void> {
  */
 async function signInWithTelegram(initData: string): Promise<void> {
   try {
-    console.log('[Auth] 🔄 Начало авторизации через Telegram...')
+    console.log('[Auth] 🔄 Начало авторизации через Telegram...', {
+      initDataLength: initData.length,
+      initDataPreview: `${initData.substring(0, 50)}...`,
+    })
     console.log('[Auth] 📤 Отправка запроса на получение Firebase Custom Token...')
 
     // Получаем токен от Cloud Function
@@ -194,26 +198,44 @@ async function signInWithTelegram(initData: string): Promise<void> {
     })
 
     // Сохраняем токен в localStorage
-    localStorage.setItem(FIREBASE_TOKEN_KEY, customToken)
-    console.log('[Auth] 💾 Токен сохранен в localStorage')
+    try {
+      localStorage.setItem(FIREBASE_TOKEN_KEY, customToken)
+      console.log('[Auth] 💾 Токен сохранен в localStorage:', {
+        storageKey: FIREBASE_TOKEN_KEY,
+      })
+    }
+    catch (storageError) {
+      console.error('[Auth] ⚠️ Не удалось сохранить токен в localStorage:', {
+        error: storageError,
+      })
+    }
 
     // Входим в Firebase Auth
-    console.log('[Auth] 🔐 Вход в Firebase Auth...')
+    console.log('[Auth] 🔐 Вход в Firebase Auth с custom token...')
     const userCredential = await signInWithCustomToken(auth, customToken)
 
     console.log('[Auth] ✅ Успешная авторизация в Firebase:', {
       uid: userCredential.user.uid,
       email: userCredential.user.email,
+      displayName: userCredential.user.displayName,
+      phoneNumber: userCredential.user.phoneNumber,
     })
   }
   catch (error) {
     console.error('[Auth] ❌ Ошибка при авторизации через Telegram:', {
       error,
       errorMessage: error instanceof Error ? error.message : String(error),
+      errorCode: (error as any)?.code,
       errorStack: error instanceof Error ? error.stack : undefined,
     })
     // Очищаем токен при ошибке
-    localStorage.removeItem(FIREBASE_TOKEN_KEY)
+    try {
+      localStorage.removeItem(FIREBASE_TOKEN_KEY)
+      console.log('[Auth] 🗑️ Токен удален из localStorage после ошибки')
+    }
+    catch (removeError) {
+      console.error('[Auth] ⚠️ Не удалось удалить токен из localStorage:', removeError)
+    }
     throw error
   }
 }
@@ -222,7 +244,24 @@ async function signInWithTelegram(initData: string): Promise<void> {
  * Инициализирует аутентификацию Telegram пользователя
  */
 async function initTelegramAuth(): Promise<void> {
-  console.log('[Auth] 🚀 Инициализация Telegram авторизации...')
+  console.log('[Auth] 🚀 Инициализация Telegram авторизации...', {
+    authInitialized,
+    telegramUserInitialized,
+    currentUser: auth.currentUser?.uid,
+    envConfig: {
+      API_BASE_URL: env.API_BASE_URL || '(относительный путь)',
+      API_TIMEOUT: env.API_TIMEOUT,
+      WITH_CREDENTIALS: env.WITH_CREDENTIALS,
+      IS_PRODUCTION: env.IS_PRODUCTION,
+      IS_DEVELOPMENT: env.IS_DEVELOPMENT,
+    },
+    windowLocation: typeof window !== 'undefined'
+      ? {
+          hostname: window.location.hostname,
+          href: window.location.href,
+        }
+      : undefined,
+  })
 
   if (authInitialized) {
     console.log('[Auth] ℹ️ Авторизация уже инициализирована')

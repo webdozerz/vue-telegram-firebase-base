@@ -209,13 +209,83 @@ function parseInitData(initData: string): { user: TelegramUser | null, authDate:
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Добавляем CORS заголовки
+  const origin = req.headers.origin || req.headers.referer
+
+  // Определяем разрешенные origins
+  const allowedOrigins = [
+    'https://pphub.vercel.app',
+    // Добавьте другие production домены при необходимости
+  ]
+
+  // Разрешаем localhost для локальной разработки (даже при запросе на production API)
+  const isLocalhost = origin && (
+    origin.includes('localhost')
+    || origin.includes('127.0.0.1')
+    || origin.startsWith('http://localhost:')
+    || origin.startsWith('http://127.0.0.1:')
+  )
+
+  // Определяем, какой origin разрешить
+  let allowedOrigin: string | undefined
+
+  if (isLocalhost) {
+    // Разрешаем localhost для локальной разработки
+    allowedOrigin = origin
+    console.log('[TelegramAuth] ✅ CORS разрешен для localhost:', origin)
+  }
+  else if (origin && allowedOrigins.includes(origin)) {
+    // Разрешаем только из списка разрешенных origins
+    allowedOrigin = origin
+    console.log('[TelegramAuth] ✅ CORS разрешен для production:', origin)
+  }
+
+  // Всегда устанавливаем CORS заголовки (для preflight запросов это критично)
+  if (allowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin)
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  res.setHeader('Access-Control-Allow-Credentials', 'true')
+
+  // Обрабатываем preflight запрос (OPTIONS)
+  // Важно: для preflight всегда возвращаем успешный ответ с заголовками
+  if (req.method === 'OPTIONS') {
+    console.log('[TelegramAuth] ✅ Preflight запрос обработан:', {
+      origin,
+      allowedOrigin,
+      isLocalhost,
+    })
+    return res.status(200).end()
+  }
+
   console.log('[TelegramAuth] 🚀 Запрос на авторизацию через Telegram:', {
     method: req.method,
     url: req.url,
+    origin,
     headers: {
       'content-type': req.headers['content-type'],
       'user-agent': req.headers['user-agent'],
+      'origin': req.headers.origin,
+      'referer': req.headers.referer,
     },
+  })
+
+  // Логируем конфигурацию env переменных (без чувствительных данных)
+  console.log('[TelegramAuth] 🔍 Проверка конфигурации env переменных:', {
+    hasTelegramBotToken: !!process.env.TELEGRAM_BOT_TOKEN,
+    telegramBotTokenLength: process.env.TELEGRAM_BOT_TOKEN?.length,
+    telegramBotTokenPreview: process.env.TELEGRAM_BOT_TOKEN
+      ? `${process.env.TELEGRAM_BOT_TOKEN.substring(0, 10)}...`
+      : undefined,
+    hasGoogleCredentials: !!process.env.GOOGLE_APPLICATION_CREDENTIALS,
+    hasViteGoogleCredentials: !!process.env.VITE_GOOGLE_APPLICATION_CREDENTIALS,
+    googleCredentialsLength: process.env.GOOGLE_APPLICATION_CREDENTIALS?.length
+      || process.env.VITE_GOOGLE_APPLICATION_CREDENTIALS?.length,
+    firebaseAdminInitialized,
+    firebaseAppsCount: getApps().length,
+    isDevelopment,
+    vercelEnv: process.env.VERCEL_ENV,
   })
 
   // Только POST запросы
@@ -231,6 +301,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       hasInitData: !!initData,
       type: typeof initData,
       body: req.body,
+      bodyKeys: req.body ? Object.keys(req.body) : [],
     })
     return res.status(400).json({ error: 'initData is required and must be a string' })
   }
@@ -242,7 +313,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN
   if (!botToken) {
-    console.error('[TelegramAuth] ❌ TELEGRAM_BOT_TOKEN не установлен')
+    console.error('[TelegramAuth] ❌ TELEGRAM_BOT_TOKEN не установлен', {
+      availableEnvKeys: Object.keys(process.env).filter(key =>
+        key.includes('TELEGRAM') || key.includes('BOT'),
+      ),
+    })
     return res.status(500).json({ error: 'Server configuration error' })
   }
 
@@ -282,15 +357,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Проверяем, что Firebase Admin SDK инициализирован
   if (!firebaseAdminInitialized || getApps().length === 0) {
-    console.error('[TelegramAuth] ❌ Firebase Admin SDK не инициализирован')
+    console.error('[TelegramAuth] ❌ Firebase Admin SDK не инициализирован:', {
+      firebaseAdminInitialized,
+      firebaseAppsCount: getApps().length,
+      hasGoogleCredentials: !!process.env.GOOGLE_APPLICATION_CREDENTIALS,
+      hasViteGoogleCredentials: !!process.env.VITE_GOOGLE_APPLICATION_CREDENTIALS,
+    })
     return res.status(500).json({ error: 'Firebase Admin SDK not initialized' })
   }
 
   // Проверяем, что getAuth доступен
   if (typeof getAuth !== 'function') {
-    console.error('[TelegramAuth] ❌ getAuth is not available')
+    console.error('[TelegramAuth] ❌ getAuth is not available:', {
+      getAuthType: typeof getAuth,
+      getAuthValue: getAuth,
+    })
     return res.status(500).json({ error: 'Firebase Admin Auth not available' })
   }
+
+  console.log('[TelegramAuth] ✅ Firebase Admin SDK готов к использованию:', {
+    firebaseAppsCount: getApps().length,
+    getAuthAvailable: typeof getAuth === 'function',
+  })
 
   try {
     console.log('[TelegramAuth] 🔐 Создание Firebase Custom Token для пользователя:', {

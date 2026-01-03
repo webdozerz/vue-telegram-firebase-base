@@ -3,13 +3,23 @@ import { fileURLToPath, URL } from 'node:url'
 import AutoImport from 'unplugin-auto-import/vite'
 import { PrimeVueResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/vite'
+import { defineConfig } from 'vite'
+import removeConsole from 'vite-plugin-remove-console'
 
 import { dynamicResolvers } from './auto-imports-resolvers'
 
 // https://vite.dev/config/
-export default {
+export default defineConfig(({ mode }) => ({
   plugins: [
     vue(),
+    // Удаление console вызовов только в production режиме
+    ...(mode === 'production'
+      ? [
+          removeConsole({
+            includes: ['log', 'error', 'warn', 'info', 'debug'],
+          }),
+        ]
+      : []),
     Components({
       resolvers: [
         PrimeVueResolver(),
@@ -70,4 +80,4 @@ export default {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-}
+}))

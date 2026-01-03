@@ -12,24 +12,41 @@ export default function useLocalDevAuth() {
    */
   function getInitDataFromQuery(): string | null {
     if (typeof window === 'undefined') {
+      console.log('[LocalDevAuth] ⚠️ window не определен (SSR)')
       return null
     }
 
     try {
-      const urlParams = new URLSearchParams(window.location.search)
+      const url = window.location.href
+      const search = window.location.search
+      console.log('[LocalDevAuth] 🔍 Проверка query параметров:', {
+        url,
+        search,
+        hasSearch: !!search,
+      })
+
+      const urlParams = new URLSearchParams(search)
       const initData = urlParams.get('initData')
 
       if (initData) {
-        console.log('[LocalDevAuth] ✅ InitData найден в query параметрах')
+        console.log('[LocalDevAuth] ✅ InitData найден в query параметрах:', {
+          length: initData.length,
+          preview: `${initData.substring(0, 50)}...`,
+        })
         // Сохраняем в localStorage для повторного использования
         localStorage.setItem(STORAGE_KEY, initData)
         return initData
       }
 
+      console.log('[LocalDevAuth] ℹ️ InitData не найден в query параметрах')
       return null
     }
     catch (error) {
-      console.error('[LocalDevAuth] ❌ Ошибка при получении initData из query:', error)
+      console.error('[LocalDevAuth] ❌ Ошибка при получении initData из query:', {
+        error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined,
+      })
       return null
     }
   }
@@ -39,20 +56,34 @@ export default function useLocalDevAuth() {
    */
   function getInitDataFromStorage(): string | null {
     if (typeof window === 'undefined') {
+      console.log('[LocalDevAuth] ⚠️ window не определен (SSR)')
       return null
     }
 
     try {
+      console.log('[LocalDevAuth] 🔍 Проверка localStorage:', {
+        storageKey: STORAGE_KEY,
+        localStorageAvailable: typeof localStorage !== 'undefined',
+      })
+
       const initData = localStorage.getItem(STORAGE_KEY)
       if (initData) {
-        console.log('[LocalDevAuth] ✅ InitData найден в localStorage')
+        console.log('[LocalDevAuth] ✅ InitData найден в localStorage:', {
+          length: initData.length,
+          preview: `${initData.substring(0, 50)}...`,
+        })
         return initData
       }
 
+      console.log('[LocalDevAuth] ℹ️ InitData не найден в localStorage')
       return null
     }
     catch (error) {
-      console.error('[LocalDevAuth] ❌ Ошибка при получении initData из localStorage:', error)
+      console.error('[LocalDevAuth] ❌ Ошибка при получении initData из localStorage:', {
+        error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined,
+      })
       return null
     }
   }
@@ -63,12 +94,24 @@ export default function useLocalDevAuth() {
    * 2. Из localStorage
    */
   function getInitData(): string | null {
+    console.log('[LocalDevAuth] 🚀 Начало получения initData с fallback механизмом')
+
     const fromQuery = getInitDataFromQuery()
     if (fromQuery) {
+      console.log('[LocalDevAuth] ✅ InitData получен из query параметров (приоритет)')
       return fromQuery
     }
 
-    return getInitDataFromStorage()
+    console.log('[LocalDevAuth] 🔄 Query параметры пусты, проверяем localStorage...')
+    const fromStorage = getInitDataFromStorage()
+
+    if (fromStorage) {
+      console.log('[LocalDevAuth] ✅ InitData получен из localStorage')
+      return fromStorage
+    }
+
+    console.warn('[LocalDevAuth] ⚠️ InitData не найден ни в query параметрах, ни в localStorage')
+    return null
   }
 
   /**
@@ -113,11 +156,20 @@ export default function useLocalDevAuth() {
       return false
     }
 
-    return (
-      window.location.hostname === 'localhost'
-      || window.location.hostname === '127.0.0.1'
-      || window.location.hostname.includes('localhost')
+    const hostname = window.location.hostname
+    const isLocal = (
+      hostname === 'localhost'
+      || hostname === '127.0.0.1'
+      || hostname.includes('localhost')
     )
+
+    console.log('[LocalDevAuth] 🔍 Проверка локального режима:', {
+      hostname,
+      isLocal,
+      fullUrl: window.location.href,
+    })
+
+    return isLocal
   })
 
   return {

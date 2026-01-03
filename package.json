@@ -80,6 +80,7 @@
     "unplugin-auto-import": "^20.1.0",
     "unplugin-vue-components": "^29.1.0",
     "vite": "npm:rolldown-vite@latest",
+    "vite-plugin-remove-console": "^2.2.0",
     "vite-plugin-vue-devtools": "^8.0.0",
     "vitest": "^3.2.4",
     "vue-tsc": "^3.0.4"

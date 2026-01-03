@@ -33,12 +33,45 @@ function parseBoolean(value: string, defaultValue: boolean = false): boolean {
   return value.toLowerCase() === 'true'
 }
 
+// Определяем production URL для локальной разработки
+function getApiBaseUrl(): string {
+  const envApiBaseUrl = import.meta.env.VITE_API_BASE_URL
+
+  // Если установлен явно, используем его
+  if (envApiBaseUrl) {
+    return envApiBaseUrl
+  }
+
+  // В production режиме используем относительные пути (работает на Vercel)
+  if (import.meta.env.PROD) {
+    return ''
+  }
+
+  // В dev режиме пытаемся определить production URL из Vercel
+  // Проверяем наличие переменной VERCEL_URL (устанавливается Vercel CLI)
+  const vercelUrl = import.meta.env.VERCEL_URL
+  if (vercelUrl) {
+    return `https://${vercelUrl}`
+  }
+
+  // Если ничего не найдено, предупреждаем в консоли
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    console.warn(
+      '[Env] ⚠️ VITE_API_BASE_URL не установлен. '
+      + 'Для локальной разработки установите переменную окружения:\n'
+      + 'VITE_API_BASE_URL=https://your-app.vercel.app\n\n'
+      + 'Или используйте Vercel CLI: vercel dev',
+    )
+  }
+
+  return ''
+}
+
 export const env: EnvConfig = {
-  // API_BASE_URL: пустая строка для относительных путей (Vercel API routes)
-  // Используется когда фронтенд и API на одном домене (например, Vercel)
+  // API_BASE_URL: пустая строка для относительных путей (Vercel API routes в production)
+  // В dev режиме должен быть установлен на production URL или использоваться vercel dev
   // Если API на другом домене, установите полный URL: https://api.example.com/api
-  // По умолчанию: '' (относительные пути, работает для Vercel API routes)
-  API_BASE_URL: getEnvVar('VITE_API_BASE_URL', ''),
+  API_BASE_URL: getApiBaseUrl(),
   API_TIMEOUT: Number.parseInt(
     getEnvVar('VITE_API_TIMEOUT', '30000'),
     10,
