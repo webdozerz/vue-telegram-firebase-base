@@ -49,10 +49,6 @@ const initials = computed(() => {
             <h2 class="u-profile-card__name">
               {{ fullName }}
             </h2>
-            <span v-if="user.is_premium" class="u-profile-card__badge">
-              <i class="pi pi-star-fill" />
-              {{ $t('pages.profile.premium') }}
-            </span>
           </div>
           <p v-if="user.username" class="u-profile-card__username">
             @{{ user.username }}

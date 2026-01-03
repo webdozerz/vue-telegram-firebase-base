@@ -106,45 +106,11 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
             </p>
           </div>
         </div>
-
-        <div v-if="user.bio" class="q-user-detail__bio">
-          <h2 class="q-user-detail__section-title">
-            {{ $t('user.detail.about') }}
-          </h2>
-          <p class="q-user-detail__bio-text">
-            {{ user.bio }}
-          </p>
-        </div>
-
-        <div v-if="user.tech_stack && user.tech_stack.length > 0" class="q-user-detail__tech">
-          <h2 class="q-user-detail__section-title">
-            {{ $t('user.detail.techStack') }}
-          </h2>
-          <div class="q-user-detail__tech-list">
-            <Tag
-              v-for="(tech, index) in user.tech_stack"
-              :key="index"
-              :value="tech"
-              class="q-user-detail__tech-tag"
-            />
-          </div>
-        </div>
-
-        <div class="q-user-detail__meta">
-          <div class="q-user-detail__meta-item">
-            <span class="q-user-detail__meta-label">
-              {{ $t('user.projectsCount') }}:
-            </span>
-            <span class="q-user-detail__meta-value">
-              {{ user.projects_count ?? 0 }}
-            </span>
-          </div>
-        </div>
       </div>
 
       <div v-if="projects && projects.length > 0" class="q-user-detail__projects">
         <h2 class="q-user-detail__section-title">
-          {{ $t('user.detail.projects') }}
+          {{ $t('user.detail.projects') }} ({{ projects.length }})
         </h2>
         <div class="q-user-detail__projects-list">
           <div
