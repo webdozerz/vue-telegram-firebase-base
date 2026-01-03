@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useProjects } from '@/shared/composables/useProjects'
 import { useUser } from '@/shared/composables/useUsers'
+import { UElectricBorder } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const route = useRoute()
@@ -76,36 +77,42 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
 
     <div v-else class="q-user-detail__content">
       <div class="q-user-detail__main">
-        <div class="q-user-detail__profile">
-          <div v-if="user.avatar_url" class="q-user-detail__avatar">
-            <img
-              :src="user.avatar_url"
-              :alt="user.display_name || user.username || ''"
-              class="q-user-detail__avatar-img"
-            >
-          </div>
-          <div v-else class="q-user-detail__avatar-placeholder">
-            {{ (user?.display_name || user?.username || 'U')[0]?.toUpperCase() || 'U' }}
-          </div>
+        <UElectricBorder
+          color="#38BDF8"
+          :thickness="2"
+          :style="{ borderRadius: 'var(--radius-m)' }"
+        >
+          <div class="q-user-detail__profile">
+            <div v-if="user.avatar_url" class="q-user-detail__avatar">
+              <img
+                :src="user.avatar_url"
+                :alt="user.display_name || user.username || ''"
+                class="q-user-detail__avatar-img"
+              >
+            </div>
+            <div v-else class="q-user-detail__avatar-placeholder">
+              {{ (user?.display_name || user?.username || 'U')[0]?.toUpperCase() || 'U' }}
+            </div>
 
-          <div class="q-user-detail__info">
-            <h1 class="q-user-detail__name">
-              {{ user.display_name || user.username || $t('common.unknownAuthor') }}
-            </h1>
-            <p
-              v-if="user.username"
-              class="q-user-detail__username"
-            >
-              @{{ user.username }}
-            </p>
-            <p
-              v-if="formattedDate"
-              class="q-user-detail__member-since"
-            >
-              {{ $t('user.detail.memberSince') }} {{ formattedDate }}
-            </p>
+            <div class="q-user-detail__info">
+              <h1 class="q-user-detail__name">
+                {{ user.display_name || user.username || $t('common.unknownAuthor') }}
+              </h1>
+              <p
+                v-if="user.username"
+                class="q-user-detail__username"
+              >
+                @{{ user.username }}
+              </p>
+              <p
+                v-if="formattedDate"
+                class="q-user-detail__member-since"
+              >
+                {{ $t('user.detail.memberSince') }} {{ formattedDate }}
+              </p>
+            </div>
           </div>
-        </div>
+        </UElectricBorder>
       </div>
 
       <div v-if="projects && projects.length > 0" class="q-user-detail__projects">
