@@ -49,6 +49,8 @@ function closeEditDialog() {
       <Button
         :label="$t('pages.profile.createProject')"
         icon="pi pi-plus"
+        size="small"
+        class="q-profile-projects__add"
         @click="openCreateDialog"
       />
     </div>
