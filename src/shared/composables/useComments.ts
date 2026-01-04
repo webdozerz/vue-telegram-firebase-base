@@ -266,39 +266,3 @@ export function useUpdateComment() {
     error: updateMutation.error,
   }
 }
-
-/**
- * Mutation для удаления комментария
- */
-export function useDeleteComment() {
-  const queryClient = useQueryClient()
-
-  const deleteMutation = useMutation({
-    mutationFn: async ({ projectId, commentId }: { projectId: string, commentId: string }) => {
-      await Comments.deleteComment(projectId, commentId)
-    },
-    onSuccess: (_data, variables) => {
-      showSuccess('project.comments.deleteSuccess')
-
-      // Инвалидируем кэш комментариев проекта
-      queryClient.invalidateQueries({ queryKey: ['comments', variables.projectId] })
-
-      // Инвалидируем кэш проекта для обновления счетчика комментариев
-      queryClient.invalidateQueries({ queryKey: ['projects', variables.projectId] })
-    },
-    onError: (error) => {
-      console.error('[Comments] ❌ Ошибка при удалении комментария:', {
-        error,
-        errorMessage: error instanceof Error ? error.message : String(error),
-      })
-      showError(error instanceof Error ? error.message : 'project.comments.deleteError')
-    },
-  })
-
-  return {
-    deleteComment: deleteMutation.mutate,
-    deleteCommentAsync: deleteMutation.mutateAsync,
-    isPending: deleteMutation.isPending,
-    error: deleteMutation.error,
-  }
-}

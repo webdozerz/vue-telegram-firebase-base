@@ -423,10 +423,7 @@ service cloud.firestore {
                              request.resource.data.replies_count >= 0)))
                         );
         
-        // Удаление комментария - автор комментария или владелец проекта
-        allow delete: if isAuthenticated() &&
-                         (resource.data.user_id == request.auth.uid ||
-                          get(/databases/$(database)/documents/projects/$(projectId)).data.owner_id == request.auth.uid);
+        // Удаление комментариев запрещено
       }
       
       // ============================================

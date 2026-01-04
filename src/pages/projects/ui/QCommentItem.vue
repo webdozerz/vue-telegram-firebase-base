@@ -3,10 +3,9 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { getAuth } from 'firebase/auth'
-import { useConfirm } from 'primevue/useconfirm'
 
 import type { IComment } from '@/api/services/projects/types'
-import { useCommentReplies, useDeleteComment } from '@/shared/composables/useComments'
+import { useCommentReplies } from '@/shared/composables/useComments'
 
 import QCommentForm from './QCommentForm.vue'
 
@@ -20,9 +19,8 @@ const props = withDefaults(defineProps<Props>(), {
   level: 0,
 })
 
-const { t, d } = useI18n()
+const { d } = useI18n()
 const router = useRouter()
-const confirm = useConfirm()
 const auth = getAuth()
 
 const isExpanded = ref(false)
@@ -34,14 +32,8 @@ const { replies, isLoading: isLoadingReplies } = useCommentReplies(
   computed(() => props.comment.id),
 )
 
-const { deleteComment, isPending: isDeleting } = useDeleteComment()
-
 const isOwner = computed(() => {
   return auth.currentUser?.uid === props.comment.user_id
-})
-
-const canDelete = computed(() => {
-  return isOwner.value || false // Владелец проекта может удалять через Security Rules
 })
 
 const formattedDate = computed(() => {
@@ -112,22 +104,6 @@ const handleReply = () => {
 
 const handleEdit = () => {
   isEditing.value = true
-}
-
-const handleDelete = () => {
-  confirm.require({
-    message: t('project.comments.deleteConfirm'),
-    header: t('project.comments.delete'),
-    icon: 'pi pi-exclamation-triangle',
-    acceptLabel: t('common.yes'),
-    rejectLabel: t('common.no'),
-    accept: () => {
-      deleteComment({
-        projectId: props.projectId,
-        commentId: props.comment.id,
-      })
-    },
-  })
 }
 
 const handleFormSuccess = () => {
@@ -225,18 +201,6 @@ const goToUser = (userId: string) => {
               :title="$t('project.comments.edit')"
               :aria-label="$t('project.comments.edit')"
               @click="handleEdit"
-            />
-            <Button
-              v-if="canDelete && !isEditing"
-              icon="pi pi-trash"
-              text
-              rounded
-              size="small"
-              severity="danger"
-              :loading="isDeleting"
-              :title="$t('project.comments.delete')"
-              :aria-label="$t('project.comments.delete')"
-              @click="handleDelete"
             />
             <Button
               v-if="comment.replies_count > 0"

@@ -126,7 +126,6 @@
     "useCreateComment": "readonly",
     "useCssModule": "readonly",
     "useCssVars": "readonly",
-    "useDeleteComment": "readonly",
     "useFavorites": "readonly",
     "useI18n": "readonly",
     "useId": "readonly",

@@ -299,76 +299,11 @@ async function updateComment(
   return sanitizeCommentData(commentData, commentDoc.id)
 }
 
-/**
- * Удалить комментарий
- * Использует транзакцию для атомарного обновления счетчиков
- * Примечание: Вложенные комментарии не удаляются автоматически, они остаются как "сироты"
- * Для полного удаления нужно сначала удалить все ответы отдельно
- */
-async function deleteComment(projectId: string, commentId: string): Promise<void> {
-  const projectRef = doc(db, 'projects', projectId)
-  const commentRef = doc(db, `projects/${projectId}/comments`, commentId)
-
-  // Сначала получаем комментарий вне транзакции для получения repliesCount
-  const commentDoc = await getDoc(commentRef)
-  if (!commentDoc.exists()) {
-    throw new Error('Comment not found')
-  }
-
-  const commentData = commentDoc.data()
-  const parentId = commentData.parent_id as string | null | undefined
-
-  return await runTransaction(db, async (transaction) => {
-    // ВСЕ ЧТЕНИЯ ДОЛЖНЫ БЫТЬ ВЫПОЛНЕНЫ ДО ВСЕХ ЗАПИСЕЙ
-
-    // Проверяем, что проект существует
-    const projectDoc = await transaction.get(projectRef)
-    if (!projectDoc.exists()) {
-      throw new Error(`Project with id ${projectId} not found`)
-    }
-
-    // Проверяем, что комментарий все еще существует
-    const commentDocInTransaction = await transaction.get(commentRef)
-    if (!commentDocInTransaction.exists()) {
-      throw new Error('Comment not found')
-    }
-
-    // Если это ответ на комментарий, читаем родительский комментарий ДО всех записей
-    let parentCommentDoc = null
-    if (parentId) {
-      const parentCommentRef = doc(db, `projects/${projectId}/comments`, parentId)
-      parentCommentDoc = await transaction.get(parentCommentRef)
-    }
-
-    // Теперь выполняем все записи
-    // Удаляем сам комментарий
-    transaction.delete(commentRef)
-
-    // Обновляем счетчик комментариев в проекте
-    // Учитываем только сам комментарий, ответы остаются (их можно удалить отдельно)
-    transaction.update(projectRef, {
-      comments_count: increment(-1),
-    })
-
-    // Если это ответ на комментарий, уменьшаем счетчик ответов у родителя
-    if (parentId && parentCommentDoc?.exists()) {
-      const parentCommentRef = doc(db, `projects/${projectId}/comments`, parentId)
-      const currentRepliesCount = (parentCommentDoc.data().replies_count as number) || 0
-      if (currentRepliesCount > 0) {
-        transaction.update(parentCommentRef, {
-          replies_count: increment(-1),
-        })
-      }
-    }
-  })
-}
-
 const Comments = {
   getComments,
   getCommentReplies,
   createComment,
   updateComment,
-  deleteComment,
 }
 
 export default Comments
