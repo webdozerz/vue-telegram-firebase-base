@@ -6,6 +6,7 @@ import { getAuth } from 'firebase/auth'
 
 import type { IComment } from '@/api/services/projects/types'
 import { useCommentReplies } from '@/shared/composables/useComments'
+import { ROUTE_PATH_USERS } from '@/shared/constants'
 
 import QCommentForm from './QCommentForm.vue'
 
@@ -117,7 +118,7 @@ const handleFormCancel = () => {
 }
 
 const goToUser = (userId: string) => {
-  router.push(`/users/${userId}`)
+  router.push(`${ROUTE_PATH_USERS}/${userId}`)
 }
 </script>
 

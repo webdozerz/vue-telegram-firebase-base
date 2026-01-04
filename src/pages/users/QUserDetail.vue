@@ -3,8 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { useBackButton } from '@/shared/composables/useBackButton'
 import { useProjects } from '@/shared/composables/useProjects'
 import { useUser } from '@/shared/composables/useUsers'
+import { ROUTE_PATH_PROJECTS } from '@/shared/constants'
 import { UElectricBorder } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
@@ -41,12 +43,16 @@ const formattedDate = computed(() => {
   return d(date, 'medium')
 })
 
+useBackButton({
+  autoShow: true,
+})
+
 const goBack = () => {
   router.back()
 }
 
 const goToProject = (projectId: string) => {
-  router.push(`/projects/${projectId}`)
+  router.push(`${ROUTE_PATH_PROJECTS}/${projectId}`)
 }
 
 const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)

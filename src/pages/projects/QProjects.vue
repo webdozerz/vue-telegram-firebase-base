@@ -5,6 +5,7 @@ import {
   useRecentProjects,
   useTopProjectsByRating,
 } from '@/shared/composables/useProjects'
+import { ROUTE_PATH_PROJECTS } from '@/shared/constants'
 import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
@@ -23,7 +24,7 @@ const {
 } = useTopProjectsByRating()
 
 const goToProject = (projectId: string) => {
-  router.push(`/projects/${projectId}`)
+  router.push(`${ROUTE_PATH_PROJECTS}/${projectId}`)
 }
 </script>
 

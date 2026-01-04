@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useFavorites } from '@/shared/composables/useFavorites'
+import { ROUTE_PATH_PROJECTS } from '@/shared/constants'
 import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 import { useAuthStore } from '@/stores/modules/auth'
@@ -16,7 +17,7 @@ const userId = computed(() => user.value?.id ? String(user.value.id) : undefined
 const { favorites, isLoading, removeFavorite } = useFavorites(userId)
 
 const goToProject = (projectId: string) => {
-  router.push(`/projects/${projectId}`)
+  router.push(`${ROUTE_PATH_PROJECTS}/${projectId}`)
 }
 
 const handleToggleFavorite = (projectId: string, event: Event) => {
