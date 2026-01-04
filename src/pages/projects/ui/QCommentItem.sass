@@ -26,6 +26,36 @@
       background: linear-gradient(180deg, var(--glass-border), transparent)
       opacity: 0.5
 
+  // Уменьшаем отступы для глубокой вложенности
+  &--level-1
+    margin-left: var(--spacing-24)
+
+    &::before
+      left: calc(-1 * var(--spacing-24))
+
+  &--level-2,
+  &--level-3
+    margin-left: var(--spacing-16)
+
+    &::before
+      left: calc(-1 * var(--spacing-16))
+
+  &--level-4,
+  &--level-5,
+  &--level-6
+    margin-left: var(--spacing-12)
+
+    &::before
+      left: calc(-1 * var(--spacing-12))
+
+  // Для очень глубокой вложенности используем минимальные отступы
+  &--level-7,
+  &[class*="--level-"]
+    margin-left: var(--spacing-8)
+
+    &::before
+      left: calc(-1 * var(--spacing-8))
+
   &__card
     :deep(.p-card-body)
       padding: 0 !important
@@ -58,6 +88,27 @@
     align-items: flex-start
     gap: var(--spacing-12)
     flex-wrap: wrap
+
+  // Улучшаем адаптивность заголовка для вложенных комментариев
+  &--nested &__header
+    @media (max-width: 768px)
+      flex-direction: column
+      align-items: flex-start
+      gap: var(--spacing-8)
+
+  // Для глубокой вложенности делаем заголовок более компактным
+  &--level-2 &__header,
+  &--level-3 &__header
+    gap: var(--spacing-8)
+
+  &--level-4 &__header,
+  &--level-5 &__header,
+  &--level-6 &__header,
+  &--level-7 &__header,
+  &[class*="--level-"] &__header
+    flex-direction: column
+    align-items: flex-start
+    gap: var(--spacing-6)
 
   &__user
     display: flex
@@ -109,6 +160,21 @@
     font-size: var(--font-size-paragraph-xs)
     color: var(--text-secondary)
     flex-shrink: 0
+    flex-wrap: wrap
+
+  // Делаем мета-информацию более компактной для вложенных комментариев
+  &--level-2 &__meta,
+  &--level-3 &__meta
+    gap: var(--spacing-6)
+    font-size: var(--font-size-paragraph-xxs)
+
+  &--level-4 &__meta,
+  &--level-5 &__meta,
+  &--level-6 &__meta,
+  &--level-7 &__meta,
+  &[class*="--level-"] &__meta
+    gap: var(--spacing-4)
+    font-size: var(--font-size-paragraph-xxs)
 
   &__date
     white-space: nowrap
@@ -121,6 +187,24 @@
       padding: var(--spacing-2) var(--spacing-6)
       height: auto
       font-style: italic
+      white-space: nowrap
+      flex-shrink: 0
+
+  // Делаем чип "отредактировано" более компактным для вложенных комментариев
+  &--level-2 &__edited-chip,
+  &--level-3 &__edited-chip
+    :deep(.p-chip)
+      font-size: var(--font-size-paragraph-xxs)
+      padding: var(--spacing-2) var(--spacing-4)
+
+  &--level-4 &__edited-chip,
+  &--level-5 &__edited-chip,
+  &--level-6 &__edited-chip,
+  &--level-7 &__edited-chip,
+  &[class*="--level-"] &__edited-chip
+    :deep(.p-chip)
+      font-size: var(--font-size-paragraph-xxs)
+      padding: var(--spacing-2) var(--spacing-3)
 
   &__text
     font-size: var(--font-size-paragraph-s)
@@ -175,6 +259,18 @@
       background: linear-gradient(180deg, var(--glass-border), transparent)
       opacity: 0.3
 
+  // Уменьшаем отступы для ответов в глубокой вложенности
+  &--level-2 &__replies,
+  &--level-3 &__replies
+    padding-left: var(--spacing-12)
+
+  &--level-4 &__replies,
+  &--level-5 &__replies,
+  &--level-6 &__replies,
+  &--level-7 &__replies,
+  &[class*="--level-"] &__replies
+    padding-left: var(--spacing-8)
+
   &__replies-loading
     padding: var(--spacing-16)
     text-align: center
@@ -192,10 +288,57 @@
       &::before
         left: calc(-1 * var(--spacing-16))
 
+    &--level-1
+      margin-left: var(--spacing-16)
+
+      &::before
+        left: calc(-1 * var(--spacing-16))
+
+    &--level-2,
+    &--level-3
+      margin-left: var(--spacing-12)
+
+      &::before
+        left: calc(-1 * var(--spacing-12))
+
+    &--level-4,
+    &--level-5,
+    &--level-6,
+    &--level-7,
+    &[class*="--level-"]
+      margin-left: var(--spacing-8)
+
+      &::before
+        left: calc(-1 * var(--spacing-8))
+
     &__card
       :deep(.p-card-body)
         padding: var(--spacing-12)
 
+    // Уменьшаем padding для глубокой вложенности на мобильных
+    &--level-3 &__card,
+    &--level-4 &__card,
+    &--level-5 &__card,
+    &--level-6 &__card,
+    &--level-7 &__card,
+    &[class*="--level-"] &__card
+      :deep(.p-card-body)
+        padding: var(--spacing-8)
+
+      :deep(.p-card-content)
+        padding: var(--spacing-12)
+
     &__replies
       padding-left: var(--spacing-12)
+
+    &--level-2 &__replies,
+    &--level-3 &__replies
+      padding-left: var(--spacing-8)
+
+    &--level-4 &__replies,
+    &--level-5 &__replies,
+    &--level-6 &__replies,
+    &--level-7 &__replies,
+    &[class*="--level-"] &__replies
+      padding-left: var(--spacing-6)
 

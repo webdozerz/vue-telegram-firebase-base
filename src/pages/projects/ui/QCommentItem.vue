@@ -146,7 +146,7 @@ const goToUser = (userId: string) => {
 </script>
 
 <template>
-  <div class="q-comment-item" :class="{ 'q-comment-item--nested': level > 0 }">
+  <div class="q-comment-item" :class="{ 'q-comment-item--nested': level > 0, [`q-comment-item--level-${level}`]: level > 0 }">
     <Card class="q-comment-item__card">
       <template #content>
         <div class="q-comment-item__content">
