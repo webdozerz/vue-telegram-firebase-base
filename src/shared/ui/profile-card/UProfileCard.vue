@@ -55,12 +55,6 @@ const initials = computed(() => {
           </p>
         </div>
       </div>
-      <div class="u-profile-card__details">
-        <div class="u-profile-card__detail-item">
-          <span class="u-profile-card__detail-label">{{ $t('pages.profile.userId') }}:</span>
-          <span class="u-profile-card__detail-value">{{ user.id }}</span>
-        </div>
-      </div>
     </div>
   </UElectricBorder>
 </template>
