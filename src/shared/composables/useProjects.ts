@@ -182,9 +182,11 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
       console.log('[Projects] 🔄 Инвалидация кэша бесконечных списков проектов')
       queryClient.invalidateQueries({ queryKey: ['projects', 'all-infinite'] })
       queryClient.invalidateQueries({ queryKey: ['projects', 'top-by-rating-infinite'] })
-      // Инвалидируем кэш пользователей, так как projects_count мог измениться
-      console.log('[Projects] 🔄 Инвалидация кэша пользователей после создания проекта')
-      queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
+      // Инвалидируем кэш конкретного пользователя, так как projects_count мог измениться
+      if (id) {
+        console.log('[Projects] 🔄 Инвалидация кэша пользователя после создания проекта:', id)
+        queryClient.invalidateQueries({ queryKey: ['users', id] })
+      }
     },
     onError: (error, variables) => {
       console.error('[Projects] ❌ Mutation: ошибка при создании проекта:', {
@@ -227,8 +229,11 @@ export function useProjects(ownerId?: string | Ref<string | undefined> | Compute
       // Инвалидируем бесконечные списки проектов
       queryClient.invalidateQueries({ queryKey: ['projects', 'all-infinite'] })
       queryClient.invalidateQueries({ queryKey: ['projects', 'top-by-rating-infinite'] })
-      // Инвалидируем кэш пользователей, так как projects_count мог измениться
-      queryClient.invalidateQueries({ queryKey: ['users', 'all'] })
+      // Инвалидируем кэш конкретного пользователя, так как projects_count мог измениться
+      if (id) {
+        console.log('[Projects] 🔄 Инвалидация кэша пользователя после удаления проекта:', id)
+        queryClient.invalidateQueries({ queryKey: ['users', id] })
+      }
     },
   })
 

@@ -15,11 +15,6 @@ const navItems = [
     key: 'search',
   },
   {
-    path: '/users',
-    icon: 'pi-users',
-    key: 'users',
-  },
-  {
     path: '/profile',
     icon: 'pi-user',
     key: 'profile',

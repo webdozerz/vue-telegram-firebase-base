@@ -42,7 +42,7 @@ const formattedDate = computed(() => {
 })
 
 const goBack = () => {
-  router.push('/users')
+  router.back()
 }
 
 const goToProject = (projectId: string) => {

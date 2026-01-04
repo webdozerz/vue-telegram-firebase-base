@@ -114,7 +114,6 @@
     "unref": "readonly",
     "useAllProjects": "readonly",
     "useAllProjectsInfinite": "readonly",
-    "useAllUsers": "readonly",
     "useAttrs": "readonly",
     "useAuth": "readonly",
     "useAuthStore": "readonly",
