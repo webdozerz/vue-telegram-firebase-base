@@ -102,12 +102,14 @@ const isAuthenticated = computed(() => !!auth.currentUser)
       </div>
 
       <div v-else class="q-project-comments__list">
-        <QCommentItem
-          v-for="comment in comments"
-          :key="comment.id"
-          :comment="comment"
-          :project-id="projectId"
-        />
+        <TransitionGroup name="comment-list" tag="div" class="q-project-comments__list-wrapper">
+          <QCommentItem
+            v-for="comment in comments"
+            :key="comment.id"
+            :comment="comment"
+            :project-id="projectId"
+          />
+        </TransitionGroup>
       </div>
 
       <div v-if="hasNextPage" class="q-project-comments__load-more">

@@ -1,112 +1,154 @@
 @use '@/styles/_breakpoints' as *
 
 .q-comment-item
-  padding: var(--spacing-10)
-  border-bottom: var(--border-width-thin) solid var(--glass-border)
-  transition: background-color var(--transition-base)
+  margin-bottom: var(--spacing-12)
+  transition: transform var(--transition-base), opacity var(--transition-base)
 
-  &:hover
-    background-color: var(--glass-bg-hover)
+  &:last-child
+    margin-bottom: 0
+
+  :deep(.p-card)
+      background: transparent !important
+      border: none
+      box-shadow: none
 
   &--nested
     margin-left: var(--spacing-24)
-    border-left: 2px solid var(--glass-border)
-    padding-left: var(--spacing-12)
+    position: relative
+
+    &::before
+      content: ''
+      position: absolute
+      left: calc(-1 * var(--spacing-24))
+      top: 0
+      bottom: 0
+      width: 2px
+      background: linear-gradient(180deg, var(--glass-border), transparent)
+      opacity: 0.5
+
+  &__card
+    :deep(.p-card-body)
+      padding: 0 !important
+      background: var(--glass-bg) !important
+      backdrop-filter: blur(var(--glass-blur))
+      -webkit-backdrop-filter: blur(var(--glass-blur))
+      border: var(--border-width-thin) solid var(--glass-border)
+      border-radius: var(--radius-m)
+      box-shadow: var(--glass-shadow)
+      transition: all var(--transition-base)
+
+      @supports not (backdrop-filter: blur(1px))
+        background: var(--bg-filled)
+
+      &:hover
+        border-color: var(--glass-border-hover)
+        box-shadow: var(--glass-shadow-hover)
+
+    :deep(.p-card-content)
+      padding: var(--spacing-16)
 
   &__content
     display: flex
     flex-direction: column
-    gap: var(--spacing-8)
+    gap: var(--spacing-12)
 
   &__header
     display: flex
     justify-content: space-between
     align-items: flex-start
-    gap: var(--spacing-8)
+    gap: var(--spacing-12)
     flex-wrap: wrap
 
   &__user
     display: flex
     align-items: center
-    gap: var(--spacing-8)
+    gap: var(--spacing-10)
     cursor: pointer
     transition: opacity var(--transition-base)
+    flex: 1
+    min-width: 0
 
     &:hover
       opacity: var(--opacity-hover)
 
-  &__avatar,
-  &__avatar-placeholder
-    width: 32px
-    height: 32px
-    border-radius: var(--radius-full)
+  &__avatar
     flex-shrink: 0
-    overflow: hidden
-    background: var(--bg-disabled)
-    display: flex
-    align-items: center
-    justify-content: center
-    border: 1px solid var(--glass-border)
-    transition: all var(--transition-base)
+    transition: transform var(--transition-base)
 
-  &__avatar-img
-    width: 100%
-    height: 100%
-    object-fit: cover
-
-  &__avatar-placeholder
-    font-size: var(--font-size-paragraph-xs)
-    font-weight: var(--font-weight-semibold)
-    color: var(--text-secondary)
+    &:hover
+      transform: scale(1.05)
 
   &__user-info
     display: flex
     flex-direction: column
     gap: var(--spacing-2)
+    min-width: 0
+    flex: 1
 
   &__user-name
     font-size: var(--font-size-paragraph-s)
     font-weight: var(--font-weight-semibold)
     color: var(--text-primary)
+    line-height: var(--line-height-tight)
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
 
   &__user-username
     font-size: var(--font-size-paragraph-xs)
     color: var(--text-secondary)
+    line-height: var(--line-height-tight)
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
 
   &__meta
     display: flex
     align-items: center
-    gap: var(--spacing-6)
+    gap: var(--spacing-8)
     font-size: var(--font-size-paragraph-xs)
     color: var(--text-secondary)
+    flex-shrink: 0
 
   &__date
     white-space: nowrap
 
-  &__edited
-    font-style: italic
-    opacity: var(--opacity-disabled)
+  &__edited-chip
+    :deep(.p-chip)
+      background: var(--bg-disabled)
+      color: var(--text-secondary)
+      font-size: var(--font-size-paragraph-xs)
+      padding: var(--spacing-2) var(--spacing-6)
+      height: auto
+      font-style: italic
 
   &__text
     font-size: var(--font-size-paragraph-s)
     color: var(--text-primary)
-    line-height: var(--line-height-normal)
+    line-height: var(--line-height-relaxed)
     white-space: pre-wrap
     word-break: break-word
+    padding: var(--spacing-8) 0
 
   &__actions
     display: flex
     gap: var(--spacing-4)
     flex-wrap: wrap
     align-items: center
+    padding-top: var(--spacing-4)
+    border-top: var(--border-width-thin) solid var(--glass-border)
 
     :deep(.p-button)
-      padding: var(--spacing-6)
+      padding: var(--spacing-6) var(--spacing-8)
       font-size: var(--font-size-paragraph-xs)
       min-height: auto
       height: auto
       width: auto
       min-width: auto
+      transition: all var(--transition-base)
+
+      &:hover
+        transform: translateY(-1px)
 
       .p-button-icon
         font-size: var(--font-size-paragraph-s)
@@ -116,18 +158,44 @@
       transform: scaleX(-1)
 
   &__replies
-    margin-top: var(--spacing-10)
-    padding-top: var(--spacing-10)
-    border-top: var(--border-width-thin) solid var(--glass-border)
+    margin-top: var(--spacing-16)
+    padding-left: var(--spacing-16)
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-12)
+    position: relative
+
+    &::before
+      content: ''
+      position: absolute
+      left: 0
+      top: 0
+      bottom: 0
+      width: 2px
+      background: linear-gradient(180deg, var(--glass-border), transparent)
+      opacity: 0.3
 
   &__replies-loading
-    padding: var(--spacing-10)
+    padding: var(--spacing-16)
     text-align: center
     color: var(--text-secondary)
     font-size: var(--font-size-paragraph-xs)
+    display: flex
+    align-items: center
+    justify-content: center
+    gap: var(--spacing-8)
 
   @include B_576
     &--nested
-      margin-left: var(--spacing-12)
-      padding-left: var(--spacing-8)
+      margin-left: var(--spacing-16)
+
+      &::before
+        left: calc(-1 * var(--spacing-16))
+
+    &__card
+      :deep(.p-card-body)
+        padding: var(--spacing-12)
+
+    &__replies
+      padding-left: var(--spacing-12)
 

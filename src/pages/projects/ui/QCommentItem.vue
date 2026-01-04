@@ -61,7 +61,7 @@ const formattedDate = computed(() => {
   else {
     date = new Date()
   }
-  return d(date, 'short')
+  return d(date, 'datetime')
 })
 
 const isEdited = computed(() => {
@@ -147,111 +147,123 @@ const goToUser = (userId: string) => {
 
 <template>
   <div class="q-comment-item" :class="{ 'q-comment-item--nested': level > 0 }">
-    <div class="q-comment-item__content">
-      <div class="q-comment-item__header">
-        <div
-          class="q-comment-item__user"
-          @click="goToUser(comment.user_id)"
-        >
-          <div v-if="comment.user_avatar_url" class="q-comment-item__avatar">
-            <img
-              :src="comment.user_avatar_url"
-              :alt="comment.user_display_name"
-              class="q-comment-item__avatar-img"
+    <Card class="q-comment-item__card">
+      <template #content>
+        <div class="q-comment-item__content">
+          <div class="q-comment-item__header">
+            <div
+              class="q-comment-item__user"
+              @click="goToUser(comment.user_id)"
             >
+              <Avatar
+                v-if="comment.user_avatar_url"
+                :image="comment.user_avatar_url"
+                :alt="comment.user_display_name"
+                shape="circle"
+                size="normal"
+                class="q-comment-item__avatar"
+              />
+              <Avatar
+                v-else
+                :label="(comment.user_display_name || comment.user_username || 'U')[0]?.toUpperCase() || 'U'"
+                shape="circle"
+                size="normal"
+                class="q-comment-item__avatar"
+              />
+              <div class="q-comment-item__user-info">
+                <span class="q-comment-item__user-name">
+                  {{ comment.user_display_name || comment.user_username || $t('common.unknownAuthor') }}
+                </span>
+                <span v-if="comment.user_username" class="q-comment-item__user-username">
+                  @{{ comment.user_username }}
+                </span>
+              </div>
+            </div>
+            <div class="q-comment-item__meta">
+              <span class="q-comment-item__date">{{ formattedDate }}</span>
+              <Chip
+                v-if="isEdited"
+                :label="$t('project.comments.edited')"
+                size="small"
+                class="q-comment-item__edited-chip"
+              />
+            </div>
           </div>
-          <div v-else class="q-comment-item__avatar-placeholder">
-            {{ (comment.user_display_name || comment.user_username || 'U')[0]?.toUpperCase() || 'U' }}
+
+          <div v-if="!isEditing" class="q-comment-item__text">
+            {{ comment.content }}
           </div>
-          <div class="q-comment-item__user-info">
-            <span class="q-comment-item__user-name">
-              {{ comment.user_display_name || comment.user_username || $t('common.unknownAuthor') }}
-            </span>
-            <span v-if="comment.user_username" class="q-comment-item__user-username">
-              @{{ comment.user_username }}
-            </span>
+
+          <QCommentForm
+            v-else
+            :project-id="projectId"
+            :comment-id="comment.id"
+            :initial-content="comment.content"
+            @success="handleFormSuccess"
+            @cancel="handleFormCancel"
+          />
+
+          <div class="q-comment-item__actions">
+            <Button
+              v-if="!isReplying && !isEditing"
+              icon="pi pi-reply"
+              text
+              rounded
+              size="small"
+              :disabled="!auth.currentUser"
+              :title="$t('project.comments.reply')"
+              :aria-label="$t('project.comments.reply')"
+              class="q-comment-item__reply-button"
+              @click="handleReply"
+            />
+            <Button
+              v-if="isOwner && !isEditing"
+              icon="pi pi-pencil"
+              text
+              rounded
+              size="small"
+              :title="$t('project.comments.edit')"
+              :aria-label="$t('project.comments.edit')"
+              @click="handleEdit"
+            />
+            <Button
+              v-if="canDelete && !isEditing"
+              icon="pi pi-trash"
+              text
+              rounded
+              size="small"
+              severity="danger"
+              :loading="isDeleting"
+              :title="$t('project.comments.delete')"
+              :aria-label="$t('project.comments.delete')"
+              @click="handleDelete"
+            />
+            <Button
+              v-if="comment.replies_count > 0"
+              :icon="isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+              text
+              rounded
+              size="small"
+              :title="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
+              :aria-label="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
+              @click="toggleReplies"
+            />
           </div>
+
+          <QCommentForm
+            v-if="isReplying"
+            :project-id="projectId"
+            :parent-id="comment.id"
+            @success="handleFormSuccess"
+            @cancel="handleFormCancel"
+          />
         </div>
-        <div class="q-comment-item__meta">
-          <span class="q-comment-item__date">{{ formattedDate }}</span>
-          <span v-if="isEdited" class="q-comment-item__edited">
-            {{ $t('project.comments.edited') }}
-          </span>
-        </div>
-      </div>
-
-      <div v-if="!isEditing" class="q-comment-item__text">
-        {{ comment.content }}
-      </div>
-
-      <QCommentForm
-        v-else
-        :project-id="projectId"
-        :comment-id="comment.id"
-        :initial-content="comment.content"
-        @success="handleFormSuccess"
-        @cancel="handleFormCancel"
-      />
-
-      <div class="q-comment-item__actions">
-        <Button
-          v-if="!isReplying && !isEditing"
-          icon="pi pi-reply"
-          text
-          rounded
-          size="small"
-          :disabled="!auth.currentUser"
-          :title="$t('project.comments.reply')"
-          :aria-label="$t('project.comments.reply')"
-          class="q-comment-item__reply-button"
-          @click="handleReply"
-        />
-        <Button
-          v-if="isOwner && !isEditing"
-          icon="pi pi-pencil"
-          text
-          rounded
-          size="small"
-          :title="$t('project.comments.edit')"
-          :aria-label="$t('project.comments.edit')"
-          @click="handleEdit"
-        />
-        <Button
-          v-if="canDelete && !isEditing"
-          icon="pi pi-trash"
-          text
-          rounded
-          size="small"
-          severity="danger"
-          :loading="isDeleting"
-          :title="$t('project.comments.delete')"
-          :aria-label="$t('project.comments.delete')"
-          @click="handleDelete"
-        />
-        <Button
-          v-if="comment.replies_count > 0"
-          :icon="isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-          text
-          rounded
-          size="small"
-          :title="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
-          :aria-label="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
-          @click="toggleReplies"
-        />
-      </div>
-
-      <QCommentForm
-        v-if="isReplying"
-        :project-id="projectId"
-        :parent-id="comment.id"
-        @success="handleFormSuccess"
-        @cancel="handleFormCancel"
-      />
-    </div>
+      </template>
+    </Card>
 
     <div v-if="isExpanded && comment.replies_count > 0" class="q-comment-item__replies">
       <div v-if="isLoadingReplies" class="q-comment-item__replies-loading">
-        {{ $t('common.loading') }}
+        <span>{{ $t('common.loading') }}</span>
       </div>
       <QCommentItem
         v-for="reply in replies"

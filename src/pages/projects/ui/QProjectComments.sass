@@ -80,7 +80,27 @@
   &__list
     display: flex
     flex-direction: column
+
+  &__list-wrapper
+    display: flex
+    flex-direction: column
     gap: 0
+
+// Анимации для списка комментариев
+.comment-list-enter-active,
+.comment-list-leave-active
+  transition: all var(--transition-smooth)
+
+.comment-list-enter-from
+  opacity: 0
+  transform: translateY(-10px)
+
+.comment-list-leave-to
+  opacity: 0
+  transform: translateY(-10px)
+
+.comment-list-move
+  transition: transform var(--transition-smooth)
 
   &__load-more
     display: flex

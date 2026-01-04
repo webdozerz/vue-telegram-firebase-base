@@ -11,8 +11,10 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    Avatar: typeof import('primevue/avatar')['default']
     Button: typeof import('primevue/button')['default']
     Calendar: typeof import('primevue/calendar')['default']
+    Card: typeof import('primevue/card')['default']
     Chip: typeof import('primevue/chip')['default']
     Dialog: typeof import('primevue/dialog')['default']
     ElectricBorder: typeof import('./src/shared/ui/electric-border/ElectricBorder.vue')['default']
@@ -23,6 +25,7 @@ declare module 'vue' {
     LayoutMain: typeof import('./src/layouts/LayoutMain.vue')['default']
     MultiSelect: typeof import('primevue/multiselect')['default']
     OverlayPanel: typeof import('primevue/overlaypanel')['default']
+    ProgressSpinner: typeof import('primevue/progressspinner')['default']
     QCommentForm: typeof import('./src/pages/projects/ui/QCommentForm.vue')['default']
     QCommentItem: typeof import('./src/pages/projects/ui/QCommentItem.vue')['default']
     QProfile: typeof import('./src/pages/profile/QProfile.vue')['default']
