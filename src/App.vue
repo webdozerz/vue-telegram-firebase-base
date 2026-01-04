@@ -3,6 +3,7 @@ import type { Component } from 'vue'
 import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useMiniApp, useViewport } from 'vue-tg'
+import ConfirmDialog from 'primevue/confirmdialog'
 
 import { useAuth } from '@/shared/composables/useAuth'
 import useTelegram from '@/shared/composables/useTelegram'
@@ -79,6 +80,7 @@ onMounted(async () => {
         },
       }"
     />
+    <ConfirmDialog />
   </Teleport>
 </template>
 

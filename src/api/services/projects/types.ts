@@ -68,3 +68,39 @@ export interface IPaginatedResponse<T> {
 
 export type TSortOrder = 'created_at' | 'score_count' | 'score_avg'
 export type TSortDirection = 'asc' | 'desc'
+
+export interface IComment {
+  id: string
+  project_id: string
+  user_id: string
+  content: string
+  parent_id?: string | null
+  created_at: Timestamp | Date
+  updated_at: Timestamp | Date
+  likes_count: number
+  replies_count: number
+  // Денормализация для быстрого отображения
+  user_display_name: string
+  user_avatar_url?: string | null
+  user_username?: string | null
+}
+
+export interface ICreateComment {
+  project_id: string
+  user_id: string
+  content: string
+  parent_id?: string | null
+  created_at: Timestamp
+  updated_at: Timestamp
+  likes_count: number
+  replies_count: number
+  // Денормализация
+  user_display_name: string
+  user_avatar_url?: string | null
+  user_username?: string | null
+}
+
+export interface IUpdateComment {
+  content: string
+  updated_at: Timestamp
+}

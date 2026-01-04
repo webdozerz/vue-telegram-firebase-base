@@ -193,6 +193,10 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
         </div>
       </div>
 
+      <div class="q-project-detail__comments">
+        <QProjectComments :project-id="projectId" />
+      </div>
+
       <div v-if="owner" class="q-project-detail__owner">
         <h2 class="q-project-detail__section-title">
           {{ $t('project.detail.owner') }}

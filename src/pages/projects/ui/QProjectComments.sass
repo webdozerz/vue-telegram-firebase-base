@@ -1,0 +1,98 @@
+@use '@/styles/_breakpoints' as *
+
+.q-project-comments
+  background: var(--glass-bg)
+  backdrop-filter: blur(var(--glass-blur))
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+  border: var(--border-width-thin) solid var(--glass-border)
+  border-radius: var(--radius-m)
+  padding: var(--spacing-16)
+  box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
+  position: relative
+  overflow: hidden
+  animation: slide-up 0.5s ease-out 0.2s backwards
+
+  @supports not (backdrop-filter: blur(1px))
+    background: var(--bg-filled)
+
+  &::before
+    content: ''
+    position: absolute
+    top: 0
+    left: 0
+    right: 0
+    height: 1px
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)
+
+  &__header
+    display: flex
+    justify-content: space-between
+    align-items: center
+    gap: var(--spacing-12)
+    margin-bottom: var(--spacing-12)
+    cursor: pointer
+
+  &__title
+    font-size: var(--font-size-subtitle-m)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0
+    letter-spacing: var(--letter-spacing-tight)
+
+  &__count
+    font-weight: var(--font-weight-normal)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-s)
+
+  &__content
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-12)
+
+  &__add-button
+    display: flex
+    justify-content: flex-start
+
+    :deep(.p-button)
+      padding: var(--spacing-4) var(--spacing-8)
+      font-size: var(--font-size-paragraph-xs)
+      min-height: auto
+      height: auto
+
+  &__loading,
+  &__error,
+  &__empty
+    text-align: center
+    padding: var(--spacing-24)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-s)
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-12)
+    align-items: center
+
+    :deep(.p-button)
+      padding: var(--spacing-4) var(--spacing-8)
+      font-size: var(--font-size-paragraph-xs)
+      min-height: auto
+      height: auto
+
+  &__list
+    display: flex
+    flex-direction: column
+    gap: 0
+
+  &__load-more
+    display: flex
+    justify-content: center
+    padding-top: var(--spacing-10)
+
+    :deep(.p-button)
+      padding: var(--spacing-4) var(--spacing-8)
+      font-size: var(--font-size-paragraph-xs)
+      min-height: auto
+      height: auto
+
+  @include B_576
+    padding: var(--spacing-12)
+

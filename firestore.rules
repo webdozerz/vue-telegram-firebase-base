@@ -192,10 +192,14 @@ service cloud.firestore {
                        (!('score_avg' in request.resource.data) || 
                         request.resource.data.score_avg is number) &&
                        (!('score_count' in request.resource.data) || 
-                        request.resource.data.score_count is int);
+                        request.resource.data.score_count is int) &&
+                       (!('comments_count' in request.resource.data) || 
+                        request.resource.data.comments_count is int &&
+                        request.resource.data.comments_count >= 0);
       
       // Обновление проекта - только владелец
       // ИЛИ обновление только счетчиков рейтинга (score_count, score_avg) - любой авторизованный пользователь
+      // ИЛИ обновление только счетчика комментариев (comments_count) - любой авторизованный пользователь
       allow update: if isAuthenticated() &&
                       (
                         // Владелец может обновлять все поля (кроме owner_id и created_at)
@@ -233,7 +237,27 @@ service cloud.firestore {
                          request.resource.data.score_count is int &&
                          request.resource.data.score_count >= 0 &&
                          request.resource.data.score_avg is number &&
-                         request.resource.data.score_avg >= 0)
+                         request.resource.data.score_avg >= 0 &&
+                         (!('comments_count' in request.resource.data) || 
+                          (request.resource.data.comments_count is int &&
+                           request.resource.data.comments_count >= 0)))
+                        ||
+                        // Любой авторизованный пользователь может обновлять только счетчик комментариев
+                        (// owner_id и created_at не изменяются
+                         request.resource.data.owner_id == resource.data.owner_id &&
+                         request.resource.data.created_at == resource.data.created_at &&
+                         // Все остальные поля не изменяются (кроме comments_count)
+                         (!('title' in request.resource.data) || request.resource.data.title == resource.data.title) &&
+                         (!('description' in request.resource.data) || request.resource.data.description == resource.data.description) &&
+                         (!('language' in request.resource.data) || request.resource.data.language == resource.data.language) &&
+                         (!('demo_url' in request.resource.data) || request.resource.data.demo_url == resource.data.demo_url) &&
+                         (!('repo_url' in request.resource.data) || request.resource.data.repo_url == resource.data.repo_url) &&
+                         (!('score_count' in request.resource.data) || request.resource.data.score_count == resource.data.score_count) &&
+                         (!('score_avg' in request.resource.data) || request.resource.data.score_avg == resource.data.score_avg) &&
+                         // Валидация счетчика комментариев (разрешаем как обычное значение, так и increment через трансформацию)
+                         (!('comments_count' in request.resource.data) || 
+                          (request.resource.data.comments_count is int &&
+                           request.resource.data.comments_count >= 0)))
                       );
       
       // Удаление проекта - только владелец
@@ -332,7 +356,26 @@ service cloud.firestore {
                          request.resource.data.content.size() <= 5000 &&
                          // Валидация parent_id если указан (для вложенных комментариев)
                          (!('parent_id' in request.resource.data) || 
-                          request.resource.data.parent_id is string);
+                          request.resource.data.parent_id == null ||
+                          request.resource.data.parent_id is string) &&
+                         // Валидация опциональных полей
+                         (!('updated_at' in request.resource.data) || 
+                          request.resource.data.updated_at is timestamp) &&
+                         (!('likes_count' in request.resource.data) || 
+                          (request.resource.data.likes_count is int &&
+                           request.resource.data.likes_count >= 0)) &&
+                         (!('replies_count' in request.resource.data) || 
+                          (request.resource.data.replies_count is int &&
+                           request.resource.data.replies_count >= 0)) &&
+                         (!('user_display_name' in request.resource.data) || 
+                          request.resource.data.user_display_name == null ||
+                          request.resource.data.user_display_name is string) &&
+                         (!('user_avatar_url' in request.resource.data) || 
+                          request.resource.data.user_avatar_url == null ||
+                          request.resource.data.user_avatar_url is string) &&
+                         (!('user_username' in request.resource.data) || 
+                          request.resource.data.user_username == null ||
+                          request.resource.data.user_username is string);
         
         // Обновление комментария - только автор комментария
         allow update: if isAuthenticated() &&
@@ -352,9 +395,10 @@ service cloud.firestore {
                         (!('updated_at' in request.resource.data) || 
                          request.resource.data.updated_at is timestamp);
         
-        // Удаление комментария - только автор комментария
+        // Удаление комментария - автор комментария или владелец проекта
         allow delete: if isAuthenticated() &&
-                         resource.data.user_id == request.auth.uid;
+                         (resource.data.user_id == request.auth.uid ||
+                          get(/databases/$(database)/documents/projects/$(projectId)).data.owner_id == request.auth.uid);
       }
       
       // ============================================

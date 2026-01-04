@@ -10,7 +10,9 @@
     "loadMore": "Load more",
     "user": "User",
     "unknownAuthor": "Unknown author",
-    "noTitle": "No title"
+    "noTitle": "No title",
+    "yes": "Yes",
+    "no": "No"
   },
   "navigation": {
     "home": "Home",
@@ -109,6 +111,30 @@
       "ratingError": "Error rating project",
       "ratingSuccess": "Project rated successfully",
       "ratingRemoved": "Rating removed"
+    },
+    "comments": {
+      "title": "Comments",
+      "count": "{count} comments",
+      "noComments": "No comments yet",
+      "addComment": "Add comment",
+      "reply": "Reply",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Are you sure you want to delete this comment?",
+      "placeholder": "Write a comment...",
+      "submit": "Submit",
+      "loadMore": "Load more",
+      "edited": "edited",
+      "showReplies": "Show replies ({count})",
+      "hideReplies": "Hide replies",
+      "authRequired": "Please log in to leave a comment",
+      "createSuccess": "Comment added successfully",
+      "createError": "Error creating comment",
+      "updateSuccess": "Comment updated successfully",
+      "updateError": "Error updating comment",
+      "deleteSuccess": "Comment deleted successfully",
+      "deleteError": "Error deleting comment",
+      "loadError": "Error loading comments"
     }
   },
   "user": {

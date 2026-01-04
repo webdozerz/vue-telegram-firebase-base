@@ -1,0 +1,124 @@
+@use '@/styles/_breakpoints' as *
+
+.q-comment-item
+  padding: var(--spacing-10)
+  border-bottom: var(--border-width-thin) solid var(--glass-border)
+  transition: background-color var(--transition-base)
+
+  &:hover
+    background-color: var(--glass-bg-hover)
+
+  &--nested
+    margin-left: var(--spacing-24)
+    border-left: 2px solid var(--glass-border)
+    padding-left: var(--spacing-12)
+
+  &__content
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-8)
+
+  &__header
+    display: flex
+    justify-content: space-between
+    align-items: flex-start
+    gap: var(--spacing-8)
+    flex-wrap: wrap
+
+  &__user
+    display: flex
+    align-items: center
+    gap: var(--spacing-8)
+    cursor: pointer
+    transition: opacity var(--transition-base)
+
+    &:hover
+      opacity: var(--opacity-hover)
+
+  &__avatar,
+  &__avatar-placeholder
+    width: 32px
+    height: 32px
+    border-radius: var(--radius-full)
+    flex-shrink: 0
+    overflow: hidden
+    background: var(--bg-disabled)
+    display: flex
+    align-items: center
+    justify-content: center
+    border: 1px solid var(--glass-border)
+    transition: all var(--transition-base)
+
+  &__avatar-img
+    width: 100%
+    height: 100%
+    object-fit: cover
+
+  &__avatar-placeholder
+    font-size: var(--font-size-paragraph-xs)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-secondary)
+
+  &__user-info
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-2)
+
+  &__user-name
+    font-size: var(--font-size-paragraph-s)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+
+  &__user-username
+    font-size: var(--font-size-paragraph-xs)
+    color: var(--text-secondary)
+
+  &__meta
+    display: flex
+    align-items: center
+    gap: var(--spacing-6)
+    font-size: var(--font-size-paragraph-xs)
+    color: var(--text-secondary)
+
+  &__date
+    white-space: nowrap
+
+  &__edited
+    font-style: italic
+    opacity: var(--opacity-disabled)
+
+  &__text
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-primary)
+    line-height: var(--line-height-normal)
+    white-space: pre-wrap
+    word-break: break-word
+
+  &__actions
+    display: flex
+    gap: var(--spacing-6)
+    flex-wrap: wrap
+    align-items: center
+
+    :deep(.p-button)
+      padding: var(--spacing-4) var(--spacing-8)
+      font-size: var(--font-size-paragraph-xs)
+      min-height: auto
+      height: auto
+
+  &__replies
+    margin-top: var(--spacing-10)
+    padding-top: var(--spacing-10)
+    border-top: var(--border-width-thin) solid var(--glass-border)
+
+  &__replies-loading
+    padding: var(--spacing-10)
+    text-align: center
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-xs)
+
+  @include B_576
+    &--nested
+      margin-left: var(--spacing-12)
+      padding-left: var(--spacing-8)
+
