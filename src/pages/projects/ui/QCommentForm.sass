@@ -37,12 +37,17 @@
 
   &__actions
     display: flex
-    gap: var(--spacing-6)
+    gap: var(--spacing-4)
     align-items: center
 
     :deep(.p-button)
-      padding: var(--spacing-4) var(--spacing-8)
+      padding: var(--spacing-6)
       font-size: var(--font-size-paragraph-xs)
       min-height: auto
       height: auto
+      width: auto
+      min-width: auto
+
+      .p-button-icon
+        font-size: var(--font-size-paragraph-s)
 

@@ -102,15 +102,22 @@ const isAuthenticated = computed(() => !!auth.currentUser)
         <div class="q-comment-form__actions">
           <Button
             v-if="isEditMode"
-            :label="$t('common.cancel')"
+            icon="pi pi-times"
             text
+            rounded
             :disabled="isPending"
+            :title="$t('common.cancel')"
+            :aria-label="$t('common.cancel')"
             @click="handleCancel"
           />
           <Button
-            :label="isEditMode ? $t('common.save') : $t('project.comments.submit')"
+            :icon="isEditMode ? 'pi pi-check' : 'pi pi-send'"
+            text
+            rounded
             :loading="isPending"
             :disabled="!content.trim() || content.trim().length < 2 || content.trim().length > 1000"
+            :title="isEditMode ? $t('common.save') : $t('project.comments.submit')"
+            :aria-label="isEditMode ? $t('common.save') : $t('project.comments.submit')"
             @click="handleSubmit"
           />
         </div>

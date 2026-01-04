@@ -196,33 +196,46 @@ const goToUser = (userId: string) => {
       <div class="q-comment-item__actions">
         <Button
           v-if="!isReplying && !isEditing"
-          :label="$t('project.comments.reply')"
+          icon="pi pi-reply"
           text
+          rounded
           size="small"
           :disabled="!auth.currentUser"
+          :title="$t('project.comments.reply')"
+          :aria-label="$t('project.comments.reply')"
+          class="q-comment-item__reply-button"
           @click="handleReply"
         />
         <Button
           v-if="isOwner && !isEditing"
-          :label="$t('project.comments.edit')"
+          icon="pi pi-pencil"
           text
+          rounded
           size="small"
+          :title="$t('project.comments.edit')"
+          :aria-label="$t('project.comments.edit')"
           @click="handleEdit"
         />
         <Button
           v-if="canDelete && !isEditing"
-          :label="$t('project.comments.delete')"
+          icon="pi pi-trash"
           text
+          rounded
           size="small"
           severity="danger"
           :loading="isDeleting"
+          :title="$t('project.comments.delete')"
+          :aria-label="$t('project.comments.delete')"
           @click="handleDelete"
         />
         <Button
           v-if="comment.replies_count > 0"
-          :label="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
+          :icon="isExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
           text
+          rounded
           size="small"
+          :title="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
+          :aria-label="isExpanded ? $t('project.comments.hideReplies') : $t('project.comments.showReplies', { count: comment.replies_count })"
           @click="toggleReplies"
         />
       </div>

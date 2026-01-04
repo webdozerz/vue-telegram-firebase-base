@@ -378,22 +378,50 @@ service cloud.firestore {
                           request.resource.data.user_username is string);
         
         // Обновление комментария - только автор комментария
+        // ИЛИ обновление только счетчика ответов (replies_count) - любой авторизованный пользователь
         allow update: if isAuthenticated() &&
-                        resource.data.user_id == request.auth.uid &&
                         resource.data.project_id == projectId &&
-                        // Нельзя изменить project_id, user_id, created_at и parent_id
-                        request.resource.data.project_id == resource.data.project_id &&
-                        request.resource.data.user_id == resource.data.user_id &&
-                        request.resource.data.created_at == resource.data.created_at &&
-                        (!('parent_id' in request.resource.data) || 
-                         request.resource.data.parent_id == resource.data.parent_id) &&
-                        // Валидация content при обновлении
-                        request.resource.data.content is string &&
-                        request.resource.data.content.size() >= 2 &&
-                        request.resource.data.content.size() <= 5000 &&
-                        // updated_at должен обновляться автоматически (через Cloud Function)
-                        (!('updated_at' in request.resource.data) || 
-                         request.resource.data.updated_at is timestamp);
+                        (
+                          // Автор может обновлять все поля (кроме project_id, user_id, created_at и parent_id)
+                          (resource.data.user_id == request.auth.uid &&
+                           // Нельзя изменить project_id, user_id, created_at и parent_id
+                           request.resource.data.project_id == resource.data.project_id &&
+                           request.resource.data.user_id == resource.data.user_id &&
+                           request.resource.data.created_at == resource.data.created_at &&
+                           (!('parent_id' in request.resource.data) || 
+                            request.resource.data.parent_id == resource.data.parent_id) &&
+                           // Валидация content при обновлении
+                           request.resource.data.content is string &&
+                           request.resource.data.content.size() >= 2 &&
+                           request.resource.data.content.size() <= 5000 &&
+                           // updated_at должен обновляться автоматически (через Cloud Function)
+                           (!('updated_at' in request.resource.data) || 
+                            request.resource.data.updated_at is timestamp))
+                          ||
+                          // Любой авторизованный пользователь может обновлять только счетчик ответов
+                          (// project_id, user_id, created_at и parent_id не изменяются
+                           request.resource.data.project_id == resource.data.project_id &&
+                           request.resource.data.user_id == resource.data.user_id &&
+                           request.resource.data.created_at == resource.data.created_at &&
+                           (!('parent_id' in request.resource.data) || 
+                            request.resource.data.parent_id == resource.data.parent_id) &&
+                           // Все остальные поля не изменяются (кроме replies_count)
+                           request.resource.data.content == resource.data.content &&
+                           (!('updated_at' in request.resource.data) || 
+                            request.resource.data.updated_at == resource.data.updated_at) &&
+                           (!('likes_count' in request.resource.data) || 
+                            request.resource.data.likes_count == resource.data.likes_count) &&
+                           (!('user_display_name' in request.resource.data) || 
+                            request.resource.data.user_display_name == resource.data.user_display_name) &&
+                           (!('user_avatar_url' in request.resource.data) || 
+                            request.resource.data.user_avatar_url == resource.data.user_avatar_url) &&
+                           (!('user_username' in request.resource.data) || 
+                            request.resource.data.user_username == resource.data.user_username) &&
+                           // Валидация счетчика ответов (разрешаем как обычное значение, так и increment через трансформацию)
+                           (!('replies_count' in request.resource.data) || 
+                            (request.resource.data.replies_count is int &&
+                             request.resource.data.replies_count >= 0)))
+                        );
         
         // Удаление комментария - автор комментария или владелец проекта
         allow delete: if isAuthenticated() &&
