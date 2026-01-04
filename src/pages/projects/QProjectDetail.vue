@@ -7,7 +7,7 @@ import { useBackButton } from '@/shared/composables/useBackButton'
 import { useProject } from '@/shared/composables/useProjects'
 import { useProjectRating, useRateProject } from '@/shared/composables/useRatings'
 import { useUser } from '@/shared/composables/useUsers'
-import { ROUTE_PATH_DEFAULT } from '@/shared/constants'
+import { ROUTE_PATH_DEFAULT, ROUTE_PATH_USERS } from '@/shared/constants'
 import { UFavoriteButton } from '@/shared/ui'
 
 const route = useRoute()
@@ -54,17 +54,16 @@ const formattedDate = computed(() => {
   return d(date, 'medium')
 })
 
+useBackButton({
+  autoShow: true,
+})
+
 const goBack = () => {
   router.push(ROUTE_PATH_DEFAULT)
 }
 
-useBackButton({
-  autoShow: true,
-  onBack: goBack,
-})
-
 const goToUser = (userId: string) => {
-  router.push(`/users/${userId}`)
+  router.push(`${ROUTE_PATH_USERS}/${userId}`)
 }
 
 const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)

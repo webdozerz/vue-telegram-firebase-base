@@ -12,15 +12,10 @@ export interface UseBackButtonOptions {
    * @default false
    */
   autoShow?: boolean
-  /**
-   * Кастомный обработчик вместо router.back()
-   * Если не указан, используется router.back()
-   */
-  onBack?: () => void
 }
 
 export function useBackButton(options?: UseBackButtonOptions) {
-  const { autoShow = false, onBack } = options || {}
+  const { autoShow = false } = options || {}
   const { nativeTelegram } = useTelegram()
   const router = useRouter()
 
@@ -34,16 +29,6 @@ export function useBackButton(options?: UseBackButtonOptions) {
     return backButton.value?.isVisible ?? false
   })
 
-  // Обработчик нажатия на кнопку
-  const handleBackClick = () => {
-    if (onBack) {
-      onBack()
-    }
-    else {
-      router.back()
-    }
-  }
-
   // Показать кнопку
   const show = () => {
     if (backButton.value) {
@@ -56,6 +41,12 @@ export function useBackButton(options?: UseBackButtonOptions) {
     if (backButton.value) {
       backButton.value.hide()
     }
+  }
+
+  // Обработчик нажатия на кнопку
+  const handleBackClick = () => {
+    router.back()
+    hide()
   }
 
   // Установка обработчика нажатия
