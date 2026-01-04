@@ -1,31 +1,33 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 
+import { ROUTE_PATH_DEFAULT, ROUTE_PATH_PROFILE, ROUTE_PATH_SEARCH } from '@/shared/constants'
+
 const route = useRoute()
 
 const navItems = [
   {
-    path: '/',
+    path: ROUTE_PATH_DEFAULT,
     icon: 'pi-folder',
     key: 'projects',
   },
   {
-    path: '/search',
+    path: ROUTE_PATH_SEARCH,
     icon: 'pi-search',
     key: 'search',
   },
   {
-    path: '/profile',
+    path: ROUTE_PATH_PROFILE,
     icon: 'pi-user',
     key: 'profile',
   },
 ]
 
 const isActive = (path: string) => {
-  if (path === '/') {
-    return route.path === '/'
+  if (path === ROUTE_PATH_DEFAULT) {
+    return route.path === ROUTE_PATH_DEFAULT
   }
-  return route.path.startsWith(path)
+  return route.path === path
 }
 </script>
 

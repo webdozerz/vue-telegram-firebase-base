@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { useBackButton } from '@/shared/composables/useBackButton'
 import { useProject } from '@/shared/composables/useProjects'
 import { useProjectRating, useRateProject } from '@/shared/composables/useRatings'
 import { useUser } from '@/shared/composables/useUsers'
+import { ROUTE_PATH_DEFAULT } from '@/shared/constants'
 import { UFavoriteButton } from '@/shared/ui'
 
 const route = useRoute()
@@ -53,8 +55,13 @@ const formattedDate = computed(() => {
 })
 
 const goBack = () => {
-  router.push('/')
+  router.push(ROUTE_PATH_DEFAULT)
 }
+
+useBackButton({
+  autoShow: true,
+  onBack: goBack,
+})
 
 const goToUser = (userId: string) => {
   router.push(`/users/${userId}`)

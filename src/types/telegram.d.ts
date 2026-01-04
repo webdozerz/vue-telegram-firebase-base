@@ -6,7 +6,7 @@ export declare namespace TelegramWebApps {
   /**
    * Available app events.
    */
-  type EventType = 'themeChanged' | 'viewportChanged' | 'mainButtonClicked'
+  type EventType = 'themeChanged' | 'viewportChanged' | 'mainButtonClicked' | 'backButtonClicked'
 
   interface WebApp {
     /**
@@ -46,6 +46,11 @@ export declare namespace TelegramWebApps {
      * An object for controlling the main button, which is displayed at the bottom of the Web App in the Telegram interface.
      */
     MainButton: MainButton
+    /**
+     * An object for controlling the back button, which is displayed in the header of the Mini App in the Telegram interface.
+     * Bot API 6.1+
+     */
+    BackButton: BackButton
     /**
      * A method that sets the app event handler.
      */
@@ -255,6 +260,33 @@ export declare namespace TelegramWebApps {
      * Show the button.
      */
     is_visible?: boolean
+  }
+
+  interface BackButton {
+    /**
+     * Shows whether the button is visible. Set to false by default.
+     */
+    isVisible: boolean
+    /**
+     * Bot API 6.1+
+     * A method that sets the button press event handler. An alias for Telegram.WebApp.onEvent('backButtonClicked', callback)
+     */
+    onClick(callback: () => void): void
+    /**
+     * Bot API 6.1+
+     * A method that removes the button press event handler. An alias for Telegram.WebApp.offEvent('backButtonClicked', callback)
+     */
+    offClick(callback: () => void): void
+    /**
+     * Bot API 6.1+
+     * A method to make the button active and visible.
+     */
+    show(): void
+    /**
+     * Bot API 6.1+
+     * A method to hide the button.
+     */
+    hide(): void
   }
 }
 
