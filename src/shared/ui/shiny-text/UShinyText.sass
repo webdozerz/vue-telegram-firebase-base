@@ -1,0 +1,20 @@
+@keyframes shine
+  0%
+    background-position: 100%
+  100%
+    background-position: -100%
+
+.u-shiny-text
+  color: rgba(181, 181, 181, 0.64)
+  background-clip: text
+  display: inline-block
+  -webkit-background-clip: text
+  animation: shine 5s linear infinite
+  font-size: inherit
+  font-weight: inherit
+  line-height: inherit
+  letter-spacing: inherit
+
+  &--disabled
+    animation: none
+

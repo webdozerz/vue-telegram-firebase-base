@@ -45,6 +45,7 @@ declare module 'vue' {
     UBottomNavbar: typeof import('./src/shared/ui/bottom-navbar/UBottomNavbar.vue')['default']
     UFavoriteButton: typeof import('./src/shared/ui/favorite-button/UFavoriteButton.vue')['default']
     UProfileCard: typeof import('./src/shared/ui/profile-card/UProfileCard.vue')['default']
+    UShinyText: typeof import('./src/shared/ui/shiny-text/UShinyText.vue')['default']
     USkeletonProjectCard: typeof import('./src/shared/ui/skeleton/USkeletonProjectCard.vue')['default']
     USkeletonUserCard: typeof import('./src/shared/ui/skeleton/USkeletonUserCard.vue')['default']
   }

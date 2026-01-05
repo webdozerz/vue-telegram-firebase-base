@@ -8,7 +8,7 @@ import { useProject } from '@/shared/composables/useProjects'
 import { useProjectRating, useRateProject } from '@/shared/composables/useRatings'
 import { useUser } from '@/shared/composables/useUsers'
 import { ROUTE_PATH_DEFAULT, ROUTE_PATH_USERS } from '@/shared/constants'
-import { UFavoriteButton } from '@/shared/ui'
+import { UFavoriteButton, UShinyText } from '@/shared/ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -96,7 +96,10 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
       <div class="q-project-detail__main">
         <div class="q-project-detail__title-wrapper">
           <h1 class="q-project-detail__title">
-            {{ project.title }}
+            <UShinyText
+              :text="project.title"
+              :speed="3"
+            />
           </h1>
           <UFavoriteButton
             :project-id="projectId"
