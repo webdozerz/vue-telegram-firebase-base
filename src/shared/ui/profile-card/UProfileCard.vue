@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { UElectricBorder } from '@/shared/ui'
+import { UGradientBorder } from '@/shared/ui'
 import type { TelegramWebApps } from '@/types/telegram'
 
 interface Props {
@@ -26,8 +26,9 @@ const initials = computed(() => {
 </script>
 
 <template>
-  <UElectricBorder
-    color="#38BDF8"
+  <UGradientBorder
+    :colors="['#ffaa40', '#9c40ff', '#ffaa40']"
+    :animation-speed="8"
     :thickness="2"
     :style="{ borderRadius: 'var(--radius-m)' }"
   >
@@ -56,7 +57,7 @@ const initials = computed(() => {
         </div>
       </div>
     </div>
-  </UElectricBorder>
+  </UGradientBorder>
 </template>
 
 <style lang="sass" scoped>

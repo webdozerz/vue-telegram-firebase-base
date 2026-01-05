@@ -7,7 +7,7 @@ import { useBackButton } from '@/shared/composables/useBackButton'
 import { useProjects } from '@/shared/composables/useProjects'
 import { useUser } from '@/shared/composables/useUsers'
 import { ROUTE_PATH_PROJECTS } from '@/shared/constants'
-import { UElectricBorder } from '@/shared/ui'
+import { UGradientBorder } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const route = useRoute()
@@ -83,8 +83,9 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
 
     <div v-else class="q-user-detail__content">
       <div class="q-user-detail__main">
-        <UElectricBorder
-          color="#38BDF8"
+        <UGradientBorder
+          :colors="['#ffaa40', '#9c40ff', '#ffaa40']"
+          :animation-speed="8"
           :thickness="2"
           :style="{ borderRadius: 'var(--radius-m)' }"
         >
@@ -118,7 +119,7 @@ const isLoading = computed(() => isUserLoading.value || isProjectsLoading.value)
               </p>
             </div>
           </div>
-        </UElectricBorder>
+        </UGradientBorder>
       </div>
 
       <div v-if="projects && projects.length > 0" class="q-user-detail__projects">

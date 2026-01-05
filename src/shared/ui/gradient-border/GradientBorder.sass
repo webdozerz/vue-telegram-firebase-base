@@ -1,0 +1,38 @@
+@keyframes gradient
+  0%
+    background-position: 0% 50%
+  50%
+    background-position: 100% 50%
+  100%
+    background-position: 0% 50%
+
+.u-gradient-border
+  position: relative
+  isolation: isolate
+
+  &__border
+    position: absolute
+    inset: 0
+    z-index: 0
+    pointer-events: none
+    animation: gradient var(--animation-duration, 8s) linear infinite
+    border-radius: inherit
+
+  &__inner
+    position: absolute
+    top: var(--thickness, 2px)
+    left: var(--thickness, 2px)
+    right: var(--thickness, 2px)
+    bottom: var(--thickness, 2px)
+    background: var(--bg-filled)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+    border-radius: inherit
+    z-index: 1
+    pointer-events: none
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
+
+  &__content
+    position: relative
+    z-index: 2
+    border-radius: inherit

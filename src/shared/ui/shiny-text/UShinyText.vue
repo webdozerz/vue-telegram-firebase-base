@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 interface UShinyTextProps {
-  text: string
+  text?: string
   disabled?: boolean
   speed?: number
   className?: string
