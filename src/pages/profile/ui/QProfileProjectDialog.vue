@@ -254,6 +254,14 @@ const isSubmitting = computed(() => isCreating.value || isUpdating.value)
 
 // Список технологий с категориями для дропдауна
 const techStackGroups = computed(() => getTechStackGroups())
+
+// Константы для максимальной длины
+const TITLE_MAX_LENGTH = 50
+const DESCRIPTION_MAX_LENGTH = 300
+
+// Computed для подсчета символов
+const titleLength = computed(() => title.value?.length || 0)
+const descriptionLength = computed(() => description.value?.length || 0)
 </script>
 
 <template>
@@ -296,13 +304,19 @@ const techStackGroups = computed(() => getTechStackGroups())
         <InputText
           :model-value="title"
           :placeholder="$t('forms.project.namePlaceholder')"
+          :maxlength="TITLE_MAX_LENGTH"
           class="q-profile-project-dialog__input"
           :class="{ 'p-invalid': titleError }"
           @update:model-value="handleTitleChange"
         />
-        <small v-if="titleError" class="q-profile-project-dialog__error">
-          {{ titleError }}
-        </small>
+        <div class="q-profile-project-dialog__counter-wrapper">
+          <small v-if="titleError" class="q-profile-project-dialog__error">
+            {{ titleError }}
+          </small>
+          <small class="q-profile-project-dialog__counter" :class="{ 'q-profile-project-dialog__counter--warning': titleLength >= TITLE_MAX_LENGTH }">
+            {{ titleLength }} / {{ TITLE_MAX_LENGTH }}
+          </small>
+        </div>
       </div>
 
       <div class="q-profile-project-dialog__field">
@@ -313,13 +327,19 @@ const techStackGroups = computed(() => getTechStackGroups())
           :model-value="description"
           :placeholder="$t('forms.project.descriptionPlaceholder')"
           :rows="5"
+          :maxlength="DESCRIPTION_MAX_LENGTH"
           class="q-profile-project-dialog__textarea"
           :class="{ 'p-invalid': descriptionError }"
           @update:model-value="handleDescriptionChange"
         />
-        <small v-if="descriptionError" class="q-profile-project-dialog__error">
-          {{ descriptionError }}
-        </small>
+        <div class="q-profile-project-dialog__counter-wrapper">
+          <small v-if="descriptionError" class="q-profile-project-dialog__error">
+            {{ descriptionError }}
+          </small>
+          <small class="q-profile-project-dialog__counter" :class="{ 'q-profile-project-dialog__counter--warning': descriptionLength >= DESCRIPTION_MAX_LENGTH }">
+            {{ descriptionLength }} / {{ DESCRIPTION_MAX_LENGTH }}
+          </small>
+        </div>
       </div>
 
       <div class="q-profile-project-dialog__field">

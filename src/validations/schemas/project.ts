@@ -8,7 +8,8 @@ export function createProjectSchema() {
     title: yup
       .string()
       .required(t('validation.required'))
-      .min(3, t('forms.project.validation.titleMinLength')),
+      .min(3, t('forms.project.validation.titleMinLength'))
+      .max(50, t('validation.max', { max: 50 })),
     description: yup
       .string()
       .required(t('validation.required'))
