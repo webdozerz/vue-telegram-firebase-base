@@ -134,6 +134,14 @@ const techStackGroups = computed(() => getTechStackGroups())
         @keyup.enter="applyFilters"
       />
 
+      <!-- Кнопка поиска -->
+      <Button
+        icon="pi pi-search"
+        text
+        class="q-search__search-button"
+        @click="applyFilters"
+      />
+
       <!-- Кнопка фильтров -->
       <Button
         :icon="hasActiveFilters() ? 'pi pi-filter-fill' : 'pi pi-filter'"
