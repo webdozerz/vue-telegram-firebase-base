@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { useBackButton } from '@/shared/composables/useBackButton'
 import { useProjects } from '@/shared/composables/useProjects'
 import { useUser } from '@/shared/composables/useUsers'
 import { ROUTE_PATH_PROJECTS } from '@/shared/constants'
@@ -41,10 +40,6 @@ const formattedDate = computed(() => {
     date = new Date()
   }
   return d(date, 'medium')
-})
-
-useBackButton({
-  autoShow: true,
 })
 
 const goBack = () => {
