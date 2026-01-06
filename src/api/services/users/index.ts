@@ -5,7 +5,6 @@ import {
   getDocs,
   getFirestore,
   increment,
-  orderBy,
   query,
   setDoc,
   Timestamp,
@@ -13,6 +12,8 @@ import {
   where,
 } from 'firebase/firestore'
 
+import { DefaultAPI } from '@/api/instance'
+import { env } from '@/config/env'
 import { firebaseApp } from '@/config/firebase'
 import type { TelegramWebApps } from '@/types/telegram'
 
@@ -121,39 +122,62 @@ const Users = {
   },
 
   async getAllUsers(): Promise<IUser[]> {
-    console.log('[Users] 🔄 getAllUsers: начало запроса пользователей с проектами')
+    console.log('[Users] 🔄 getAllUsers: начало запроса всех пользователей из Firebase Auth')
 
     try {
-      const q = query(
-        usersCollection,
-        where('projects_count', '>', 0),
-        orderBy('created_at', 'desc'),
-      )
+      const endpoint = '/api/get-all-auth-users'
+      const fullUrl = env.API_BASE_URL
+        ? `${env.API_BASE_URL}${endpoint}`
+        : endpoint
 
       console.log('[Users] 📋 getAllUsers: параметры запроса:', {
-        collection: 'users',
-        filter: 'projects_count > 0',
-        orderBy: 'created_at desc',
+        endpoint,
+        fullUrl,
+        apiBaseUrl: env.API_BASE_URL || '(относительный путь)',
       })
 
-      const querySnapshot = await getDocs(q)
-      const usersCount = querySnapshot.docs.length
+      const response = await DefaultAPI.get<Array<{
+        id: string
+        created_at: string
+        telegram_id: string
+        username?: string | null
+        display_name?: string | null
+        avatar_url?: string | null
+        bio?: string | null
+        tech_stack?: string[] | null
+        projects_count?: number
+      }>>(endpoint)
 
-      console.log('[Users] 📊 getAllUsers: найдено пользователей:', usersCount)
+      const apiUsers = response.data || []
+      const usersCount = apiUsers.length
 
-      const users = querySnapshot.docs.map((docSnapshot) => {
-        const userData = docSnapshot.data()
-        const projectsCount = userData?.projects_count ?? 0
+      console.log('[Users] 📊 getAllUsers: найдено пользователей из Firebase Auth:', usersCount)
+
+      // Преобразуем данные из API в формат IUser
+      const users: IUser[] = apiUsers.map((apiUser) => {
+        // Преобразуем строку created_at в Date
+        const createdAt = apiUser.created_at
+          ? new Date(apiUser.created_at)
+          : new Date()
 
         console.log('[Users] 👤 getAllUsers: пользователь:', {
-          id: docSnapshot.id,
-          displayName: userData?.display_name || userData?.username || 'N/A',
-          projectsCount,
+          id: apiUser.id,
+          displayName: apiUser.display_name || apiUser.username || 'N/A',
+          projectsCount: apiUser.projects_count ?? 0,
         })
 
-        // Используем sanitizeUserData для явного извлечения полей без несериализуемых объектов
-        return sanitizeUserData(userData, docSnapshot.id)
-      }) as IUser[]
+        return {
+          id: apiUser.id,
+          created_at: createdAt,
+          telegram_id: apiUser.telegram_id,
+          username: apiUser.username ?? null,
+          display_name: apiUser.display_name ?? null,
+          avatar_url: apiUser.avatar_url ?? null,
+          bio: apiUser.bio ?? null,
+          tech_stack: apiUser.tech_stack ?? null,
+          projects_count: apiUser.projects_count ?? 0,
+        }
+      })
 
       console.log('[Users] ✅ getAllUsers: запрос завершен успешно:', {
         totalUsers: users.length,
@@ -173,6 +197,13 @@ const Users = {
         errorMessage: error?.message,
         errorName: error?.name,
         errorStack: error?.stack,
+        errorResponse: error?.response
+          ? {
+              status: error.response.status,
+              statusText: error.response.statusText,
+              data: error.response.data,
+            }
+          : undefined,
       })
       throw error
     }

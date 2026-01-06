@@ -33,9 +33,12 @@ const {
 const {
   data: users,
   isLoading: isLoadingUsers,
+  refetch: refetchUsers,
 } = useQuery({
   queryKey: ['users', 'all'],
   queryFn: () => Users.getAllUsers(),
+  staleTime: 0, // Всегда получать свежие данные
+  gcTime: 0, // Не кэшировать данные
 })
 
 // Фильтр: показывать только системные проекты без владельца
@@ -75,6 +78,8 @@ const openAssignOwnerDialog = (project: IProject) => {
   selectedProject.value = project
   selectedOwnerId.value = null
   showAssignOwnerDialog.value = true
+  // Принудительно обновляем список пользователей при открытии диалога
+  refetchUsers()
 }
 
 const assignOwner = () => {
