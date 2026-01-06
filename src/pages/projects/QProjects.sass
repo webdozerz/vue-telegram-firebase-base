@@ -2,6 +2,74 @@
 
 .q-projects
   margin-top: var(--spacing-24)
+  padding-top: calc(60px + var(--spacing-16))
+
+  &_mobile
+    padding-top: calc(60px + var(--padding-15))
+
+  &__tabs
+    position: fixed
+    top: 0
+    left: 0
+    right: 0
+    z-index: 999
+    display: flex
+    gap: var(--spacing-8)
+    padding: var(--spacing-12) var(--padding-8)
+    background: var(--bg-navbar)
+    backdrop-filter: blur(var(--glass-blur-strong)) saturate(180%)
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(180%)
+    border-bottom: var(--border-width-thin) solid var(--glass-border)
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.1)
+
+    // Fallback для браузеров без поддержки backdrop-filter
+    @supports not (backdrop-filter: blur(1px))
+      background: rgba(2, 6, 23, 0.95)
+
+    &::after
+      content: ''
+      position: absolute
+      bottom: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent)
+
+  &__tab
+    flex: 1
+    padding: var(--spacing-10) var(--spacing-16)
+    font-size: var(--font-size-paragraph-m)
+    font-weight: var(--font-weight-medium)
+    color: var(--text-secondary)
+    background: transparent
+    border: none
+    border-radius: var(--radius-s)
+    cursor: pointer
+    transition: all var(--transition-smooth)
+    position: relative
+    z-index: 1
+    outline: none
+
+    &:hover
+      color: var(--text-primary)
+
+    &_active
+      color: var(--text-primary)
+      font-weight: var(--font-weight-semibold)
+      background: var(--glass-bg)
+      backdrop-filter: blur(var(--glass-blur))
+      -webkit-backdrop-filter: blur(var(--glass-blur))
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)
+
+      @supports not (backdrop-filter: blur(1px))
+        background: var(--bg-filled)
+
+    &:active
+      transform: scale(0.98)
+
+  &__content
+    position: relative
+    z-index: 1
 
   &__section
     margin-bottom: var(--spacing-48)
@@ -172,6 +240,18 @@
 
   @include B_576
     margin-top: var(--spacing-16)
+    padding-top: calc(60px + var(--spacing-16))
+
+    &_mobile
+      padding-top: calc(60px + var(--padding-15))
+
+    &__tabs
+      padding: var(--spacing-10) var(--padding-4)
+      gap: var(--spacing-6)
+
+    &__tab
+      padding: var(--spacing-8) var(--spacing-12)
+      font-size: var(--font-size-paragraph-s)
 
     &__item
       padding: var(--spacing-16)

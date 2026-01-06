@@ -87,6 +87,10 @@
     "projects": "Projects",
     "recent": "Recently added",
     "top10": "Top 10",
+    "tabs": {
+      "recent": "Recent",
+      "top": "Top"
+    },
     "errorLoadingTags": "Error loading tags:",
     "demo": "Demo",
     "repository": "Source code",
