@@ -257,7 +257,7 @@ const techStackGroups = computed(() => getTechStackGroups())
 
 // Константы для максимальной длины
 const TITLE_MAX_LENGTH = 50
-const DESCRIPTION_MAX_LENGTH = 300
+const DESCRIPTION_MAX_LENGTH = 1000
 
 // Computed для подсчета символов
 const titleLength = computed(() => title.value?.length || 0)

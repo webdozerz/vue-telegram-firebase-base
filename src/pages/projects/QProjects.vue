@@ -86,7 +86,7 @@ const goToProject = (projectId: string) => {
                   <span class="q-projects__rating-value">
                     {{ project.score_count }}
                   </span>
-                  <i class="pi pi-star-fill q-projects__rating-star" />
+                  <i class="pi pi-thumbs-up-fill q-projects__rating-star" />
                 </template>
               </div>
             </div>
@@ -98,13 +98,6 @@ const goToProject = (projectId: string) => {
                 <Tag
                   :value="project.language"
                   class="q-projects__language-badge"
-                />
-              </div>
-              <div v-if="project.added_by_system" class="q-projects__item-system-badge">
-                <Tag
-                  :value="$t('project.addedBySystem')"
-                  severity="info"
-                  class="q-projects__system-badge-tag"
                 />
               </div>
             </div>
@@ -165,7 +158,7 @@ const goToProject = (projectId: string) => {
                     <span class="q-projects__rating-value">
                       {{ project.score_count }}
                     </span>
-                    <i class="pi pi-star-fill q-projects__rating-star" />
+                    <i class="pi pi-thumbs-up-fill q-projects__rating-star" />
                   </template>
                   <template v-else>
                     <span class="q-projects__rating-empty">
@@ -183,13 +176,6 @@ const goToProject = (projectId: string) => {
                 <Tag
                   :value="project.language"
                   class="q-projects__language-badge"
-                />
-              </div>
-              <div v-if="project.added_by_system" class="q-projects__item-system-badge">
-                <Tag
-                  :value="$t('project.addedBySystem')"
-                  severity="info"
-                  class="q-projects__system-badge-tag"
                 />
               </div>
             </div>

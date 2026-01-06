@@ -71,7 +71,7 @@ const handleToggleFavorite = (projectId: string, event: Event) => {
               <span class="q-profile-favorites__rating-value">
                 {{ project.score_count }}
               </span>
-              <i class="pi pi-star-fill q-profile-favorites__rating-star" />
+              <i class="pi pi-thumbs-up-fill q-profile-favorites__rating-star" />
             </template>
             <template v-else>
               <span class="q-profile-favorites__rating-empty">

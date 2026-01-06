@@ -277,7 +277,7 @@ const techStackGroups = computed(() => getTechStackGroups())
                   <span class="q-search__rating-value">
                     {{ project.score_count }}
                   </span>
-                  <i class="pi pi-star-fill q-search__rating-star" />
+                  <i class="pi pi-thumbs-up-fill q-search__rating-star" />
                 </template>
                 <template v-else>
                   <span class="q-search__rating-empty">
@@ -295,13 +295,6 @@ const techStackGroups = computed(() => getTechStackGroups())
               <Tag
                 :value="project.language"
                 class="q-search__language-badge"
-              />
-            </div>
-            <div v-if="project.added_by_system" class="q-search__item-system-badge">
-              <Tag
-                :value="$t('project.addedBySystem')"
-                severity="info"
-                class="q-search__system-badge-tag"
               />
             </div>
           </div>

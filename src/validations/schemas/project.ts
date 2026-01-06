@@ -14,7 +14,7 @@ export function createProjectSchema() {
       .string()
       .required(t('validation.required'))
       .min(10, t('forms.project.validation.descriptionMinLength'))
-      .max(300, t('validation.max', { field: 'description', max: 300 })),
+      .max(1000, t('validation.max', { field: 'description', max: 1000 })),
     language: yup
       .string()
       .required(t('validation.required')),

@@ -176,17 +176,14 @@ function handleCancel() {
           :options="techStackGroups"
           option-label="label"
           option-value="value"
+          option-group-label="label"
+          option-group-children="items"
           :placeholder="$t('forms.project.languagePlaceholder')"
           :invalid="!!languageError"
           class="q-admin-create-project__select"
           filter
-        >
-          <template #option="slotProps">
-            <div class="q-admin-create-project__language-option">
-              <span>{{ slotProps.option.label }}</span>
-            </div>
-          </template>
-        </Select>
+          append-to="body"
+        />
         <small v-if="languageError" class="q-admin-create-project__error">
           {{ languageError }}
         </small>

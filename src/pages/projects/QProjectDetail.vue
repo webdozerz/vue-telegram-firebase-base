@@ -109,13 +109,6 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
               class="q-project-detail__language-badge"
             />
           </div>
-          <div v-if="project.added_by_system" class="q-project-detail__system-badge">
-            <Tag
-              :value="$t('project.detail.addedBySystem')"
-              severity="info"
-              class="q-project-detail__system-badge-tag"
-            />
-          </div>
         </div>
 
         <div class="q-project-detail__rating-section">
@@ -123,7 +116,7 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
             <div class="q-project-detail__rating-value">
               <template v-if="project.score_count > 0">
                 <span class="q-project-detail__rating-number">{{ project.score_count }}</span>
-                <i class="pi pi-star-fill q-project-detail__rating-icon" />
+                <i class="pi pi-thumbs-up-fill q-project-detail__rating-icon" />
               </template>
               <template v-else>
                 <span class="q-project-detail__rating-empty">
@@ -138,7 +131,7 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
 
           <div class="q-project-detail__rating-action">
             <Button
-              :icon="hasRated ? 'pi pi-star-fill' : 'pi pi-star'"
+              :icon="hasRated ? 'pi pi-thumbs-up-fill' : 'pi pi-thumbs-up'"
               :label="hasRated ? $t('project.detail.rated') : $t('project.detail.rate')"
               :disabled="isOwner || (!canRate && !hasRated) || isRatingPending"
               :loading="isRatingPending"
