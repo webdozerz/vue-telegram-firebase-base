@@ -57,7 +57,7 @@ const goToProject = (projectId: string) => {
     </div>
 
     <!-- Контент проектов -->
-    <div class="q-projects__content">
+    <div class="q-projects__content" :class="{ 'q-projects__content_desktop': !isMobile }">
       <!-- Блок недавно добавленных проектов -->
       <div v-if="activeTab === 'recent'" class="q-projects__section">
         <div v-if="isLoadingRecent" class="q-projects__list">
