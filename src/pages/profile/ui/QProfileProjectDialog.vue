@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toTypedSchema } from '@vee-validate/yup'
 import { getAuth } from 'firebase/auth'
 import Select from 'primevue/select'
+import ToggleSwitch from 'primevue/toggleswitch'
 import { useField, useForm } from 'vee-validate'
 
 import { Projects } from '@/api/services'
@@ -50,6 +51,7 @@ const form = useForm({
     language: '',
     demo_url: '',
     repo_url: '',
+    comments_disabled: false,
   },
 })
 
@@ -59,6 +61,7 @@ const { value: description, handleChange: handleDescriptionChange, errorMessage:
 const { value: language, handleChange: handleLanguageChange, errorMessage: languageError } = useField<string>('language')
 const { value: demoUrl, handleChange: handleDemoUrlChange, errorMessage: demoUrlError } = useField<string | null>('demo_url')
 const { value: repoUrl, handleChange: handleRepoUrlChange, errorMessage: repoUrlError } = useField<string>('repo_url')
+const { value: commentsDisabled } = useField<boolean>('comments_disabled')
 
 // Computed для Select с поддержкой v-model и vee-validate
 const languageModel = computed({
@@ -81,6 +84,7 @@ async function loadProjectData() {
           language: project.language || '',
           demo_url: project.demo_url || '',
           repo_url: project.repo_url || '',
+          comments_disabled: project.comments_disabled || false,
         })
       }
     }
@@ -150,6 +154,7 @@ function handleSubmit() {
           language: values.language,
           demo_url: values.demo_url || null,
           repo_url: values.repo_url,
+          comments_disabled: values.comments_disabled || false,
         }
 
         console.log('[Project] 📤 Отправка данных проекта на обновление в Firestore:', updateData)
@@ -172,6 +177,7 @@ function handleSubmit() {
           demo_url: values.demo_url || null,
           repo_url: values.repo_url,
           owner_id: ownerId.value,
+          comments_disabled: values.comments_disabled || false,
           ...(telegramUser && { telegramUserData: telegramUser }),
         }
 
@@ -394,6 +400,19 @@ const descriptionLength = computed(() => description.value?.length || 0)
         <small v-if="repoUrlError" class="q-profile-project-dialog__error">
           {{ repoUrlError }}
         </small>
+      </div>
+
+      <div class="q-profile-project-dialog__field">
+        <div class="q-profile-project-dialog__toggle-wrapper">
+          <label for="comments_disabled" class="q-profile-project-dialog__toggle-label">
+            {{ $t('forms.project.commentsDisabledLabel') }}
+          </label>
+          <ToggleSwitch
+            v-model="commentsDisabled"
+            input-id="comments_disabled"
+            class="q-profile-project-dialog__toggle"
+          />
+        </div>
       </div>
 
       <div class="q-profile-project-dialog__actions">

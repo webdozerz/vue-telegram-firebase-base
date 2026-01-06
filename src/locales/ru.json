@@ -71,6 +71,7 @@
       "addTag": "Добавить",
       "demoUrlLabel": "Ссылка на демо",
       "repoUrlLabel": "Ссылка на исходный код",
+      "commentsDisabledLabel": "Запретить комментарии",
       "createButton": "Добавить",
       "saveButton": "Сохранить",
       "validation": {

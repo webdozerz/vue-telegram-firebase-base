@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toTypedSchema } from '@vee-validate/yup'
 import Select from 'primevue/select'
+import ToggleSwitch from 'primevue/toggleswitch'
 import { useField, useForm } from 'vee-validate'
 
 import { Projects } from '@/api/services'
@@ -33,6 +34,7 @@ const form = useForm({
     language: '',
     demo_url: '',
     repo_url: '',
+    comments_disabled: false,
   },
 })
 
@@ -42,6 +44,7 @@ const { value: description, errorMessage: descriptionError } = useField<string>(
 const { value: language, handleChange: handleLanguageChange, errorMessage: languageError } = useField<string>('language')
 const { value: demoUrl, errorMessage: demoUrlError } = useField<string | null>('demo_url')
 const { value: repoUrl, errorMessage: repoUrlError } = useField<string>('repo_url')
+const { value: commentsDisabled } = useField<boolean>('comments_disabled')
 
 // Computed для Select с поддержкой v-model и vee-validate
 const languageModel = computed({
@@ -102,6 +105,7 @@ function handleSubmit() {
       repo_url: values.repo_url,
       owner_id: null, // Системный проект без владельца
       added_by_system: true, // Флаг системного проекта
+      comments_disabled: values.comments_disabled || false,
     }
 
     console.log('[Admin] 📤 Отправка данных системного проекта в Firestore:', projectData)
@@ -217,6 +221,19 @@ function handleCancel() {
         <small v-if="repoUrlError" class="q-admin-create-project__error">
           {{ repoUrlError }}
         </small>
+      </div>
+
+      <div class="q-admin-create-project__field">
+        <div class="q-admin-create-project__toggle-wrapper">
+          <label for="comments_disabled" class="q-admin-create-project__toggle-label">
+            {{ $t('forms.project.commentsDisabledLabel') }}
+          </label>
+          <ToggleSwitch
+            v-model="commentsDisabled"
+            input-id="comments_disabled"
+            class="q-admin-create-project__toggle"
+          />
+        </div>
       </div>
 
       <div class="q-admin-create-project__actions">

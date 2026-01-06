@@ -61,6 +61,7 @@ function sanitizeProjectData(projectData: any, docId: string): IProject {
     score_count: typeof projectData.score_count === 'number' ? projectData.score_count : 0,
     owner_id: projectData.owner_id ?? null,
     added_by_system: projectData.added_by_system === true,
+    comments_disabled: projectData.comments_disabled === true,
     created_at: convertTimestampToDate(projectData.created_at),
   }
 }

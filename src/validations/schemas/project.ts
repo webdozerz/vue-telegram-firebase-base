@@ -63,5 +63,9 @@ export function createProjectSchema() {
           return false
         }
       }),
+    comments_disabled: yup
+      .boolean()
+      .notRequired()
+      .default(false),
   })
 }

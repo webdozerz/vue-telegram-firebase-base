@@ -14,6 +14,7 @@ export interface IProject {
   score_count: number
   owner_id: string | null // Может быть null для системных проектов
   added_by_system?: boolean // Флаг для проектов, добавленных платформой
+  comments_disabled?: boolean // Флаг запрета комментариев
 }
 
 export interface ICreateProject {
@@ -24,6 +25,7 @@ export interface ICreateProject {
   repo_url: string
   owner_id: string | null // Может быть null для системных проектов
   added_by_system?: boolean // Флаг для проектов, добавленных платформой
+  comments_disabled?: boolean // Флаг запрета комментариев
   telegramUserData?: TelegramWebApps.WebAppUser
 }
 
@@ -33,6 +35,7 @@ export interface IUpdateProject {
   language?: string
   demo_url?: string | null
   repo_url: string
+  comments_disabled?: boolean // Флаг запрета комментариев
 }
 
 export interface IRating {

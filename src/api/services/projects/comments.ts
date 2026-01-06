@@ -228,6 +228,12 @@ async function createComment(
       throw new Error(`Project with id ${projectId} not found`)
     }
 
+    // Проверяем, разрешены ли комментарии для проекта
+    const projectData = projectDoc.data()
+    if (projectData.comments_disabled === true) {
+      throw new Error('Comments are disabled for this project')
+    }
+
     // Если это ответ на комментарий, читаем родительский комментарий ДО всех записей
     let parentCommentDoc = null
     if (parentId) {

@@ -71,6 +71,7 @@
       "addTag": "Add",
       "demoUrlLabel": "Demo link",
       "repoUrlLabel": "Source code link",
+      "commentsDisabledLabel": "Disable comments",
       "createButton": "Add",
       "saveButton": "Save",
       "validation": {

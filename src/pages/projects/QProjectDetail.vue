@@ -230,7 +230,7 @@ const ratingCountText = computed(() => {
         </div>
       </div>
 
-      <div class="q-project-detail__comments">
+      <div v-if="!project.comments_disabled" class="q-project-detail__comments">
         <QProjectComments :project-id="projectId" />
       </div>
 
