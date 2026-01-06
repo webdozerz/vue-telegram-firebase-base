@@ -68,6 +68,9 @@ const updateOwnerMutation = useMutation({
   },
 })
 
+// Computed для проверки состояния загрузки
+const isAssigningOwner = computed(() => !!updateOwnerMutation.isPending.value)
+
 const openAssignOwnerDialog = (project: IProject) => {
   selectedProject.value = project
   selectedOwnerId.value = null
@@ -210,8 +213,8 @@ const getUserDisplayName = (user: IUser) => {
         />
         <Button
           :label="$t('admin.projects.assign')"
-          :disabled="!selectedOwnerId || !!updateOwnerMutation.isPending"
-          :loading="!!updateOwnerMutation.isPending"
+          :disabled="!selectedOwnerId || isAssigningOwner"
+          :loading="isAssigningOwner"
           @click="assignOwner"
         />
       </template>
