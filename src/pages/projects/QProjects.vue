@@ -35,9 +35,9 @@ const goToProject = (projectId: string) => {
 </script>
 
 <template>
-  <div class="q-projects" :class="{ 'q-projects_mobile': isMobile }">
+  <div class="q-projects">
     <!-- Фиксированные iOS табы -->
-    <div class="q-projects__tabs">
+    <div class="q-projects__tabs" :class="{ 'q-projects__tabs_mobile': isMobile }">
       <button
         class="q-projects__tab"
         :class="{ 'q-projects__tab_active': activeTab === 'recent' }"
