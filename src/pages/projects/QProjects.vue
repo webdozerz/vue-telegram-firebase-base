@@ -6,13 +6,11 @@ import {
   useRecentProjects,
   useTopProjectsByRating,
 } from '@/shared/composables/useProjects'
-import useTelegram from '@/shared/composables/useTelegram'
 import { ROUTE_PATH_PROJECTS } from '@/shared/constants'
 import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
-const { isMobile } = useTelegram()
 
 // Состояние активного таба
 const activeTab = ref<'recent' | 'top'>('recent')
@@ -36,10 +34,7 @@ const goToProject = (projectId: string) => {
 
 <template>
   <div class="q-projects">
-    <div
-      class="q-projects__tabs"
-      :class="{ 'q-projects__tabs_desktop': !isMobile }"
-    >
+    <div class="q-projects__tabs">
       <button
         class="q-projects__tab"
         :class="{ 'q-projects__tab_active': activeTab === 'recent' }"
@@ -57,7 +52,7 @@ const goToProject = (projectId: string) => {
     </div>
 
     <!-- Контент проектов -->
-    <div class="q-projects__content" :class="{ 'q-projects__content_desktop': !isMobile }">
+    <div class="q-projects__content">
       <!-- Блок недавно добавленных проектов -->
       <div v-if="activeTab === 'recent'" class="q-projects__section">
         <div v-if="isLoadingRecent" class="q-projects__list">

@@ -6,26 +6,34 @@
 
   &__tabs
     position: fixed
-    top: 0
+    bottom: 90px
     left: 0
     right: 0
     z-index: 999
     display: flex
     flex-direction: row
-    align-items: flex-end
+    align-items: center
     gap: var(--spacing-8)
     padding: var(--spacing-12) var(--padding-8)
-    padding-bottom: var(--spacing-12)
-    height: calc(90px + var(--spacing-12) + var(--spacing-10) * 2 + 1em)
     background: var(--bg-navbar)
     backdrop-filter: blur(var(--glass-blur-strong)) saturate(180%)
     -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(180%)
+    border-top: var(--border-width-thin) solid var(--glass-border)
     border-bottom: var(--border-width-thin) solid var(--glass-border)
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.1)
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)
 
     // Fallback для браузеров без поддержки backdrop-filter
     @supports not (backdrop-filter: blur(1px))
       background: rgba(2, 6, 23, 0.98)
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent)
 
     &::after
       content: ''
@@ -35,10 +43,6 @@
       right: 0
       height: 1px
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent)
-
-    &_desktop
-      top: 0
-      height: min-content
 
   &__tab
     flex: 1
@@ -75,10 +79,7 @@
   &__content
     position: relative
     z-index: 1
-    padding-top: 80px
-
-    &_desktop
-      padding-top: calc(60px + var(--spacing-12))
+    padding-bottom: 70px
 
   &__section
     margin-bottom: var(--spacing-48)
@@ -259,17 +260,6 @@
   @include B_576
     margin-top: 0
     padding-top: 0
-
-    &_mobile
-      padding-top: 0
-
-    &__tabs
-      padding: var(--spacing-10) var(--padding-4)
-      padding-bottom: var(--spacing-10)
-
-    &__tab
-      padding: var(--spacing-8) var(--spacing-12)
-      font-size: var(--font-size-paragraph-s)
 
     &__item
       padding: var(--spacing-16)
