@@ -11,7 +11,7 @@ import { UFavoriteButton, UShinyText } from '@/shared/ui'
 
 const route = useRoute()
 const router = useRouter()
-const { d } = useI18n()
+const { d, t } = useI18n()
 
 const projectId = computed(() => route.params.id as string)
 
@@ -62,6 +62,37 @@ const goToUser = (userId: string) => {
 }
 
 const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
+
+// Функция для склонения слова "лайк"
+const getLikesText = (count: number): string => {
+  const lastDigit = count % 10
+  const lastTwoDigits = count % 100
+
+  // Исключения для 11-14
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+    return t('project.detail.likesMany')
+  }
+
+  // 1, 21, 31, 41...
+  if (lastDigit === 1) {
+    return t('project.detail.likesOne')
+  }
+
+  // 2, 3, 4, 22, 23, 24...
+  if (lastDigit >= 2 && lastDigit <= 4) {
+    return t('project.detail.likesFew')
+  }
+
+  // 0, 5-9, 10, 15-20...
+  return t('project.detail.likesMany')
+}
+
+const ratingCountText = computed(() => {
+  if (!project.value?.score_count || project.value.score_count === 0) {
+    return ''
+  }
+  return getLikesText(project.value.score_count)
+})
 </script>
 
 <template>
@@ -125,7 +156,7 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
               </template>
             </div>
             <span v-if="project.score_count > 0" class="q-project-detail__rating-label">
-              {{ $t('project.detail.rating') }}
+              {{ ratingCountText }}
             </span>
           </div>
 
