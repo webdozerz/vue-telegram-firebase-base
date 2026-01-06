@@ -143,6 +143,19 @@ export const techStack = {
     'Web Components',
     'Three.js',
   ],
+
+  // Документация / Разметка
+  documentation: [
+    'Markdown',
+    'Text',
+    'YAML',
+    'JSON',
+    'XML',
+    'HTML',
+    'LaTeX',
+    'AsciiDoc',
+    'reStructuredText',
+  ],
 }
 
 // Тип для группы технологий
@@ -186,6 +199,10 @@ export function getTechStackGroups(): TechStackGroup[] {
       label: 'Web / Styling',
       items: techStack.web.map(tech => ({ label: tech, value: tech })),
     },
+    {
+      label: 'Документация / Разметка',
+      items: techStack.documentation.map(tech => ({ label: tech, value: tech })),
+    },
   ]
 }
 
@@ -199,4 +216,5 @@ export const programmingLanguages: string[] = [
   ...techStack.bots,
   ...techStack.tools,
   ...techStack.web,
+  ...techStack.documentation,
 ].sort()
