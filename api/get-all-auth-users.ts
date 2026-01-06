@@ -60,7 +60,7 @@ interface AuthUser {
   displayName?: string | null
   photoURL?: string | null
   creationTime?: string
-  lastSignInTime?: string
+  lastSignInTime?: string | null
   disabled?: boolean
 }
 
@@ -126,7 +126,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           displayName: userRecord.displayName || null,
           photoURL: userRecord.photoURL || null,
           creationTime: userRecord.metadata.creationTime,
-          lastSignInTime: userRecord.metadata.lastSignInTime || null,
+          lastSignInTime: (userRecord.metadata.lastSignInTime ?? null) as string | null,
           disabled: userRecord.disabled || false,
         })
       })
