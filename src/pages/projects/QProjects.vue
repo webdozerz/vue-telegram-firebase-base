@@ -93,11 +93,20 @@ const goToProject = (projectId: string) => {
             <p class="q-projects__item-description">
               {{ truncateText(project.description, 100) }}
             </p>
-            <div v-if="project.language" class="q-projects__item-language">
-              <Tag
-                :value="project.language"
-                class="q-projects__language-badge"
-              />
+            <div class="q-projects__item-badges">
+              <div v-if="project.language" class="q-projects__item-language">
+                <Tag
+                  :value="project.language"
+                  class="q-projects__language-badge"
+                />
+              </div>
+              <div v-if="project.added_by_system" class="q-projects__item-system-badge">
+                <Tag
+                  :value="$t('project.addedBySystem')"
+                  severity="info"
+                  class="q-projects__system-badge-tag"
+                />
+              </div>
             </div>
             <div class="q-projects__item-links" @click.stop>
               <a
@@ -169,11 +178,20 @@ const goToProject = (projectId: string) => {
             <p class="q-projects__item-description">
               {{ truncateText(project.description, 100) }}
             </p>
-            <div v-if="project.language" class="q-projects__item-language">
-              <Tag
-                :value="project.language"
-                class="q-projects__language-badge"
-              />
+            <div class="q-projects__item-badges">
+              <div v-if="project.language" class="q-projects__item-language">
+                <Tag
+                  :value="project.language"
+                  class="q-projects__language-badge"
+                />
+              </div>
+              <div v-if="project.added_by_system" class="q-projects__item-system-badge">
+                <Tag
+                  :value="$t('project.addedBySystem')"
+                  severity="info"
+                  class="q-projects__system-badge-tag"
+                />
+              </div>
             </div>
             <div class="q-projects__item-links" @click.stop>
               <a

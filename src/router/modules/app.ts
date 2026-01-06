@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { ROUTE_PATH_DEFAULT } from '@/shared/constants'
+import { adminGuard } from '@/router/middlewares/adminGuard'
+import { ROUTE_PATH_ADMIN, ROUTE_PATH_ADMIN_CREATE_PROJECT, ROUTE_PATH_ADMIN_PROJECTS, ROUTE_PATH_DEFAULT } from '@/shared/constants'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -42,6 +43,30 @@ const routes: RouteRecordRaw[] = [
     meta: {
       layout: 'LayoutMain',
     },
+  },
+  {
+    path: ROUTE_PATH_ADMIN,
+    redirect: ROUTE_PATH_ADMIN_PROJECTS,
+  },
+  {
+    path: ROUTE_PATH_ADMIN_PROJECTS,
+    name: 'QAdminProjects',
+    component: () => import('@/pages/admin/QAdminProjects.vue'),
+    meta: {
+      layout: 'LayoutMain',
+      requiresAdmin: true,
+    },
+    beforeEnter: adminGuard,
+  },
+  {
+    path: ROUTE_PATH_ADMIN_CREATE_PROJECT,
+    name: 'QAdminCreateProject',
+    component: () => import('@/pages/admin/QAdminCreateProject.vue'),
+    meta: {
+      layout: 'LayoutMain',
+      requiresAdmin: true,
+    },
+    beforeEnter: adminGuard,
   },
 ]
 

@@ -1,0 +1,130 @@
+@use '@/styles/_breakpoints' as *
+
+.q-admin-projects
+  margin-top: var(--spacing-24)
+
+  &__header
+    display: flex
+    justify-content: space-between
+    align-items: center
+    margin-bottom: var(--spacing-24)
+    gap: var(--spacing-16)
+
+  &__title
+    font-size: var(--font-size-h2)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0
+
+  &__loading,
+  &__empty
+    text-align: center
+    padding: var(--spacing-48)
+    color: var(--text-secondary)
+    font-size: var(--font-size-paragraph-m)
+
+  &__list
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-16)
+
+  &__item
+    background: var(--glass-bg)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+    border: var(--border-width-thin) solid var(--glass-border)
+    border-radius: var(--radius-m)
+    padding: var(--spacing-24)
+    display: flex
+    justify-content: space-between
+    align-items: flex-start
+    gap: var(--spacing-16)
+    transition: all var(--transition-base)
+
+    &:hover
+      border-color: var(--glass-border-hover)
+      box-shadow: var(--glass-shadow)
+
+  &__item-content
+    flex: 1
+    min-width: 0
+
+  &__item-title
+    font-size: var(--font-size-h4)
+    font-weight: var(--font-weight-semibold)
+    color: var(--text-primary)
+    margin: 0 0 var(--spacing-8) 0
+    cursor: pointer
+    transition: color var(--transition-base)
+
+    &:hover
+      color: var(--color-primary)
+
+  &__item-description
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    margin: 0 0 var(--spacing-12) 0
+    line-height: var(--line-height-relaxed)
+
+  &__item-meta
+    display: flex
+    flex-wrap: wrap
+    gap: var(--spacing-8)
+
+  &__item-language,
+  &__item-system-badge
+    margin: 0
+
+  &__item-actions
+    flex-shrink: 0
+
+  &__assign-dialog
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-16)
+
+  &__assign-project-info
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-primary)
+    margin: 0
+
+  &__assign-form
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-8)
+
+  &__assign-label
+    font-size: var(--font-size-paragraph-s)
+    font-weight: var(--font-weight-medium)
+    color: var(--text-primary)
+
+  &__assign-select
+    width: 100%
+
+  &__user-option
+    display: flex
+    flex-direction: column
+    gap: var(--spacing-4)
+
+  &__user-name
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-primary)
+
+  &__user-username
+    font-size: var(--font-size-paragraph-s)
+    color: var(--text-secondary)
+
+  @include B_576
+    &__header
+      flex-direction: column
+      align-items: stretch
+
+    &__item
+      flex-direction: column
+
+    &__item-actions
+      width: 100%
+
+      button
+        width: 100%
+

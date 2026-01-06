@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
+import { useAdmin } from '@/shared/composables/useAdmin'
+import { ROUTE_PATH_ADMIN_PROJECTS } from '@/shared/constants'
 import { useAuthStore } from '@/stores/modules/auth'
 
 import QProfileFavorites from './ui/QProfileFavorites.vue'
 import QProfileProjects from './ui/QProfileProjects.vue'
 
 const authStore = useAuthStore()
+const router = useRouter()
+const { isAdmin } = useAdmin()
 
 const user = computed(() => authStore.telegramUser)
 const activeTab = ref<'projects' | 'favorites'>('projects')
+
+const goToAdmin = () => {
+  router.push(ROUTE_PATH_ADMIN_PROJECTS)
+}
 </script>
 
 <template>
@@ -20,6 +29,16 @@ const activeTab = ref<'projects' | 'favorites'>('projects')
     />
     <div v-else class="q-profile__empty">
       <p>{{ $t('pages.profile.loadingProfile') }}</p>
+    </div>
+    <div v-if="user && isAdmin" class="q-profile__admin-link">
+      <Button
+        :label="$t('pages.profile.adminPanel')"
+        icon="pi pi-cog"
+        severity="info"
+        outlined
+        class="q-profile__admin-button"
+        @click="goToAdmin"
+      />
     </div>
     <div v-if="user" class="q-profile__tabs">
       <Button

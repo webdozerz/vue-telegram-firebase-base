@@ -290,11 +290,20 @@ const techStackGroups = computed(() => getTechStackGroups())
           <p class="q-search__item-description">
             {{ truncateText(project.description, 100) }}
           </p>
-          <div v-if="project.language" class="q-search__item-language">
-            <Tag
-              :value="project.language"
-              class="q-search__language-badge"
-            />
+          <div class="q-search__item-badges">
+            <div v-if="project.language" class="q-search__item-language">
+              <Tag
+                :value="project.language"
+                class="q-search__language-badge"
+              />
+            </div>
+            <div v-if="project.added_by_system" class="q-search__item-system-badge">
+              <Tag
+                :value="$t('project.addedBySystem')"
+                severity="info"
+                class="q-search__system-badge-tag"
+              />
+            </div>
           </div>
           <div class="q-search__item-links" @click.stop>
             <a

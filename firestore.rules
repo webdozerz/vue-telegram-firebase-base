@@ -169,11 +169,21 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       
       // Создание проекта - только авторизованные пользователи
+      // ИЛИ создание системного проекта (owner_id = null, added_by_system = true) для service_role
       allow create: if isAuthenticated() &&
-                       request.resource.data.owner_id == request.auth.uid &&
+                       (
+                         // Обычное создание проекта пользователем
+                         (request.resource.data.owner_id == request.auth.uid &&
+                          request.resource.data.owner_id is string &&
+                          request.resource.data.keys().hasAll(['owner_id', 'created_at', 'language']))
+                         ||
+                         // Создание системного проекта для service_role
+                         (request.auth.token.role == 'service_role' &&
+                          request.resource.data.owner_id == null &&
+                          request.resource.data.added_by_system == true &&
+                          request.resource.data.keys().hasAll(['created_at', 'language']))
+                       ) &&
                        // Валидация обязательных полей
-                       request.resource.data.keys().hasAll(['owner_id', 'created_at', 'language']) &&
-                       request.resource.data.owner_id is string &&
                        request.resource.data.created_at is timestamp &&
                        request.resource.data.language is string &&
                        request.resource.data.language.size() > 0 &&
@@ -195,11 +205,14 @@ service cloud.firestore {
                         request.resource.data.score_count is int) &&
                        (!('comments_count' in request.resource.data) || 
                         request.resource.data.comments_count is int &&
-                        request.resource.data.comments_count >= 0);
+                        request.resource.data.comments_count >= 0) &&
+                       (!('added_by_system' in request.resource.data) || 
+                        request.resource.data.added_by_system is bool);
       
       // Обновление проекта - только владелец
       // ИЛИ обновление только счетчиков рейтинга (score_count, score_avg) - любой авторизованный пользователь
       // ИЛИ обновление только счетчика комментариев (comments_count) - любой авторизованный пользователь
+      // ИЛИ обновление owner_id и added_by_system для service_role (подтверждение авторства)
       allow update: if isAuthenticated() &&
                       (
                         // Владелец может обновлять все поля (кроме owner_id и created_at)
@@ -223,6 +236,23 @@ service cloud.firestore {
                           request.resource.data.repo_url == null ||
                           request.resource.data.repo_url is string))
                         ||
+                        // Service role может обновлять owner_id и added_by_system для подтверждения авторства
+                        (request.auth.token.role == 'service_role' &&
+                         request.resource.data.created_at == resource.data.created_at &&
+                         // owner_id должен быть строкой или null
+                         (request.resource.data.owner_id is string || request.resource.data.owner_id == null) &&
+                         // added_by_system должен быть bool или отсутствовать
+                         (!('added_by_system' in request.resource.data) || request.resource.data.added_by_system is bool) &&
+                         // Все остальные поля не изменяются (кроме owner_id и added_by_system)
+                         (!('title' in request.resource.data) || request.resource.data.title == resource.data.title) &&
+                         (!('description' in request.resource.data) || request.resource.data.description == resource.data.description) &&
+                         (!('language' in request.resource.data) || request.resource.data.language == resource.data.language) &&
+                         (!('demo_url' in request.resource.data) || request.resource.data.demo_url == resource.data.demo_url) &&
+                         (!('repo_url' in request.resource.data) || request.resource.data.repo_url == resource.data.repo_url) &&
+                         (!('score_count' in request.resource.data) || request.resource.data.score_count == resource.data.score_count) &&
+                         (!('score_avg' in request.resource.data) || request.resource.data.score_avg == resource.data.score_avg) &&
+                         (!('comments_count' in request.resource.data) || request.resource.data.comments_count == resource.data.comments_count))
+                        ||
                         // Любой авторизованный пользователь может обновлять только счетчики рейтинга
                         (// owner_id и created_at не изменяются
                          request.resource.data.owner_id == resource.data.owner_id &&
@@ -233,6 +263,7 @@ service cloud.firestore {
                          (!('language' in request.resource.data) || request.resource.data.language == resource.data.language) &&
                          (!('demo_url' in request.resource.data) || request.resource.data.demo_url == resource.data.demo_url) &&
                          (!('repo_url' in request.resource.data) || request.resource.data.repo_url == resource.data.repo_url) &&
+                         (!('added_by_system' in request.resource.data) || request.resource.data.added_by_system == resource.data.added_by_system) &&
                          // Валидация типов счетчиков
                          request.resource.data.score_count is int &&
                          request.resource.data.score_count >= 0 &&
@@ -254,6 +285,7 @@ service cloud.firestore {
                          (!('repo_url' in request.resource.data) || request.resource.data.repo_url == resource.data.repo_url) &&
                          (!('score_count' in request.resource.data) || request.resource.data.score_count == resource.data.score_count) &&
                          (!('score_avg' in request.resource.data) || request.resource.data.score_avg == resource.data.score_avg) &&
+                         (!('added_by_system' in request.resource.data) || request.resource.data.added_by_system == resource.data.added_by_system) &&
                          // Валидация счетчика комментариев (разрешаем как обычное значение, так и increment через трансформацию)
                          (!('comments_count' in request.resource.data) || 
                           (request.resource.data.comments_count is int &&
@@ -261,8 +293,17 @@ service cloud.firestore {
                       );
       
       // Удаление проекта - только владелец
+      // ИЛИ удаление системного проекта без владельца для service_role
       allow delete: if isAuthenticated() &&
-                       resource.data.owner_id == request.auth.uid;
+                       (
+                         // Владелец может удалять свой проект
+                         resource.data.owner_id == request.auth.uid
+                         ||
+                         // Service role может удалять системные проекты без владельца
+                         (request.auth.token.role == 'service_role' &&
+                          resource.data.owner_id == null &&
+                          resource.data.added_by_system == true)
+                       );
       
       // ============================================
       // Subcollection: projects/{projectId}/ratings

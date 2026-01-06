@@ -12,7 +12,8 @@ export interface IProject {
   repo_url?: string | null
   score_avg: number
   score_count: number
-  owner_id: string // Изменено на string для соответствия request.auth.uid
+  owner_id: string | null // Может быть null для системных проектов
+  added_by_system?: boolean // Флаг для проектов, добавленных платформой
 }
 
 export interface ICreateProject {
@@ -21,7 +22,8 @@ export interface ICreateProject {
   language: string
   demo_url?: string | null
   repo_url: string
-  owner_id: string // Изменено на string для соответствия request.auth.uid
+  owner_id: string | null // Может быть null для системных проектов
+  added_by_system?: boolean // Флаг для проектов, добавленных платформой
   telegramUserData?: TelegramWebApps.WebAppUser
 }
 

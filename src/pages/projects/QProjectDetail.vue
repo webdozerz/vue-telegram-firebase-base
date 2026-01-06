@@ -102,11 +102,20 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
           />
         </div>
 
-        <div v-if="project.language" class="q-project-detail__language">
-          <Tag
-            :value="project.language"
-            class="q-project-detail__language-badge"
-          />
+        <div class="q-project-detail__badges">
+          <div v-if="project.language" class="q-project-detail__language">
+            <Tag
+              :value="project.language"
+              class="q-project-detail__language-badge"
+            />
+          </div>
+          <div v-if="project.added_by_system" class="q-project-detail__system-badge">
+            <Tag
+              :value="$t('project.detail.addedBySystem')"
+              severity="info"
+              class="q-project-detail__system-badge-tag"
+            />
+          </div>
         </div>
 
         <div class="q-project-detail__rating-section">
@@ -242,6 +251,17 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
               {{ owner.bio }}
             </p>
           </div>
+        </div>
+      </div>
+
+      <div v-else-if="project.added_by_system && !project.owner_id" class="q-project-detail__system-info">
+        <h2 class="q-project-detail__section-title">
+          {{ $t('project.detail.addedBySystemTitle') }}
+        </h2>
+        <div class="q-project-detail__system-info-content">
+          <p class="q-project-detail__system-info-text">
+            {{ $t('project.detail.addedBySystemDescription') }}
+          </p>
         </div>
       </div>
     </div>

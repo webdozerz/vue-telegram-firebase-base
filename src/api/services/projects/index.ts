@@ -59,7 +59,8 @@ function sanitizeProjectData(projectData: any, docId: string): IProject {
     repo_url: projectData.repo_url ?? null,
     score_avg: typeof projectData.score_avg === 'number' ? projectData.score_avg : 0,
     score_count: typeof projectData.score_count === 'number' ? projectData.score_count : 0,
-    owner_id: projectData.owner_id || '',
+    owner_id: projectData.owner_id ?? null,
+    added_by_system: projectData.added_by_system === true,
     created_at: convertTimestampToDate(projectData.created_at),
   }
 }
@@ -158,22 +159,27 @@ const Projects = {
         owner_id: createdProject.owner_id,
       })
 
-      // Обновляем счетчик проектов пользователя
-      try {
-        await Users.incrementProjectsCount(data.owner_id, 1, data.telegramUserData)
-        console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', {
-          ownerId: data.owner_id,
-          hasTelegramUserData: !!data.telegramUserData,
-        })
+      // Обновляем счетчик проектов пользователя только если есть владелец
+      if (data.owner_id) {
+        try {
+          await Users.incrementProjectsCount(data.owner_id, 1, data.telegramUserData)
+          console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', {
+            ownerId: data.owner_id,
+            hasTelegramUserData: !!data.telegramUserData,
+          })
+        }
+        catch (counterError: any) {
+          // Логируем ошибку, но не блокируем создание проекта
+          console.error('[Projects] ⚠️ Ошибка при обновлении счетчика проектов:', {
+            error: counterError,
+            errorCode: counterError?.code,
+            errorMessage: counterError?.message,
+            ownerId: data.owner_id,
+          })
+        }
       }
-      catch (counterError: any) {
-        // Логируем ошибку, но не блокируем создание проекта
-        console.error('[Projects] ⚠️ Ошибка при обновлении счетчика проектов:', {
-          error: counterError,
-          errorCode: counterError?.code,
-          errorMessage: counterError?.message,
-          ownerId: data.owner_id,
-        })
+      else {
+        console.log('[Projects] ℹ️ Проект создан без владельца (системный проект), счетчик не обновляется')
       }
 
       return createdProject
@@ -201,6 +207,82 @@ const Projects = {
     return sanitizeProjectData(projectData, docSnapshot.id)
   },
 
+  /**
+   * Обновляет владельца проекта (для админ-панели)
+   * Используется для подтверждения авторства системных проектов
+   */
+  async updateProjectOwner(projectId: string, ownerId: string): Promise<IProject> {
+    console.log('[Projects] 🔄 updateProjectOwner: начало обновления владельца:', {
+      projectId,
+      ownerId,
+    })
+
+    try {
+      const projectRef = doc(projectsCollection, projectId)
+      const projectSnapshot = await getDoc(projectRef)
+
+      if (!projectSnapshot.exists()) {
+        throw new Error(`Project with id ${projectId} not found`)
+      }
+
+      const projectData = projectSnapshot.data()
+      const oldOwnerId = projectData.owner_id as string | null
+
+      // Обновляем проект: устанавливаем owner_id и снимаем флаг added_by_system
+      await updateDoc(projectRef, {
+        owner_id: ownerId,
+        added_by_system: false,
+      } as any)
+
+      console.log('[Projects] ✅ updateProjectOwner: проект обновлен:', {
+        projectId,
+        oldOwnerId,
+        newOwnerId: ownerId,
+      })
+
+      // Если был старый владелец, уменьшаем его счетчик
+      if (oldOwnerId) {
+        try {
+          await Users.incrementProjectsCount(oldOwnerId, -1)
+          console.log('[Projects] ✅ updateProjectOwner: счетчик старого владельца уменьшен:', oldOwnerId)
+        }
+        catch (counterError: any) {
+          console.error('[Projects] ⚠️ updateProjectOwner: ошибка при обновлении счетчика старого владельца:', {
+            error: counterError,
+            ownerId: oldOwnerId,
+          })
+        }
+      }
+
+      // Увеличиваем счетчик нового владельца
+      try {
+        await Users.incrementProjectsCount(ownerId, 1)
+        console.log('[Projects] ✅ updateProjectOwner: счетчик нового владельца увеличен:', ownerId)
+      }
+      catch (counterError: any) {
+        console.error('[Projects] ⚠️ updateProjectOwner: ошибка при обновлении счетчика нового владельца:', {
+          error: counterError,
+          ownerId,
+        })
+      }
+
+      // Возвращаем обновленный проект
+      const updatedSnapshot = await getDoc(projectRef)
+      const updatedData = updatedSnapshot.data()
+      return sanitizeProjectData(updatedData, updatedSnapshot.id)
+    }
+    catch (error: any) {
+      console.error('[Projects] ❌ updateProjectOwner: ошибка при обновлении владельца:', {
+        error,
+        errorCode: error?.code,
+        errorMessage: error?.message,
+        projectId,
+        ownerId,
+      })
+      throw error
+    }
+  },
+
   async deleteProject(id: string): Promise<void> {
     const projectRef = doc(projectsCollection, id)
 
@@ -210,24 +292,29 @@ const Projects = {
       throw new Error(`Project with id ${id} not found`)
     }
 
-    const ownerId = projectSnapshot.data().owner_id as string
+    const ownerId = projectSnapshot.data().owner_id as string | null
 
     // Удаляем проект
     await deleteDoc(projectRef)
 
-    // Обновляем счетчик проектов пользователя
-    try {
-      await Users.incrementProjectsCount(ownerId, -1)
-      console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', ownerId)
+    // Обновляем счетчик проектов пользователя только если есть владелец
+    if (ownerId) {
+      try {
+        await Users.incrementProjectsCount(ownerId, -1)
+        console.log('[Projects] ✅ Счетчик проектов обновлен для пользователя:', ownerId)
+      }
+      catch (counterError: any) {
+        // Логируем ошибку, но не блокируем удаление проекта
+        console.error('[Projects] ⚠️ Ошибка при обновлении счетчика проектов:', {
+          error: counterError,
+          errorCode: counterError?.code,
+          errorMessage: counterError?.message,
+          ownerId,
+        })
+      }
     }
-    catch (counterError: any) {
-      // Логируем ошибку, но не блокируем удаление проекта
-      console.error('[Projects] ⚠️ Ошибка при обновлении счетчика проектов:', {
-        error: counterError,
-        errorCode: counterError?.code,
-        errorMessage: counterError?.message,
-        ownerId,
-      })
+    else {
+      console.log('[Projects] ℹ️ Проект удален без владельца (системный проект), счетчик не обновляется')
     }
   },
 

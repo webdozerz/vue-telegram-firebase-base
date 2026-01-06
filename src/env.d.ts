@@ -17,6 +17,7 @@ interface ImportMetaEnv {
   readonly JWT_SECRET?: string
   readonly TELEGRAM_BOT_TOKEN?: string
   readonly VITE_GOOGLE_APPLICATION_CREDENTIALS?: string
+  readonly VITE_ADMIN_UIDS?: string
 }
 
 interface ImportMeta {

@@ -50,8 +50,8 @@ export function useProjectRating(projectId: string | Ref<string> | ComputedRef<s
     if (!currentUserId.value || !project.value) {
       return false
     }
-    // Не может голосовать за свой проект
-    if (project.value.owner_id === currentUserId.value) {
+    // Не может голосовать за свой проект (только если есть владелец)
+    if (project.value.owner_id && project.value.owner_id === currentUserId.value) {
       return false
     }
     // Не может голосовать, если уже поставил оценку
@@ -63,7 +63,7 @@ export function useProjectRating(projectId: string | Ref<string> | ComputedRef<s
 
   // Проверяем, является ли пользователь владельцем проекта
   const isOwner = computed(() => {
-    return currentUserId.value && project.value && project.value.owner_id === currentUserId.value
+    return currentUserId.value && project.value && project.value.owner_id && project.value.owner_id === currentUserId.value
   })
 
   // Проверяем, поставил ли пользователь оценку

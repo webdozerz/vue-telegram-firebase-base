@@ -64,10 +64,22 @@
     flex: 1
     letter-spacing: var(--letter-spacing-tight)
 
-  &__language
+  &__badges
+    display: flex
+    flex-wrap: wrap
+    gap: var(--spacing-12)
     margin-bottom: var(--spacing-20)
 
+  &__language
+    margin: 0
+
   &__language-badge
+    margin: 0
+
+  &__system-badge
+    margin: 0
+
+  &__system-badge-tag
     margin: 0
 
   &__rating-section
@@ -312,6 +324,40 @@
     color: var(--text-primary)
     line-height: var(--line-height-normal)
     margin: var(--spacing-8) 0 0 0
+
+  &__system-info
+    background: var(--glass-bg)
+    backdrop-filter: blur(var(--glass-blur))
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+    border: var(--border-width-thin) solid var(--glass-border)
+    border-radius: var(--radius-m)
+    padding: var(--spacing-24)
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset)
+    position: relative
+    overflow: hidden
+    animation: slide-up 0.5s ease-out 0.1s backwards
+
+    // Fallback для браузеров без поддержки backdrop-filter
+    @supports not (backdrop-filter: blur(1px))
+      background: var(--bg-filled)
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 0
+      right: 0
+      height: 1px
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent)
+
+  &__system-info-content
+    margin-top: var(--spacing-8)
+
+  &__system-info-text
+    font-size: var(--font-size-paragraph-m)
+    color: var(--text-secondary)
+    line-height: var(--line-height-relaxed)
+    margin: 0
 
   @include B_576
     margin-top: var(--spacing-16)

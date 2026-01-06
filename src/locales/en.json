@@ -39,7 +39,8 @@
       "username": "Username",
       "userId": "ID",
       "fullName": "Full name",
-      "premium": "Premium"
+      "premium": "Premium",
+      "adminPanel": "Admin Panel"
     },
     "users": {
       "title": "Users",
@@ -94,6 +95,7 @@
     "errorLoadingTags": "Error loading tags:",
     "demo": "Demo",
     "repository": "Source code",
+    "addedBySystem": "Added by platform",
     "detail": {
       "title": "Project Details",
       "notFound": "Project not found",
@@ -114,7 +116,10 @@
       "cannotRateOwn": "You cannot rate your own project",
       "ratingError": "Error rating project",
       "ratingSuccess": "Project rated successfully",
-      "ratingRemoved": "Rating removed"
+      "ratingRemoved": "Rating removed",
+      "addedBySystem": "Added by platform",
+      "addedBySystemTitle": "Project Information",
+      "addedBySystemDescription": "This project was added by the PetHub team to showcase it to the community. The author can confirm ownership of the project."
     },
     "comments": {
       "title": "Comments",
@@ -187,5 +192,25 @@
     "empty": "You have no favorite projects yet",
     "add": "Add to favorites",
     "remove": "Remove from favorites"
+  },
+  "admin": {
+    "projects": {
+      "title": "Projects Management",
+      "createSystemProject": "Create System Project",
+      "createSystemProjectInfo": "The system project will be added without an owner. After confirming authorship through the bot, you will be able to assign an owner.",
+      "noSystemProjects": "No system projects without owner",
+      "assignOwner": "Assign Owner",
+      "assignOwnerDialogTitle": "Assign Project Owner",
+      "project": "Project",
+      "selectOwner": "Select Owner",
+      "selectOwnerPlaceholder": "Select user",
+      "searchUser": "Search user",
+      "assign": "Assign",
+      "ownerAssigned": "Owner successfully assigned",
+      "ownerAssignError": "Error assigning owner",
+      "create": "Create",
+      "createSuccess": "System project successfully created",
+      "createError": "Error creating system project"
+    }
   }
 }
