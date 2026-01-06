@@ -119,7 +119,8 @@
       "ratingRemoved": "Rating removed",
       "addedBySystem": "Added by platform",
       "addedBySystemTitle": "Project Information",
-      "addedBySystemDescription": "This project was added by the PetHub team to showcase it to the community. The author can confirm ownership of the project."
+      "addedBySystemDescription": "This project was added by the PetHub team to showcase it to the community. The author can confirm ownership of the project.",
+      "iAmAuthor": "I am the author"
     },
     "comments": {
       "title": "Comments",

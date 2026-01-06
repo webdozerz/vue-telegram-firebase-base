@@ -255,6 +255,20 @@ const isLoading = computed(() => isProjectLoading.value || isOwnerLoading.value)
           <p class="q-project-detail__system-info-text">
             {{ $t('project.detail.addedBySystemDescription') }}
           </p>
+          <a
+            href="https://t.me/web_dev_ill"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="q-project-detail__author-button"
+          >
+            <Button
+              :label="$t('project.detail.iAmAuthor')"
+              icon="pi pi-telegram"
+              severity="info"
+              outlined
+              rounded
+            />
+          </a>
         </div>
       </div>
     </div>
