@@ -10,6 +10,7 @@ import layouts from '@/layouts'
 import i18n from '@/plugins/i18n'
 import PrimeVueComponents from '@/plugins/primevue'
 import veeValidate from '@/plugins/vee-validate'
+import { useGlobalLoader } from '@/shared/composables/useGlobalLoader'
 import { initToastHelper } from '@/shared/utils/toast-helper/toastHelper'
 
 import App from './App.vue'
@@ -64,6 +65,14 @@ app.use(pinia)
 app.use(router)
 app.use(VueQueryPlugin, { queryClient, enableDevtoolsV6Plugin: true })
 app.use(VueTelegramPlugin)
+
+// Регистрируем глобальный лоадер
+const { show: showLoader, hide: hideLoader } = useGlobalLoader()
+app.config.globalProperties.$loader = {
+  show: showLoader,
+  hide: hideLoader,
+}
+
 app.mount('#app')
 
 // Инициализируем Toast helper после монтирования приложения

@@ -132,6 +132,7 @@
     "useCssModule": "readonly",
     "useCssVars": "readonly",
     "useFavorites": "readonly",
+    "useGlobalLoader": "readonly",
     "useI18n": "readonly",
     "useId": "readonly",
     "useIsFavorite": "readonly",

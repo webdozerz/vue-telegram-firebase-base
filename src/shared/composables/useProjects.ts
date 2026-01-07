@@ -66,6 +66,7 @@ export function useRecentProjects(limit = 5) {
   const {
     data,
     isLoading,
+    isFetched,
     error,
     refetch,
   } = useQuery({
@@ -82,6 +83,7 @@ export function useRecentProjects(limit = 5) {
   return {
     projects,
     isLoading,
+    isFetched,
     error,
     refetch,
   }

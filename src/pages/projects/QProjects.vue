@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { useGlobalLoader } from '@/shared/composables/useGlobalLoader'
 import {
   useRecentProjects,
   useTopProjectsByRating,
@@ -11,7 +12,7 @@ import { USkeletonProjectCard } from '@/shared/ui'
 import { truncateText } from '@/shared/utils/text-truncator/textTruncator'
 
 const router = useRouter()
-
+const { show: showLoader, hide: hideLoader } = useGlobalLoader()
 // Состояние активного таба
 const activeTab = ref<'recent' | 'top'>('recent')
 
@@ -30,6 +31,36 @@ const {
 const goToProject = (projectId: string) => {
   router.push(`${ROUTE_PATH_PROJECTS}/${projectId}`)
 }
+
+let hideLoaderTimeout: ReturnType<typeof setTimeout> | null = null
+
+// Отслеживаем состояние загрузки недавно добавленных проектов
+watch(isLoadingRecent, (isLoading) => {
+  // Очищаем предыдущий таймер, если он есть
+  if (hideLoaderTimeout) {
+    clearTimeout(hideLoaderTimeout)
+    hideLoaderTimeout = null
+  }
+
+  if (isLoading) {
+    // Показываем лоадер при начале загрузки
+    showLoader()
+  }
+  else {
+    // Скрываем лоадер через 500ms после завершения загрузки
+    hideLoaderTimeout = setTimeout(() => {
+      hideLoader()
+      hideLoaderTimeout = null
+    }, 500)
+  }
+}, { immediate: true })
+
+onUnmounted(() => {
+  if (hideLoaderTimeout) {
+    clearTimeout(hideLoaderTimeout)
+    hideLoaderTimeout = null
+  }
+})
 </script>
 
 <template>

@@ -66,6 +66,7 @@ onMounted(async () => {
     </router-view>
   </component>
   <Teleport to="body">
+    <UGlobalLoader />
     <Toast
       position="bottom-right"
       :pt="{

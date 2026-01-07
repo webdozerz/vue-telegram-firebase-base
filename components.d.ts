@@ -49,6 +49,7 @@ declare module 'vue' {
     Textarea: typeof import('primevue/textarea')['default']
     UBottomNavbar: typeof import('./src/shared/ui/bottom-navbar/UBottomNavbar.vue')['default']
     UFavoriteButton: typeof import('./src/shared/ui/favorite-button/UFavoriteButton.vue')['default']
+    UGlobalLoader: typeof import('./src/shared/ui/global-loader/UGlobalLoader.vue')['default']
     UProfileCard: typeof import('./src/shared/ui/profile-card/UProfileCard.vue')['default']
     UShinyText: typeof import('./src/shared/ui/shiny-text/UShinyText.vue')['default']
     USkeletonProjectCard: typeof import('./src/shared/ui/skeleton/USkeletonProjectCard.vue')['default']

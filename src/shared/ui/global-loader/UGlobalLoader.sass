@@ -1,0 +1,181 @@
+@use '@/styles/_variables' as *
+@use '@/styles/_breakpoints' as *
+
+.u-global-loader
+  position: fixed
+  inset: 0
+  z-index: 9999
+  display: flex
+  align-items: center
+  justify-content: center
+  overflow: hidden
+
+  &__overlay
+    position: absolute
+    inset: 0
+    background: rgba(0, 0, 0, 0.7)
+    backdrop-filter: blur(4px)
+    -webkit-backdrop-filter: blur(4px)
+
+  &__content
+    position: relative
+    display: flex
+    align-items: center
+    justify-content: center
+    gap: var(--spacing-32)
+    z-index: 1
+    width: 100%
+    height: 100%
+
+  &__hand
+    position: absolute
+    width: 200px
+    height: 200px
+    display: flex
+    align-items: center
+    justify-content: center
+    flex-shrink: 0
+
+    @include B_576
+      width: 120px
+      height: 120px
+
+    &--left
+      left: 0
+      transform: translateX(-30%) translateY(-20%)
+      animation: slide-in-left 0.7s ease-out forwards
+
+    &--right
+      right: 0
+      transform: translateX(30%)
+      animation: slide-in-right 0.7s ease-out forwards
+
+    &-image
+      width: 100%
+      height: 100%
+      object-fit: contain
+      filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.5))
+
+  &__spinner
+    position: relative
+    width: 54px
+    height: 54px
+    display: inline-block
+    flex-shrink: 0
+    z-index: 2
+
+    @include B_576
+      width: 44px
+      height: 44px
+
+  &__spinner-bar
+    width: 6%
+    height: 16%
+    background: #ffffff
+    position: absolute
+    left: 49%
+    top: 43%
+    opacity: 0
+    border-radius: 50px
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.2)
+    animation: spinner-bar-fade 1s linear infinite
+
+    @include B_576
+      height: 14%
+
+    &--1
+      transform: rotate(0deg) translate(0, -130%)
+      animation-delay: 0s
+
+    &--2
+      transform: rotate(30deg) translate(0, -130%)
+      animation-delay: -0.9167s
+
+    &--3
+      transform: rotate(60deg) translate(0, -130%)
+      animation-delay: -0.833s
+
+    &--4
+      transform: rotate(90deg) translate(0, -130%)
+      animation-delay: -0.7497s
+
+    &--5
+      transform: rotate(120deg) translate(0, -130%)
+      animation-delay: -0.667s
+
+    &--6
+      transform: rotate(150deg) translate(0, -130%)
+      animation-delay: -0.5837s
+
+    &--7
+      transform: rotate(180deg) translate(0, -130%)
+      animation-delay: -0.5s
+
+    &--8
+      transform: rotate(210deg) translate(0, -130%)
+      animation-delay: -0.4167s
+
+    &--9
+      transform: rotate(240deg) translate(0, -130%)
+      animation-delay: -0.333s
+
+    &--10
+      transform: rotate(270deg) translate(0, -130%)
+      animation-delay: -0.2497s
+
+    &--11
+      transform: rotate(300deg) translate(0, -130%)
+      animation-delay: -0.167s
+
+    &--12
+      transform: rotate(330deg) translate(0, -130%)
+      animation-delay: -0.0833s
+
+// Анимации
+@keyframes slide-in-left
+  from
+    opacity: 0
+    transform: translateX(-100%) translateY(-20%)
+
+  to
+    opacity: 1
+    transform: translateX(0%) translateY(-20%)
+
+@keyframes slide-in-right
+  from
+    opacity: 0
+    transform: translateX(100%)
+
+  to
+    opacity: 1
+    transform: translateX(0%)
+
+@keyframes spinner-bar-fade
+  from
+    opacity: 1
+
+  to
+    opacity: 0.25
+
+// Transition для появления/исчезновения
+.u-global-loader-enter-active,
+.u-global-loader-leave-active
+  transition: opacity var(--transition-slow)
+
+  .u-global-loader__overlay
+    transition: opacity var(--transition-slow)
+
+  .u-global-loader__content
+    transition: opacity var(--transition-slow), transform var(--transition-slow)
+
+.u-global-loader-enter-from,
+.u-global-loader-leave-to
+  opacity: 0
+
+  .u-global-loader__overlay
+    opacity: 0
+
+  .u-global-loader__content
+    opacity: 0
+    transform: scale(0.95)
+
