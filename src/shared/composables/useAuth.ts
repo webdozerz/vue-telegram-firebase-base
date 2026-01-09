@@ -3,7 +3,7 @@ import type { User } from 'firebase/auth'
 // eslint-disable-next-line perfectionist/sort-named-imports
 import { getAuth, onAuthStateChanged, signInWithCustomToken, signOut as firebaseSignOut } from 'firebase/auth'
 
-import { Users } from '@/api/services'
+// import { Users } from '@/api/services' // Удалено - специфичный функционал
 import { getTelegramAuthToken } from '@/api/services/auth'
 import { env } from '@/config/env'
 import { firebaseApp } from '@/config/firebase'
@@ -77,64 +77,50 @@ function getInitDataFromTelegram(): string | null {
 
 /**
  * Преобразует данные пользователя из Firestore в формат TelegramWebApps.WebAppUser
+ * Закомментировано - специфичный функционал удален
  */
-function convertFirestoreUserToTelegramUser(firestoreUser: any, telegramId: string): TelegramWebApps.WebAppUser {
-  // Преобразуем telegramId в число, если это возможно
-  let telegramIdNumber: number | undefined
-  try {
-    const parsed = Number.parseInt(telegramId, 10)
-    if (!Number.isNaN(parsed)) {
-      telegramIdNumber = parsed
-    }
-  }
-  catch (error) {
-    console.warn('[Auth] ⚠️ Не удалось преобразовать telegramId в число:', {
-      telegramId,
-      error,
-    })
-  }
-
-  const username = firestoreUser.username || undefined
-  const photoUrl = firestoreUser.avatar_url || undefined
-
-  return {
-    ...(telegramIdNumber !== undefined && { id: telegramIdNumber }),
-    first_name: firestoreUser.display_name || firestoreUser.username || 'Пользователь',
-    ...(username !== undefined && { username }),
-    ...(photoUrl !== undefined && { photo_url: photoUrl }),
-    is_premium: false,
-  }
-}
+// function convertFirestoreUserToTelegramUser(firestoreUser: any, telegramId: string): TelegramWebApps.WebAppUser {
+//   // Преобразуем telegramId в число, если это возможно
+//   let telegramIdNumber: number | undefined
+//   try {
+//     const parsed = Number.parseInt(telegramId, 10)
+//     if (!Number.isNaN(parsed)) {
+//       telegramIdNumber = parsed
+//     }
+//   }
+//   catch (error) {
+//     console.warn('[Auth] ⚠️ Не удалось преобразовать telegramId в число:', {
+//       telegramId,
+//       error,
+//     })
+//   }
+//
+//   const username = firestoreUser.username || undefined
+//   const photoUrl = firestoreUser.avatar_url || undefined
+//
+//   return {
+//     ...(telegramIdNumber !== undefined && { id: telegramIdNumber }),
+//     first_name: firestoreUser.display_name || firestoreUser.username || 'Пользователь',
+//     ...(username !== undefined && { username }),
+//     ...(photoUrl !== undefined && { photo_url: photoUrl }),
+//     is_premium: false,
+//   }
+// }
 
 /**
  * Загружает данные пользователя из Firestore по Firebase UID
+ * Закомментировано - специфичный функционал удален
  */
-async function loadTelegramUserFromFirestore(firebaseUid: string): Promise<void> {
-  try {
-    console.log('[Auth] 🔄 Попытка загрузить данные пользователя из Firestore:', {
-      firebaseUid,
-    })
-
-    const authStore = useAuthStore()
-    const userData = await Users.getUserById(firebaseUid)
-
-    if (userData && userData.telegram_id) {
-      const telegramUser = convertFirestoreUserToTelegramUser(userData, userData.telegram_id)
-      console.log('[Auth] ✅ Данные пользователя загружены из Firestore:', {
-        id: telegramUser.id,
-        firstName: telegramUser.first_name,
-        username: telegramUser.username,
-      })
-      authStore.setTelegramUser(telegramUser)
-      telegramUserInitialized = true
-    }
-    else {
-      console.warn('[Auth] ⚠️ Данные пользователя не найдены в Firestore или отсутствует telegram_id')
-    }
-  }
-  catch (error) {
-    console.error('[Auth] ❌ Ошибка при загрузке данных пользователя из Firestore:', error)
-  }
+async function loadTelegramUserFromFirestore(_firebaseUid: string): Promise<void> {
+  // TODO: Реализовать загрузку пользователя из Firestore при необходимости
+  // const authStore = useAuthStore()
+  // const userData = await Users.getUserById(firebaseUid)
+  // if (userData && userData.telegram_id) {
+  //   const telegramUser = convertFirestoreUserToTelegramUser(userData, userData.telegram_id)
+  //   authStore.setTelegramUser(telegramUser)
+  //   telegramUserInitialized = true
+  // }
+  console.warn('[Auth] ⚠️ Загрузка пользователя из Firestore не реализована (специфичный функционал удален)')
 }
 
 /**

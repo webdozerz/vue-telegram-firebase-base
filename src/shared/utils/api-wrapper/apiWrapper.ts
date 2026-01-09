@@ -1,4 +1,4 @@
-import type { XiorInstance, XiorRequestConfig, XiorResponse } from 'xior'
+import type { XiorInstance, XiorRequestConfig } from 'xior'
 
 export interface ApiRequestOptions {
   data?: unknown
@@ -22,7 +22,7 @@ export function apiWrapper(instance: XiorInstance) {
     options?: ApiRequestOptions,
   ): Promise<T> {
     const config: XiorRequestConfig = {
-      params,
+      ...(params && { params }),
       ...options,
     }
     const response = await instance.get<T>(url, config)
@@ -83,7 +83,7 @@ export function apiWrapper(instance: XiorInstance) {
     options?: ApiRequestOptions,
   ): Promise<T> {
     const config: XiorRequestConfig = {
-      params,
+      ...(params && { params }),
       ...options,
     }
     const response = await instance.delete<T>(url, config)
@@ -99,7 +99,7 @@ export function apiWrapper(instance: XiorInstance) {
     options?: ApiRequestOptions,
   ): Promise<Blob> {
     const config: XiorRequestConfig = {
-      params,
+      ...(params && { params }),
       responseType: 'blob',
       ...options,
     }
