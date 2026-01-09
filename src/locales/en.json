@@ -9,212 +9,22 @@
     "clear": "Clear",
     "loadMore": "Load more",
     "user": "User",
-    "unknownAuthor": "Unknown author",
-    "noTitle": "No title",
     "yes": "Yes",
     "no": "No"
   },
   "navigation": {
-    "home": "Home",
-    "projects": "Projects",
-    "users": "Users",
-    "profile": "Profile",
-    "search": "Search"
+    "home": "Home"
   },
   "pages": {
-    "index": {
-      "title": "Top projects",
-      "searchPlaceholder": "Search by name or description...",
-      "selectedTags": "Selected:",
-      "sort": {
-        "popular": "Popular",
-        "best": "Best",
-        "newest": "Newest"
-      }
-    },
-    "profile": {
-      "title": "My projects",
-      "createProject": "Add",
-      "loadingProfile": "Loading profile...",
-      "username": "Username",
-      "userId": "ID",
-      "fullName": "Full name",
-      "premium": "Premium",
-      "adminPanel": "Admin Panel"
-    },
-    "users": {
-      "title": "Users",
-      "notFound": "User not found",
-      "backToList": "Back to users list",
-      "loading": "Loading...",
-      "sort": {
-        "rating": "By rating",
-        "newest": "Newest",
-        "popular": "Popular",
-        "best": "Best"
-      },
-      "projects": "Projects"
-    }
-  },
-  "forms": {
-    "project": {
-      "title": "Add project",
-      "editTitle": "Edit project",
-      "nameLabel": "Project name",
-      "namePlaceholder": "Enter project name",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Describe your project...",
-      "languageLabel": "Programming language",
-      "languagePlaceholder": "Select",
-      "tagsLabel": "Tags",
-      "tagPlaceholder": "Add tag",
-      "addTag": "Add",
-      "demoUrlLabel": "Demo link",
-      "repoUrlLabel": "Source code link",
-      "commentsDisabledLabel": "Disable comments",
-      "createButton": "Add",
-      "saveButton": "Save",
-      "validation": {
-        "titleMinLength": "Name must contain at least 3 characters",
-        "descriptionMinLength": "Description must contain at least 10 characters",
-        "createError": "Error creating project",
-        "updateError": "Error updating project",
-        "loadError": "Error loading project",
-        "authError": "You are not authorized. Please refresh the page."
-      }
-    }
-  },
-  "project": {
-    "notFound": "Projects not found",
-    "projects": "Projects",
-    "recent": "Recently added",
-    "top10": "Top 10",
-    "tabs": {
-      "recent": "Recent",
-      "top": "Top"
-    },
-    "errorLoadingTags": "Error loading tags:",
-    "demo": "Demo",
-    "repository": "Source code",
-    "addedBySystem": "Added by platform",
-    "detail": {
-      "title": "Project Details",
-      "notFound": "Project not found",
-      "loading": "Loading project...",
-      "back": "Back to projects",
-      "rating": "Rating",
-      "likesOne": "like",
-      "likesFew": "likes",
-      "likesMany": "likes",
-      "noRatings": "No ratings",
-      "createdAt": "Created",
-      "owner": "Author",
-      "ownerProjects": "Author's projects",
-      "description": "Description",
-      "language": "Programming language",
-      "links": "Links",
-      "errorLoading": "Error loading project",
-      "rate": "Rate project",
-      "rated": "You rated this project",
-      "cannotRateOwn": "You cannot rate your own project",
-      "ratingError": "Error rating project",
-      "ratingSuccess": "Project rated successfully",
-      "ratingRemoved": "Rating removed",
-      "addedBySystem": "Added by platform",
-      "addedBySystemTitle": "Project Information",
-      "addedBySystemDescription": "This project was added by the PetHub team to showcase it to the community. The author can confirm ownership of the project.",
-      "iAmAuthor": "I am the author"
-    },
-    "comments": {
-      "title": "Comments",
-      "count": "{count} comments",
-      "noComments": "No comments yet",
-      "addComment": "Add comment",
-      "reply": "Reply",
-      "edit": "Edit",
-      "placeholder": "Write a comment...",
-      "submit": "Submit",
-      "loadMore": "Load more",
-      "edited": "edited",
-      "showReplies": "Show replies ({count})",
-      "hideReplies": "Hide replies",
-      "authRequired": "Please log in to leave a comment",
-      "createSuccess": "Comment added successfully",
-      "createError": "Error creating comment",
-      "updateSuccess": "Comment updated successfully",
-      "updateError": "Error updating comment",
-      "loadError": "Error loading comments"
-    }
-  },
-  "user": {
-    "notFound": "Users not found",
-    "memberSince": "Member since",
-    "projectsCount": "Projects",
-    "detail": {
-      "title": "User Profile",
-      "back": "Back",
-      "loading": "Loading user...",
-      "errorLoading": "Error loading user",
-      "notFound": "User not found",
-      "projects": "Projects",
-      "noProjects": "User has no projects yet",
-      "memberSince": "Member since",
-      "techStack": "Technologies",
-      "about": "About"
+    "home": {
+      "title": "Welcome",
+      "description": "Base template for Vue 3 + Telegram WebApp + Firebase + Vercel project"
     }
   },
   "validation": {
     "required": "Required field",
     "min": "Minimum number of characters: {min}",
     "max": "Maximum number of characters: {max}",
-    "url": "Invalid URL",
-    "repo_url": "Repository URL must be GitHub, GitLab, or Bitbucket"
-  },
-  "search": {
-    "title": "Search projects",
-    "searchPlaceholder": "Search by name or description...",
-    "ratingFilter": "Minimum rating",
-    "languageFilter": "Programming languages",
-    "dateFrom": "Created from",
-    "dateTo": "Created to",
-    "sortBy": "Sort by",
-    "sortDirection": "Sort direction",
-    "sortByCreatedAt": "Creation date",
-    "sortByRating": "Rating",
-    "sortByAvgRating": "Average rating",
-    "sortDesc": "Descending",
-    "sortAsc": "Ascending",
-    "noResults": "Projects not found",
-    "clearFilters": "Clear filters",
-    "applyFilters": "Apply",
-    "startSearch": "Enter a query or select filters to search for projects"
-  },
-  "favorites": {
-    "title": "Favorites",
-    "added": "Project added to favorites",
-    "removed": "Project removed from favorites",
-    "empty": "You have no favorite projects yet",
-    "add": "Add to favorites",
-    "remove": "Remove from favorites"
-  },
-  "admin": {
-    "projects": {
-      "title": "Projects Management",
-      "createSystemProject": "Create System Project",
-      "createSystemProjectInfo": "The system project will be added without an owner. After confirming authorship through the bot, you will be able to assign an owner.",
-      "noSystemProjects": "No system projects without owner",
-      "assignOwner": "Assign Owner",
-      "assignOwnerDialogTitle": "Assign Project Owner",
-      "project": "Project",
-      "selectOwner": "Select Owner",
-      "selectOwnerPlaceholder": "Select user",
-      "searchUser": "Search user",
-      "assign": "Assign",
-      "ownerAssigned": "Owner successfully assigned",
-      "ownerAssignError": "Error assigning owner",
-      "create": "Create",
-      "createSuccess": "System project successfully created",
-      "createError": "Error creating system project"
-    }
+    "url": "Invalid URL"
   }
 }

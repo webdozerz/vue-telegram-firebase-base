@@ -1,8 +1,1 @@
 export const ROUTE_PATH_DEFAULT = '/'
-export const ROUTE_PATH_SEARCH = '/search'
-export const ROUTE_PATH_PROFILE = '/profile'
-export const ROUTE_PATH_USERS = '/users'
-export const ROUTE_PATH_PROJECTS = '/projects'
-export const ROUTE_PATH_ADMIN = '/admin'
-export const ROUTE_PATH_ADMIN_PROJECTS = '/admin/projects'
-export const ROUTE_PATH_ADMIN_CREATE_PROJECT = '/admin/projects/create'

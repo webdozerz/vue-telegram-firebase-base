@@ -1,8 +1,9 @@
 {
-  "name": "pphub",
+  "name": "vue-telegram-firebase-base",
   "type": "module",
   "version": "0.0.1",
   "private": true,
+  "description": "Vue 3 + Telegram WebApp + Firebase + Vercel базовый шаблон проекта",
   "engines": {
     "node": "^22.16.0"
   },
@@ -22,9 +23,7 @@
     "release:major": "standard-version --release-as major",
     "firebase:deploy:rules": "firebase deploy --only firestore:rules",
     "firebase:deploy:indexes": "firebase deploy --only firestore:indexes",
-    "firebase:deploy:firestore": "firebase deploy --only firestore",
-    "migrate:projects-count": "tsx src/scripts/migrate-projects-count.ts",
-    "test:create-project": "tsx src/scripts/test-create-project.ts"
+    "firebase:deploy:firestore": "firebase deploy --only firestore"
   },
   "dependencies": {
     "@primeuix/themes": "^1.2.5",

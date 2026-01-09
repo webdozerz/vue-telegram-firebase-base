@@ -9,212 +9,22 @@
     "clear": "Очистить",
     "loadMore": "Загрузить еще",
     "user": "Пользователь",
-    "unknownAuthor": "Неизвестный автор",
-    "noTitle": "Без названия",
     "yes": "Да",
     "no": "Нет"
   },
   "navigation": {
-    "home": "Главная",
-    "projects": "Проекты",
-    "users": "Пользователи",
-    "profile": "Профиль",
-    "search": "Поиск"
+    "home": "Главная"
   },
   "pages": {
-    "index": {
-      "title": "Топ проектов",
-      "searchPlaceholder": "Поиск по названию или описанию",
-      "selectedTags": "Выбрано:",
-      "sort": {
-        "popular": "Популярные",
-        "best": "Лучшие",
-        "newest": "Новые"
-      }
-    },
-    "profile": {
-      "title": "Мои проекты",
-      "createProject": "Добавить",
-      "loadingProfile": "Загрузка профиля...",
-      "username": "Имя пользователя",
-      "userId": "ID",
-      "fullName": "Полное имя",
-      "premium": "Premium",
-      "adminPanel": "Админ-панель"
-    },
-    "users": {
-      "title": "Пользователи",
-      "notFound": "Пользователь не найден",
-      "backToList": "Вернуться к списку пользователей",
-      "loading": "Загрузка...",
-      "sort": {
-        "rating": "По лайкам",
-        "newest": "Новые",
-        "popular": "Популярные",
-        "best": "Лучшие"
-      },
-      "projects": "Проекты"
-    }
-  },
-  "forms": {
-    "project": {
-      "title": "Добавить проект",
-      "editTitle": "Редактировать проект",
-      "nameLabel": "Название проекта",
-      "namePlaceholder": "Введите название проекта",
-      "descriptionLabel": "Описание",
-      "descriptionPlaceholder": "Опишите ваш проект...",
-      "languageLabel": "Язык программирования",
-      "languagePlaceholder": "Выберите",
-      "tagsLabel": "Теги",
-      "tagPlaceholder": "Добавить тег",
-      "addTag": "Добавить",
-      "demoUrlLabel": "Ссылка на демо",
-      "repoUrlLabel": "Ссылка на исходный код",
-      "commentsDisabledLabel": "Запретить комментарии",
-      "createButton": "Добавить",
-      "saveButton": "Сохранить",
-      "validation": {
-        "titleMinLength": "Название должно содержать минимум 3 символа",
-        "descriptionMinLength": "Описание должно содержать минимум 10 символов",
-        "createError": "Ошибка при создании проекта",
-        "updateError": "Ошибка при обновлении проекта",
-        "loadError": "Ошибка при загрузке проекта",
-        "authError": "Вы не авторизованы. Пожалуйста, обновите страницу."
-      }
-    }
-  },
-  "project": {
-    "notFound": "Проекты не найдены",
-    "projects": "Проекты",
-    "recent": "Недавно добавленные",
-    "top10": "Топ-10",
-    "tabs": {
-      "recent": "Свежие",
-      "top": "Топ"
-    },
-    "errorLoadingTags": "Ошибка загрузки тегов:",
-    "demo": "Демо",
-    "repository": "Исходный код",
-    "addedBySystem": "Добавлено платформой",
-    "detail": {
-      "title": "Детали проекта",
-      "notFound": "Проект не найден",
-      "loading": "Загрузка проекта...",
-      "back": "Назад к проектам",
-      "rating": "Лайки",
-      "likesOne": "лайк",
-      "likesFew": "лайка",
-      "likesMany": "лайков",
-      "noRatings": "Нет лайков",
-      "createdAt": "Создан",
-      "owner": "Автор",
-      "ownerProjects": "Проектов у автора",
-      "description": "Описание",
-      "language": "Язык программирования",
-      "links": "Ссылки",
-      "errorLoading": "Ошибка при загрузке проекта",
-      "rate": "Мне нравится",
-      "rated": "Вам нравится этот проект",
-      "cannotRateOwn": "Вы не можете оценить свой проект",
-      "ratingError": "Ошибка при лайке проекта",
-      "ratingSuccess": "Проект успешно лайкнут",
-      "ratingRemoved": "Лайк удален",
-      "addedBySystem": "Добавлено платформой",
-      "addedBySystemTitle": "Информация о проекте",
-      "addedBySystemDescription": "Этот проект был добавлен командой PetHub для демонстрации сообществу. Автор может подтвердить владение проектом.",
-      "iAmAuthor": "Я автор"
-    },
-    "comments": {
-      "title": "Комментарии",
-      "count": "{count} комментариев",
-      "noComments": "Пока нет комментариев",
-      "addComment": "Добавить комментарий",
-      "reply": "Ответить",
-      "edit": "Редактировать",
-      "placeholder": "Напишите комментарий...",
-      "submit": "Отправить",
-      "loadMore": "Загрузить еще",
-      "edited": "отредактировано",
-      "showReplies": "Показать ответы ({count})",
-      "hideReplies": "Скрыть ответы",
-      "authRequired": "Войдите, чтобы оставить комментарий",
-      "createSuccess": "Комментарий успешно добавлен",
-      "createError": "Ошибка при создании комментария",
-      "updateSuccess": "Комментарий успешно обновлен",
-      "updateError": "Ошибка при обновлении комментария",
-      "loadError": "Ошибка при загрузке комментариев"
-    }
-  },
-  "user": {
-    "notFound": "Пользователи не найдены",
-    "memberSince": "Участник с",
-    "projectsCount": "Проектов",
-    "detail": {
-      "title": "Профиль пользователя",
-      "back": "Назад",
-      "loading": "Загрузка пользователя...",
-      "errorLoading": "Ошибка при загрузке пользователя",
-      "notFound": "Пользователь не найден",
-      "projects": "Проекты",
-      "noProjects": "У пользователя пока нет проектов",
-      "memberSince": "Участник с",
-      "techStack": "Технологии",
-      "about": "О пользователе"
+    "home": {
+      "title": "Добро пожаловать",
+      "description": "Базовый шаблон проекта Vue 3 + Telegram WebApp + Firebase + Vercel"
     }
   },
   "validation": {
     "required": "Обязательное поле",
     "min": "Минимальное количество символов: {min}",
     "max": "Максимальное количество символов: {max}",
-    "url": "Некорректный URL",
-    "repo_url": "URL репозитория должен быть GitHub, GitLab или Bitbucket"
-  },
-  "search": {
-    "title": "Поиск проектов",
-    "searchPlaceholder": "Поиск по названию или описанию",
-    "ratingFilter": "Минимальное количество лайков",
-    "languageFilter": "Язык программирования",
-    "dateFrom": "Дата создания от",
-    "dateTo": "Дата создания до",
-    "sortBy": "Сортировать по",
-    "sortDirection": "Направление сортировки",
-    "sortByCreatedAt": "Дате создания",
-    "sortByRating": "Лайкам",
-    "sortByAvgRating": "Среднему количеству лайков",
-    "sortDesc": "По убыванию",
-    "sortAsc": "По возрастанию",
-    "noResults": "Проекты не найдены",
-    "clearFilters": "Очистить фильтры",
-    "applyFilters": "Применить",
-    "startSearch": "Введите запрос или выберите фильтры для поиска проектов"
-  },
-  "favorites": {
-    "title": "Избранное",
-    "added": "Проект добавлен в избранное",
-    "removed": "Проект удален из избранного",
-    "empty": "У вас пока нет избранных проектов",
-    "add": "Добавить в избранное",
-    "remove": "Удалить из избранного"
-  },
-  "admin": {
-    "projects": {
-      "title": "Управление проектами",
-      "createSystemProject": "Создать системный проект",
-      "createSystemProjectInfo": "Системный проект будет добавлен без владельца. После подтверждения авторства через бота вы сможете назначить владельца.",
-      "noSystemProjects": "Нет системных проектов без владельца",
-      "assignOwner": "Назначить владельца",
-      "assignOwnerDialogTitle": "Назначить владельца проекта",
-      "project": "Проект",
-      "selectOwner": "Выберите владельца",
-      "selectOwnerPlaceholder": "Выберите пользователя",
-      "searchUser": "Поиск пользователя",
-      "assign": "Назначить",
-      "ownerAssigned": "Владелец успешно назначен",
-      "ownerAssignError": "Ошибка при назначении владельца",
-      "create": "Создать",
-      "createSuccess": "Системный проект успешно создан",
-      "createError": "Ошибка при создании системного проекта"
-    }
+    "url": "Некорректный URL"
   }
 }
