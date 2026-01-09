@@ -8,8 +8,8 @@ import { getTelegramAuthToken } from '@/api/services/auth'
 import { env } from '@/config/env'
 import { firebaseApp } from '@/config/firebase'
 import { useAuthStore } from '@/stores/modules/auth'
-import type { TelegramWebApps } from '@/types/telegram'
 
+// import type { TelegramWebApps } from '@/types/telegram' // Удалено - не используется
 import useLocalDevAuth from './useLocalDevAuth'
 import useTelegram from './useTelegram'
 
