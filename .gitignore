@@ -46,3 +46,13 @@ package-lock.json
 .vercel
 
 cert.json
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.*.json
+!firestore.indexes.json
+!firebase.json
+!vercel.json
+!commitlint.config.js
+!.eslintrc-auto-import.json
